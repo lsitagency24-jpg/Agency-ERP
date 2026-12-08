@@ -1,0 +1,22 @@
+# LSIT Business OS — web-root rules for the Git-deployed layout.
+# The whole application is deployed into this folder, but ONLY the "public" sub-folder may ever be
+# served. Every request is mapped into public/, so .env, vendor, storage, app code, etc. cannot be
+# reached from the web.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Safety net: even if the rewrite module were ever unavailable, never hand out these files.
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|artisan|DEPLOY_VERSION|VERSION|.*\.(sql|log|md))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
