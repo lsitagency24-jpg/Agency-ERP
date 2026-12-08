@@ -28,6 +28,18 @@ import UsersPage from '@/pages/people/UsersPage';
 import { AppProvider, useApp } from '@/state/AppContext';
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import AccountingOverviewPage from '@/pages/accounting/OverviewPage';
+import BooksPage from '@/pages/accounting/BooksPage';
+import ChartPage from '@/pages/accounting/ChartPage';
+import FinancialAccountsPage from '@/pages/accounting/FinancialAccountsPage';
+import JournalsPage from '@/pages/accounting/JournalsPage';
+import JournalFormPage from '@/pages/accounting/JournalFormPage';
+import JournalDetailPage from '@/pages/accounting/JournalDetailPage';
+import LedgerPage from '@/pages/accounting/LedgerPage';
+import TrialBalancePage from '@/pages/accounting/TrialBalancePage';
+import OpeningBalancePage from '@/pages/accounting/OpeningBalancePage';
+import PeriodsPage from '@/pages/accounting/PeriodsPage';
+import ReportsPage from '@/pages/accounting/ReportsPage';
 
 function Splash() {
     const { t } = useApp();
@@ -105,6 +117,19 @@ export default function App() {
                             <Route path="/roles" element={<Allowed path="/roles"><RolesPage /></Allowed>} />
                             <Route path="/sessions" element={<Allowed path="/sessions"><SessionsPage /></Allowed>} />
                             <Route path="/settings" element={<Allowed path="/settings"><SettingsPage /></Allowed>} />
+                            <Route path="/accounting" element={<Allowed path="/accounting"><AccountingOverviewPage /></Allowed>} />
+                            <Route path="/accounting/books" element={<Allowed path="/accounting"><BooksPage /></Allowed>} />
+                            <Route path="/accounting/accounts" element={<Allowed path="/accounting/accounts"><ChartPage /></Allowed>} />
+                            <Route path="/accounting/financial-accounts" element={<Allowed path="/accounting/financial-accounts"><FinancialAccountsPage /></Allowed>} />
+                            <Route path="/accounting/journals" element={<Allowed path="/accounting/journals"><JournalsPage /></Allowed>} />
+                            <Route path="/accounting/journals/new" element={<Allowed path="/accounting/journals"><JournalFormPage /></Allowed>} />
+                            <Route path="/accounting/journals/:id" element={<Allowed path="/accounting/journals"><JournalDetailPage /></Allowed>} />
+                            <Route path="/accounting/journals/:id/edit" element={<Allowed path="/accounting/journals"><JournalFormPage /></Allowed>} />
+                            <Route path="/accounting/ledger" element={<Allowed path="/accounting/ledger"><LedgerPage /></Allowed>} />
+                            <Route path="/accounting/trial-balance" element={<Allowed path="/accounting/trial-balance"><TrialBalancePage /></Allowed>} />
+                            <Route path="/accounting/opening-balances" element={<Allowed path="/accounting/opening-balances"><OpeningBalancePage /></Allowed>} />
+                            <Route path="/accounting/periods" element={<Allowed path="/accounting/periods"><PeriodsPage /></Allowed>} />
+                            <Route path="/accounting/reports" element={<Allowed path="/accounting/reports"><ReportsPage /></Allowed>} />
                             <Route path="/audit-logs" element={<Allowed path="/audit-logs"><AuditLogsPage /></Allowed>} />
                             <Route path="/account" element={<AccountPage />} />
                             <Route path="/no-access" element={<NoAccessPage />} />

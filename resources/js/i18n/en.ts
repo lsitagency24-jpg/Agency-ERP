@@ -1,7 +1,9 @@
+import { accEn } from './accounting';
 import { peopleEn } from './people';
 
 const en = {
     ...peopleEn,
+    ...accEn,
     'app.name': 'LSIT Business OS',
     'app.subtitle': 'Centralized Business Management Platform',
     'common.loading': 'Loading…',

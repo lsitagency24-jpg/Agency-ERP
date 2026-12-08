@@ -12,6 +12,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 const navIcon: Record<string, string> = {
     dashboard: 'dashboard', companies: 'building', branches: 'branch', business_types: 'layers', modules: 'layers', audit_logs: 'log', settings: 'settings',
     managers: 'user', employees: 'user', departments: 'building', designations: 'layers', user_management: 'user', roles_permissions: 'shield', active_sessions: 'lock',
+    accounting_overview: 'dashboard', chart_of_accounts: 'layers', cash_bank_accounts: 'briefcase', journal_entries: 'log', general_ledger: 'log', trial_balance: 'activity', opening_balances: 'upload', financial_periods: 'clock', accounting_reports: 'activity',
 };
 
 const crumbKey = (path: string): MessageKey | null => {
@@ -21,6 +22,9 @@ const crumbKey = (path: string): MessageKey | null => {
         '/audit-logs': 'nav.audit_logs', '/account': 'top.account',
         '/users': 'nav.user_management', '/managers': 'nav.managers', '/employees': 'nav.employees', '/departments': 'nav.departments',
         '/designations': 'nav.designations', '/roles': 'nav.roles_permissions', '/sessions': 'nav.active_sessions',
+        '/accounting': 'nav.accounting_overview', '/accounting/books': 'acc.books.title', '/accounting/accounts': 'nav.chart_of_accounts', '/accounting/financial-accounts': 'nav.cash_bank_accounts',
+        '/accounting/journals': 'nav.journal_entries', '/accounting/ledger': 'nav.general_ledger', '/accounting/trial-balance': 'nav.trial_balance',
+        '/accounting/opening-balances': 'nav.opening_balances', '/accounting/periods': 'nav.financial_periods', '/accounting/reports': 'nav.accounting_reports',
     };
     return map[path] ?? null;
 };
