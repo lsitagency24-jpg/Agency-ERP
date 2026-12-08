@@ -61,11 +61,20 @@ class MeController extends Controller
             if (! $company) {
                 return response()->json(['code' => 'not_found', 'message' => 'Not found.'], 404);
             }
+            if ($company->status === Company::ARCHIVED) {
+                return response()->json(['code' => 'context_unavailable', 'message' => 'This company is archived.'], 422);
+            }
+        } elseif (! $this->groupWide()) {
+            // "All companies" is only for people with a group-wide grant.
+            return response()->json(['code' => 'forbidden', 'message' => 'You do not have permission to do this.'], 403);
         }
         if (! empty($data['branch_id'])) {
             $branch = Branch::query()->where('uuid', $data['branch_id'])->first();
             if (! $branch || ! $company || $branch->company_id !== $company->id) {
                 return response()->json(['code' => 'not_found', 'message' => 'Not found.'], 404);
+            }
+            if ($branch->status === 'archived') {
+                return response()->json(['code' => 'context_unavailable', 'message' => 'This branch is archived.'], 422);
             }
         }
 
@@ -81,6 +90,11 @@ class MeController extends Controller
         return response()->json($this->payload($request));
     }
 
+    private function groupWide(): bool
+    {
+        return $this->access->companyIds('organization.company.view') === null;
+    }
+
     private function preference(Request $request): UserPreference
     {
         return UserPreference::query()->firstOrCreate(
@@ -94,9 +108,21 @@ class MeController extends Controller
         $user = $request->user();
         $pref = $this->preference($request);
 
-        $companies = Company::query()->with(['branches' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get();
+        // Archived companies/branches never appear in the switcher; inactive ones do (flagged), because
+        // leadership keeps reporting access to them.
+        $companies = Company::query()->where('status', '!=', 'archived')
+            ->with(['branches' => fn ($q) => $q->where('status', '!=', 'archived')->orderBy('name')])->orderBy('name')->get();
         $company = $companies->firstWhere('id', $pref->current_company_id);
         $branch = $company?->branches->firstWhere('id', $pref->current_branch_id);
+
+        // Self-heal a stored context that is no longer valid (archived, removed, or access revoked).
+        $groupWide = $this->groupWide();
+        if (! $company && ! $groupWide && $companies->isNotEmpty()) {
+            $company = $companies->first();
+        }
+        if ($pref->current_company_id !== $company?->id || $pref->current_branch_id !== $branch?->id) {
+            $pref->fill(['current_company_id' => $company?->id, 'current_branch_id' => $branch?->id])->save();
+        }
 
         $perms = DB::table('user_role_assignments as a')
             ->join('role_permissions as rp', 'rp.role_id', '=', 'a.role_id')
@@ -115,10 +141,13 @@ class MeController extends Controller
                 'locale' => $pref->locale, 'theme' => $pref->theme, 'sidebar_collapsed' => $pref->sidebar_collapsed,
             ],
             'context' => ['company_id' => $company?->uuid, 'branch_id' => $branch?->uuid],
+            'can_view_all_companies' => $groupWide,
             'companies' => $companies->map(fn (Company $c) => [
                 'id' => $c->uuid, 'code' => $c->code, 'name' => $c->name, 'name_bn' => $c->name_bn,
+                'status' => $c->status, 'has_logo' => (bool) $c->logo_path,
                 'branches' => $c->branches->map(fn (Branch $b) => [
-                    'id' => $b->uuid, 'code' => $b->code, 'name' => $b->name, 'name_bn' => $b->name_bn, 'is_primary_unit' => $b->is_primary_unit,
+                    'id' => $b->uuid, 'code' => $b->code, 'name' => $b->name, 'name_bn' => $b->name_bn,
+                    'is_primary_unit' => $b->is_primary_unit, 'status' => $b->status,
                 ])->values(),
             ])->values(),
             'navigation' => $this->navigation->build(),

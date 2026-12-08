@@ -25,7 +25,11 @@ export const setUnauthenticatedHandler = (fn: () => void) => {
     onUnauthenticated = fn;
 };
 
-export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+/** JSON requests, or multipart when the body is FormData (the browser sets the boundary). */
+export async function api<T = unknown>(method: Method, path: string, body?: unknown): Promise<T> {
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     let response: Response;
     try {
         response = await fetch(`${basePath()}/api/v1${path}`, {
@@ -35,9 +39,9 @@ export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT', path: str
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': xsrf(),
-                ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+                ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
             },
-            body: body !== undefined ? JSON.stringify(body) : undefined,
+            body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
         });
     } catch {
         throw new ApiError(0, 'network', 'Network error');

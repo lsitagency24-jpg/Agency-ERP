@@ -10,7 +10,7 @@ class CompanyModule extends Model
 {
     use BelongsToCompany;
 
-    protected $fillable = ['company_id', 'module_id', 'is_enabled', 'enabled_at', 'config'];
+    protected $fillable = ['company_id', 'module_id', 'is_enabled', 'enabled_at', 'config', 'updated_by'];
 
     protected function casts(): array
     {

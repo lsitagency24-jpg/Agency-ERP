@@ -24,6 +24,13 @@ const paths: Record<string, ReactNode> = {
     info: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8v.01" />,
     eye: <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z" />,
     eyeOff: <path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.2 3.8M6.5 7.5A17 17 0 002 12s4 7 10 7a9.6 9.6 0 004.2-1M9.9 9.9a3 3 0 004.2 4.2" />,
+    more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+    archive: <path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" />,
+    restore: <path d="M4 12a8 8 0 108-8M4 4v5h5" />,
+    layers: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5" />,
+    upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
     clock: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2" />,
 };
 

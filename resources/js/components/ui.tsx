@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { Icon } from './Icons';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -61,6 +61,30 @@ export function TextInput({ invalid, className = '', ...rest }: InputHTMLAttribu
             aria-invalid={invalid || undefined}
             aria-describedby={invalid && rest.id ? `${rest.id}-error` : undefined}
             className={`h-10 w-full rounded-md border bg-surface px-3 text-sm text-fg placeholder:text-muted ${invalid ? 'border-danger-solid' : 'border-border'} ${className}`}
+        />
+    );
+}
+
+export function SelectInput({ invalid, className = '', children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+    return (
+        <select
+            {...rest}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid && rest.id ? `${rest.id}-error` : undefined}
+            className={`h-10 w-full rounded-md border bg-surface px-2 text-sm text-fg ${invalid ? 'border-danger-solid' : 'border-border'} ${className}`}
+        >
+            {children}
+        </select>
+    );
+}
+
+export function TextArea({ invalid, className = '', ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
+    return (
+        <textarea
+            {...rest}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid && rest.id ? `${rest.id}-error` : undefined}
+            className={`min-h-20 w-full rounded-md border bg-surface px-3 py-2 text-sm text-fg placeholder:text-muted ${invalid ? 'border-danger-solid' : 'border-border'} ${className}`}
         />
     );
 }

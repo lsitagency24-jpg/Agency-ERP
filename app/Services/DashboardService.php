@@ -21,8 +21,8 @@ class DashboardService
 
     public function summary(?Company $company, ?Branch $branch): array
     {
-        $companies = Company::query()->when($company, fn ($q) => $q->whereKey($company->id));
-        $branches = Branch::query()->when($company, fn ($q) => $q->where('company_id', $company->id))
+        $companies = Company::query()->where('status', '!=', 'archived')->when($company, fn ($q) => $q->whereKey($company->id));
+        $branches = Branch::query()->where('status', '!=', 'archived')->when($company, fn ($q) => $q->where('company_id', $company->id))
             ->when($branch, fn ($q) => $q->whereKey($branch->id));
 
         $counts = [
@@ -31,9 +31,9 @@ class DashboardService
             'users' => $this->access->hasAnywhere('identity.user.view') ? $this->userCount($company) : null,
         ];
 
-        $directory = Company::query()->with('businessType')
+        $directory = Company::query()->where('status', '!=', 'archived')->with('businessType')
             ->when($company, fn ($q) => $q->whereKey($company->id))
-            ->withCount('branches')->orderBy('name')->get()
+            ->withCount(['branches as branches_count' => fn ($q) => $q->where('status', '!=', 'archived')])->orderBy('name')->get()
             ->map(fn (Company $c) => [
                 'id' => $c->uuid, 'code' => $c->code, 'name' => $c->name, 'name_bn' => $c->name_bn,
                 'business_type' => $c->businessType?->only(['code', 'name', 'name_bn']),
@@ -45,7 +45,7 @@ class DashboardService
             'directory' => $directory,
             'recent_activity' => $this->recentActivity($company),
             'setup' => $this->access->hasAnywhere('system.settings.view') ? $this->setupStatus() : null,
-            'unavailable_modules' => Module::query()->where('status', 'planned')->orderBy('phase')
+            'unavailable_modules' => Module::query()->where('status', 'planned')->whereIn('key', config('lsit.headline_modules'))->orderBy('phase')
                 ->get(['key', 'phase'])->map(fn ($m) => ['key' => $m->key, 'phase' => $m->phase])->all(),
         ];
     }

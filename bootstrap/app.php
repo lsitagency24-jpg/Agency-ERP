@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Behind the host's reverse proxy; list proxies explicitly via TRUSTED_PROXIES.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES') ?: null);
         $middleware->web(append: [SecurityHeaders::class]);
+        // Check the session before route-model binding so a guest always gets 401, never a 404.
+        $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: AuthenticateApi::class);
         $middleware->alias([
             'auth.api' => AuthenticateApi::class,
             'permission' => RequirePermission::class,

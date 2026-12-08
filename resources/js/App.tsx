@@ -5,7 +5,11 @@ import { AppShell } from '@/layouts/AppShell';
 import AccountPage from '@/pages/AccountPage';
 import AuditLogsPage from '@/pages/AuditLogsPage';
 import BranchesPage from '@/pages/BranchesPage';
+import BusinessTypesPage from '@/pages/BusinessTypesPage';
 import CompaniesPage from '@/pages/CompaniesPage';
+import CompanyFormPage from '@/pages/CompanyFormPage';
+import CompanyProfilePage from '@/pages/CompanyProfilePage';
+import ModulesPage from '@/pages/ModulesPage';
 import DashboardPage from '@/pages/DashboardPage';
 import { NoAccessPage, NotFoundPage } from '@/pages/ErrorPages';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
@@ -74,7 +78,12 @@ export default function App() {
                             <Route path="/manager" element={<Allowed path="/manager"><DashboardPage variant="manager" /></Allowed>} />
                             <Route path="/employee" element={<Allowed path="/employee"><DashboardPage variant="employee" /></Allowed>} />
                             <Route path="/companies" element={<Allowed path="/companies"><CompaniesPage /></Allowed>} />
+                            <Route path="/companies/new" element={<Allowed path="/companies"><CompanyFormPage /></Allowed>} />
+                            <Route path="/companies/:id" element={<Allowed path="/companies"><CompanyProfilePage /></Allowed>} />
+                            <Route path="/companies/:id/edit" element={<Allowed path="/companies"><CompanyFormPage /></Allowed>} />
                             <Route path="/branches" element={<Allowed path="/branches"><BranchesPage /></Allowed>} />
+                            <Route path="/business-types" element={<Allowed path="/business-types"><BusinessTypesPage /></Allowed>} />
+                            <Route path="/modules" element={<Allowed path="/modules"><ModulesPage /></Allowed>} />
                             <Route path="/settings" element={<Allowed path="/settings"><SettingsPage /></Allowed>} />
                             <Route path="/audit-logs" element={<Allowed path="/audit-logs"><AuditLogsPage /></Allowed>} />
                             <Route path="/account" element={<AccountPage />} />

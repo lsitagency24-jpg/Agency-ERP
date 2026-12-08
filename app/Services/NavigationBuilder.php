@@ -17,6 +17,8 @@ class NavigationBuilder
         'dashboard' => 'dashboard',
         'companies' => 'organization',
         'branches' => 'organization',
+        'business_types' => 'organization',
+        'modules' => 'organization',
         'audit_logs' => 'audit',
         'settings' => 'settings',
     ];

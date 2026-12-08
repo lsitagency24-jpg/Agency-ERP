@@ -12,6 +12,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Support\Access\AccessService;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,8 +42,16 @@ class SetupService
 
             $types = [];
             foreach ($cfg['business_types'] as $code => $def) {
-                $type = BusinessType::query()->firstOrCreate(['code' => $code], ['name' => $def['name'], 'name_bn' => $def['name_bn']]);
+                $type = BusinessType::query()->firstOrCreate(['code' => $code], ['name' => $def['name'], 'name_bn' => $def['name_bn'], 'status' => 'active']);
                 $created['business_types'] += (int) $type->wasRecentlyCreated;
+                // Seed an empty template only; an administrator's edited template is never overwritten.
+                if (empty($type->default_modules)) {
+                    $family = $def['template'] ?? $code;
+                    $type->default_modules = array_values(array_unique(array_merge(
+                        $cfg['module_templates']['common'] ?? [], $cfg['module_templates'][$family] ?? []
+                    )));
+                    $type->save();
+                }
                 $types[$code] = $type;
             }
 
@@ -81,11 +90,15 @@ class SetupService
             }
 
             $moduleModels = [];
-            foreach ($cfg['modules'] as $key => [$name, $nameBn, $core, $status, $phase]) {
+            foreach ($cfg['modules'] as $key => [$name, $nameBn, $core, $status, $phase, $family]) {
                 $module = Module::query()->firstOrCreate(
                     ['key' => $key],
-                    ['name' => $name, 'name_bn' => $nameBn, 'is_core' => $core, 'status' => $status, 'phase' => $phase]
+                    ['name' => $name, 'name_bn' => $nameBn, 'is_core' => $core, 'status' => $status, 'phase' => $phase, 'family' => $family]
                 );
+                if ($module->family === null) {
+                    $module->family = $family;
+                    $module->save();
+                }
                 $created['modules'] += (int) $module->wasRecentlyCreated;
                 $moduleModels[$key] = $module;
             }
@@ -99,6 +112,17 @@ class SetupService
                         );
                         $created['company_modules'] += (int) $cm->wasRecentlyCreated;
                     }
+                }
+            }
+
+            // First-time template for companies that have no module configuration beyond the core set.
+            // Companies an administrator already configured are left exactly as they are.
+            $templates = app(CompanyModuleService::class);
+            $coreIds = Module::query()->where('is_core', true)->pluck('id');
+            foreach (Company::query()->with('businessType')->get() as $company) {
+                $configured = CompanyModule::withoutGlobalScopes()->where('company_id', $company->id)->whereNotIn('module_id', $coreIds)->exists();
+                if (! $configured && $company->businessType) {
+                    $created['company_modules'] += count($templates->applyTemplate($company, $company->businessType, null));
                 }
             }
 

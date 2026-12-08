@@ -129,8 +129,8 @@ function GlobalSearch() {
                 list.push({ id: `n-${i.key}`, label: t(`nav.${i.key}` as MessageKey), hint: t(`nav.group.${g.group}` as MessageKey), to: i.path as string })),
         );
         me?.companies.forEach((c) => {
-            list.push({ id: `c-${c.id}`, label: localName(c, locale), hint: t('nav.companies'), to: '/companies' });
-            c.branches.forEach((b) => list.push({ id: `b-${b.id}`, label: `${localName(b, locale)} · ${localName(c, locale)}`, hint: t('nav.branches'), to: '/branches' }));
+            list.push({ id: `c-${c.id}`, label: localName(c, locale), hint: t('nav.companies'), to: `/companies/${c.id}` });
+            c.branches.forEach((b) => list.push({ id: `b-${b.id}`, label: `${localName(b, locale)} · ${localName(c, locale)}`, hint: t('nav.branches'), to: `/branches?company=${c.id}` }));
         });
         return list;
     }, [me, t, locale]);
@@ -202,10 +202,10 @@ function Switchers() {
     return (
         <div className="hidden items-center gap-2 sm:flex">
             <select aria-label={t('top.company')} className={sel} value={companyId} onChange={(e) => void change(e.target.value || null, null)}>
-                <option value="">{t('top.allCompanies')}</option>
+                {me.can_view_all_companies && <option value="">{t('top.allCompanies')}</option>}
                 {me.companies.map((c) => (
                     <option key={c.id} value={c.id}>
-                        {localName(c, locale)}
+                        {localName(c, locale)}{c.status === 'inactive' ? ` (${t('common.inactive')})` : ''}
                     </option>
                 ))}
             </select>
@@ -219,7 +219,7 @@ function Switchers() {
                 <option value="">{t('top.allBranches')}</option>
                 {company?.branches.map((b) => (
                     <option key={b.id} value={b.id}>
-                        {localName(b, locale)}
+                        {localName(b, locale)}{b.status === 'inactive' ? ` (${t('common.inactive')})` : ''}
                     </option>
                 ))}
             </select>
