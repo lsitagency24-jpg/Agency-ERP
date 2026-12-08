@@ -100,3 +100,10 @@ Status: **Implemented** in code and tests (not deployed). Seeded by `lsit:setup`
 | `organization.activity.view` | Company activity history tab | ● | ● | ○ read-only | — |
 
 Rules proven by tests: permissions are scoped (group/company/branch); a Company Manager cannot create companies/branches or edit modules/settings and sees only own company; "All companies" context requires group-wide access; enabling a module grants no permission; every route checks the permission **on the server** (hiding buttons is not the control). Upgrade check (sandbox, Phase 01 DB copy): CEO went from 12 to 25 permissions, Company Manager received no create/manage permission. Owner review of this default matrix is still pending (it remains **Proposed** for the owner).
+
+## 8. Phase 03 additions (implemented, sandbox)
+**Evaluation order (server side):** account active → permission granted by a role at a scope covering the company/branch → explicit user **deny** override wins over everything → user **allow** override only for implemented permissions the grantor holds → module availability → ownership.
+**New keys (implemented):** `identity.user.create|update|status|password_reset`, `identity.assignment.manage`, `identity.session.view|revoke`, `access.permission.manage`, `workforce.manager.view|manage`, `workforce.employee.view|manage`, `workforce.department.manage`, `workforce.designation.manage`, `workforce.employment.view`, `workforce.compensation.view|manage`.
+**Planned keys (listed, cannot be granted):** `accounting.*` (9), `operations.*` (8), `reports.*` (2), `security.device.manage`.
+**Delegation rules:** you can only grant a role whose permissions you hold at that scope (dashboard landing permissions excepted); only the CEO can grant/remove/edit protected roles; nobody changes their own access; the last active CEO cannot be suspended, archived or demoted; a role still in use cannot be archived. Salary visibility needs `workforce.compensation.view` (HR Manager does not have it by default).
+**Role scope limits:** custom roles carry the widest scope they may be given (branch < company < group).

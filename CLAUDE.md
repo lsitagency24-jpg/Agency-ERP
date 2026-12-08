@@ -16,7 +16,8 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 00 (initialization and architecture audit): done.
 - Phase 01 (core foundation): built, tested and deployed live (owner-instructed, no backup — K-13). Laravel + React SPA, REST `/api/v1`. See `docs/TESTING_REPORT.md` and `docs/KNOWN_ISSUES.md`.
 - Phase 02 (company, branch & dynamic business management): built and tested in the sandbox (v0.2.0), **not deployed** — blocked by no server write channel / no verified backup. See `docs/PHASE_02_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-18.
-- Phase 03 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- Phase 03 (users, managers, employees, roles & permissions): built and tested in the sandbox (v0.3.0), **not deployed**. See `docs/PHASE_03_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-30.
+- Phase 04 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
@@ -92,3 +93,8 @@ Do not treat Proposed or Planned items as built or as final.
 - `docs/IMPLEMENTATION_STATUS.md` — move items between Planned / In progress / Implemented only when true.
 - `docs/CHANGELOG.md` — what changed.
 - `docs/DECISION_LOG.md` — any new decision or newly resolved question.
+
+## Phase 03 conventions (implemented)
+- Account status `active|suspended|archived` (users) vs employment status (employees) are separate. Passwords are only ever system-generated one-time values; never log or audit them.
+- Permission checks stay in `AccessService` (deny overrides win); delegation rules live in `UserAccess` (no self-change, protected roles CEO-only, anti-escalation, last-CEO guard). Cross-scope targets answer 404.
+- Planned permissions have `status='planned'` and can never be granted. Salary/limit are foundations only.

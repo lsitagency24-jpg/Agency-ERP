@@ -135,3 +135,10 @@ Status: **Implemented** (sandbox, SQLite + MariaDB 10.11). **Additive only**: no
 
 Settings use the existing `settings` table (scopes organization / company / branch; key `expenses.approval_threshold`, integer minor units + currency). A missing override row means "inherit" (Global → Company → Branch).
 Retention: nothing is physically deleted; archive is the removal mechanism. Audit rows for all lifecycle actions are append-only and hash-chained.
+
+## 8. Phase 03 changes (migration `2026_12_11_000001_phase03_users_workforce`, additive only)
+- `users`: name_bn, phone, address, photo_path, status (active|suspended|archived), must_change_password, last_activity_at, password_changed_at, suspended_at, status_reason, created_by, updated_by. Existing `is_active=false` rows become `suspended`.
+- `roles`: status, scope_limit (branch|company|group), is_protected (CEO, Super Admin). `permissions`: status (implemented|planned). `departments`: uuid, status, description.
+- New: `designations`, `employees` (single company, unique code per company, optional unique user link), `employee_branches` (composite FK keeps branch inside the employee's company), `compensation_profiles` (integer minor units, effective_from/to history), `user_permission_overrides` (allow|deny with scope), `assignment_history`, `login_events` (no passwords, tokens or raw session ids).
+- Manager spending limit is stored in `settings` (`scope_type='user'`, key `expenses.manager_limit`).
+- `down()` is intentionally empty; production is never rolled back by migration.

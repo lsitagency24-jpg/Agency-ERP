@@ -71,3 +71,17 @@ Not available / not checked:
 
 ## Last verified
 Sandbox only, 2026-12-08: see `TESTING_REPORT.md`. Nothing is deployed; the live WordPress site was not modified by Phase 01 work.
+
+## Phase 03 modules (sandbox; not deployed) — v0.3.0
+| Area | Status |
+|---|---|
+| User create/edit/suspend/activate/archive/restore, admin password reset, one-time password, forced change | Implemented, tested |
+| Login history, session list/revoke (own + permitted others) | Implemented, tested (session listing needs the database session driver) |
+| Roles (7 system + custom), duplicate, archive, protected roles, scope limits | Implemented, tested |
+| Permission catalog with Planned flag, overrides (deny wins), anti-escalation, last-CEO protection | Implemented, tested |
+| Employees (types/statuses, one company, authorised branches), departments, designations | Implemented, tested |
+| Salary structure (history, exact minor units, restricted view) | Foundation only — no payroll |
+| Manager spending limit Global→Company→Branch→Manager | Foundation only — no expense workflow uses it |
+| Dashboard people cards + manager table, navigation, EN/BN, mobile | Implemented, browser-checked (Chromium) |
+| 2FA, email delivery of passwords/resets, attendance, payroll, accounting | Planned / not started |
+**Deployment of Phase 03: NOT done.** See `PHASE_03_COMPLETION_REPORT.md` and `KNOWN_ISSUES.md` K-30.

@@ -89,3 +89,11 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - **F-04** Only ERP tables are backed up (the database is shared with the old WordPress tables, which are never read).
 - **F-05** The webroot is the code folder; a root `.htaccess` exposes only `public/`.
 - U-22 (open): confirm Hostinger deploy behaviour (does it remove untracked files?) via the probe; U-23: dedicated database still recommended.
+
+### Phase 03 decisions (Approved by the owner's LSIT-003 prompt unless noted)
+- A-P3-1: One account per person; managers and employees are accounts with a role, not separate login types.
+- A-P3-2: Account status is `active|suspended|archived`, separate from employment status; ending employment suspends login (never deletes).
+- A-P3-3: Initial/reset passwords are system-generated one-time values; no administrator-chosen passwords; forced change at first sign-in.
+- A-P3-4: Explicit deny overrides always win; planned permissions cannot be granted.
+- A-P3-5: Manager limit order Global → Company → Branch → Manager; a manager override cannot exceed the inherited level unless a group-level administrator explicitly allows it (Proposed rule, implemented; owner to confirm).
+- Unresolved: 2FA design; email provider; whether HR may see salaries (currently no).

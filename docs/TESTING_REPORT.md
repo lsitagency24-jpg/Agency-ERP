@@ -68,3 +68,14 @@ Guests received 404 instead of 401 on bound routes; company-name sort differed b
 | Simulated deploy: built `deploy` tree (8,179 files) copied into a fake web root; cron command run 3×: first run backup (26 tables, 151 rows) → migrate → setup → audit-verify → OK; second and third runs no-ops; Phase 01 data (6 companies, 1 user) intact; new columns present | **PASS** (SQLite) |
 | Same tree served by **Apache + PHP 8.3 with the root .htaccess**: `/login` 200, `/api/v1/me` 401, `/.env` `/artisan` `/composer.json` `/DEPLOY_VERSION` `/storage/logs/laravel.log` 403, `/vendor/autoload.php` and `/config/app.php` do not return files; real sign-in 200, 6 companies listed, logo upload 200 and stored under `lsit-data` | **PASS** (Apache, sandbox) |
 **NOT EXECUTED:** anything on Hostinger/LiteSpeed; MariaDB for this flow (the backup writer's MariaDB branch `SHOW CREATE TABLE` is untested here, though the earlier updater used the same approach); cron on the real host; concurrent-visitor behaviour during a real deploy.
+
+# Testing Report — Phase 03 (Users, Managers, Employees, Permissions)
+| # | Check | Result |
+|---|---|---|
+| 1 | `php artisan test` on SQLite | **PASS** 95 passed, 2 skipped (97) |
+| 2 | Same suite on MariaDB 10.11 (temporary DB, dropped) | **PASS** 95 passed, 2 skipped |
+| 3 | `npm test` (Vitest) | **PASS** 11/11 (no new unit tests; UI covered by the browser run) |
+| 4 | `npm run typecheck`, `npm run build` | **PASS** |
+| 5 | Browser run `tests/e2e/phase03-check.cjs` (Chromium, desktop 1366 + mobile 390, English + Bangla + dark) | **PASS** 23 checks incl. forced password change, double-click create, suspend, role matrix, scoped manager |
+New feature tests (`tests/Feature/Phase03PeopleTest.php`, 20): create + one-time password + hash, unique username/duplicates, rollback, idempotency key, IDOR/company isolation, suspend/archive/restore, no self/last-CEO suspension, admin reset, anti-escalation, planned permissions rejected, deny override wins, custom role lifecycle and protection, employee company/branch isolation, employment end suspends login, salary minor units/history/restricted view/audit has no amounts, manager limit hierarchy, sessions scoped, dashboard cards real + scoped, audit chain intact, first-login forced change.
+**NOT EXECUTED:** Firefox/Safari/real phones; MariaDB 12.3; real email; load tests; 2FA (not built); anything on Hostinger; automated accessibility scan. Mobile tables scroll horizontally inside their card.

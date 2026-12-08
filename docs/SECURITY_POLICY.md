@@ -73,3 +73,11 @@ Detect → contain (revoke sessions, rotate secrets, lock accounts) → preserve
 
 ## 14. Security testing (see `TESTING_STRATEGY.md`)
 Automated tenant-isolation tests, permission matrix tests, authentication/lockout tests, file-download authorization tests, dependency audits, static analysis, and a pre-production security review/penetration test before go-live (Phase 13).
+
+## 15. Phase 03 — accounts, passwords, sessions (implemented)
+- **Passwords:** hashed only. Administrators never choose a person's password: creation and reset generate a one-time password (14 characters + digits) returned in the API response once, never logged, audited or stored in plain text. The person must change it at first sign-in; an admin reset signs out every session. Email delivery is **not configured**, so the administrator hands it over securely (stated in the UI).
+- **Session control:** suspend/archive/reset/role or permission change revokes the person's sessions so the change applies at the next request. Sessions are shown by a salted-hash reference, never the raw id.
+- **Monitoring limits:** only sign-ins, failures, logouts, resets, revocations and the browser's last request time are recorded. No screen, keystroke, location or private-message capture.
+- **Delegation:** see `ROLE_PERMISSION_MATRIX.md` §8. Cross-company access answers 404.
+- **Audit:** every user/role/override/limit/salary change writes a hash-chained audit row; salary amounts and passwords are never in audit rows. `lsit:audit-verify` stays clean after the Phase 03 flows (tested).
+- **Still required:** two-factor authentication for privileged roles (not built), email delivery for resets, per-device registration (Phase 18).

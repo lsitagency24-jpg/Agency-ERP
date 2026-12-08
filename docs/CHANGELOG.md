@@ -33,3 +33,8 @@ Added (documentation only; no application code):
 Changed: nothing (no pre-existing files).
 Removed: nothing.
 Not done by design: no scaffold, no migrations, no installs, no production access.
+
+### 2026-12-08 — Phase 03: Users, Managers, Employees & Permissions (v0.3.0, sandbox build, NOT deployed)
+Added: migration `2026_12_11_000001_phase03_users_workforce` (additive only); user lifecycle (create, edit, suspend, activate, archive, restore, admin password reset), one-time initial passwords with forced change at first sign-in, login/security events, session list and revoke (own and, with permission, others'), role grant/revoke with history, permission overrides (allow/deny, deny wins), custom roles with scope limits, protected CEO/Super Admin roles, employees, departments, designations, salary-structure foundation, manager spending-limit foundation (Global→Company→Branch→Manager), planned permissions (listed, not grantable), CEO dashboard people cards and manager table, pages `/users`, `/users/new`, `/users/{id}`, `/managers`, `/managers/{id}`, `/employees`, `/departments`, `/designations`, `/roles`, `/sessions`, forced password-change screen, EN/BN strings.
+Changed: `AccessService` (status check, overrides, explicit deny), `AuthController` and `AuthenticateApi` (events, forced password change, last activity), `SettingsResolver` (manager limit), dashboard summary (`people`).
+Not done by design: accounting, expense workflow, payroll, attendance, 2FA, email delivery, Phase 04.

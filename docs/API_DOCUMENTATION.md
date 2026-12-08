@@ -40,3 +40,11 @@ Base path: `/api/v1`. Format: JSON. Time values are ISO-8601 UTC; the UI convert
 
 ## Not implemented (Planned)
 Create/update/delete of companies, branches, users, roles; two-factor authentication; every finance, HR, education, agency, driving, land, report and import/export endpoint.
+
+## Phase 03 endpoints (all under `/api/v1`, session cookie + CSRF; JSON errors `{code, message}`)
+Users: `GET /users` (search, status, role, company, branch, sort, dir, page, per_page), `GET /users/summary`, `POST /users` (header `Idempotency-Key` optional; returns `initial_password` once), `GET|PATCH /users/{id}`, `POST /users/{id}/suspend|activate|archive|restore`, `POST /users/{id}/reset-password`, `POST /users/{id}/roles`, `DELETE /users/{id}/roles/{assignment}`, `GET|PUT /users/{id}/overrides`, `DELETE /users/{id}/overrides/{id}`, `GET /users/{id}/login-history|sessions|activity`, `DELETE /users/{id}/sessions[/ {ref}]`.
+Self: `GET /me/sessions`, `DELETE /me/sessions/{ref}`, `POST /me/sessions/revoke-others`, `GET /me/login-history`.
+Managers: `GET /managers`, `GET /managers/{id}`, `PUT /managers/{id}/expense-limit`.
+Workforce: `GET|POST /employees`, `GET|PATCH /employees/{id}`, `POST /employees/{id}/status`, `POST /employees/{id}/compensation`, `GET|POST /departments`, `PATCH|POST archive|restore /departments/{id}`, same for `/designations`.
+Access: `GET /roles`, `GET /roles/{id}`, `POST /roles`, `PATCH /roles/{id}`, `POST /roles/{id}/duplicate|archive|restore`, `GET /permissions`.
+Rules: every route has a permission middleware plus a scope check on the target; users outside the caller's scope answer 404 (no existence leak); mutating routes are rate-limited (`throttle`); a user with a temporary password gets `403 password_change_required` everywhere except `/me`, `/auth/change-password`, `/auth/logout`. Error codes: `last_administrator`, `protected_role`, `privilege_escalation`, `self_change_forbidden`, `planned_permission`, `role_in_use`, `above_limit`, `employment_ended`, `duplicate_username|phone|email`.

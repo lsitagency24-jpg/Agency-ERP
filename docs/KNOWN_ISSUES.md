@@ -37,3 +37,12 @@
 | K-27 | Git auto-deploy (v0.2.1) is built and simulated (Apache, SQLite) but **not run on Hostinger**. Probe result: Hostinger wipes the target folder on every deploy (confirmed) and leaves a `.git` folder inside it (blocked by `.htaccess`). Still unknown: how it handles ~8,000 vendor files, how long a deploy takes, how long visitors see errors while it re-clones. | Do not deploy `deploy` to the live folder before the probe result | Probe branch `deploy-probe` into a throw-away folder first |
 | K-28 | The earlier `lsit-business-os-0.2.0.zip` accidentally contained a copy of the `release/` folder (nested zip). The build script now excludes it. | Zip was larger than needed; harmless | Rebuilt |
 | K-29 | After a deploy, the database update runs within ~1 minute by cron, not instantly. A failed update is visible only in `lsit-data/logs/post-deploy.log` / `lsit:post-deploy --status`. | Short delay; no alert | Add an in-app status and email alert later |
+
+| K-30 | **Phase 03 is NOT deployed** to https://lsitoffice.lsitagency.com/. No verified write channel to the server exists from this environment, and Phase 02 (its prerequisite) is also not live. | Live site still shows Phase 01 | Owner approves the Git-deploy cutover (`DEPLOYMENT_GUIDE.md`), then `deploy` branch is pushed. |
+| K-31 | Passwords are not emailed (mail not configured). Administrators hand over the one-time password. | Manual hand-over | Configure mail in a later phase. |
+| K-32 | No two-factor authentication yet; required before Accounting for CEO/Admin/Accountant. | Password-only privileged accounts | Plan before Phase 04. |
+| K-33 | Session list works only with the database session driver (production). Elsewhere it says "not available". | None in prod | — |
+| K-34 | Employee records can exist without a login (HR-created); linking an existing account to an existing employee is not in the UI yet. | Minor | Later phase. |
+| K-35 | No separate manager-profile edit page: managers are edited through their user profile; manager "organization assignment" is the Company and Branch Access tab. | Minor | — |
+| K-36 | Spending limit and salary structure are foundations only; nothing consumes them yet. | By design | Phases 5 and 14. |
+| K-37 | Mobile tables scroll sideways; the Actions column may be off-screen until scrolled. | Minor | Card layout later. |
