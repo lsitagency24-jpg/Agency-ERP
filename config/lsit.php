@@ -185,6 +185,12 @@ return [
         'workforce.employment.view' => ['workforce', 'View employment information', true],
         'workforce.compensation.view' => ['workforce', 'View compensation configuration', true],
         'workforce.compensation.manage' => ['workforce', 'Manage compensation configuration', true],
+        // Safe delete (Phase 03.2): physical removal of records that were never used. CEO only by default.
+        'organization.business_type.delete' => ['organization', 'Delete unused business types', true],
+        'organization.company.delete' => ['organization', 'Delete unused companies', true],
+        'organization.branch.delete' => ['organization', 'Delete unused branches', true],
+        'identity.user.delete' => ['access', 'Delete unused user accounts', true],
+        'workforce.lookup.delete' => ['workforce', 'Delete unused departments and designations', true],
         // Planned permissions: listed so the matrix is complete, but they cannot be granted until their module exists.
         'accounting.record.view' => ['accounting', 'View financial records', true, 'planned'],
         'accounting.income.record' => ['accounting', 'Record income', true, 'planned'],
@@ -224,6 +230,7 @@ return [
             'workforce.employment.view', 'workforce.compensation.view', 'workforce.compensation.manage',
             'identity.user.view', 'identity.user.manage', 'access.role.view', 'access.role.manage',
             'system.settings.view', 'system.modules.view', 'system.audit.view',
+            'organization.business_type.delete', 'organization.company.delete', 'organization.branch.delete', 'identity.user.delete', 'workforce.lookup.delete',
         ]],
         'super_admin' => ['Super Admin', 'সুপার অ্যাডমিন', [
             'dashboard.admin.view',

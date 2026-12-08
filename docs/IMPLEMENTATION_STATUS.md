@@ -88,3 +88,6 @@ Sandbox only, 2026-12-08: see `TESTING_REPORT.md`. Nothing is deployed; the live
 
 ## Phase 03.1 — UI/UX & design system (sandbox; not deployed)
 Implemented: design tokens, light/dark themes, typography scale, app shell (sidebar/header), CEO dashboard redesign, shared component library and DataTable standard, responsive checks at 1920/1440/1366/1024/768/390, Bangla and dark screenshots. No backend change. **Deployment: not done** — awaiting owner review. See `PHASE_03_1_COMPLETION_REPORT.md`.
+
+## Phase 03.2 — Safe delete (sandbox; not deployed)
+Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.

@@ -64,7 +64,7 @@ Do not treat Proposed or Planned items as built or as final.
 12. Do only the authorized phase. Do not automatically start the next phase.
 
 ## Phase 02 conventions (implemented)
-- Company/branch status is `active | inactive | archived`; archive is the only removal (no DELETE routes); restore → active. Business types, modules and branches follow the same no-hard-delete rule.
+- Company/branch status is `active | inactive | archived`; archive hides a record and keeps history; restore → active. **Superseded in Phase 03.2:** unused records can also be physically deleted (safe delete, CEO-only permissions); anything referenced elsewhere answers 409 `in_use` and must be archived instead. Never bypass `App\Services\SafeDelete`.
 - Module state = registry `implemented|planned` + per-company `enabled`; only implemented AND enabled is operational. Never present a Planned module as working.
 - Expense threshold lives in `settings` (Global→Company→Branch inheritance, integer minor units); changing it needs `organization.company_settings.manage`.
 - Production updates: additive migrations only; never `migrate:fresh/reset`; deploy via the release zip + updater (`docs/DEPLOYMENT_GUIDE.md`) only after a verified backup and owner approval.

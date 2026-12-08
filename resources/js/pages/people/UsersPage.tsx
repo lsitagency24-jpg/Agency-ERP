@@ -1,3 +1,4 @@
+import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataTable } from '@/components/DataTable';
 import { Icon } from '@/components/Icons';
@@ -27,6 +28,7 @@ export default function UsersPage() {
     const [page, setPage] = useState(1);
     const [pending, setPending] = useState<{ row: PersonRow; action: Action } | null>(null);
     const [busy, setBusy] = useState(false);
+    const [del, setDel] = useState<DeleteTarget | null>(null);
     const [secret, setSecret] = useState<{ password: string; username: string } | null>(null);
     const navigate = useNavigate();
     const dq = useDebounced(q);
@@ -121,6 +123,7 @@ export default function UsersPage() {
                                         else items.push({ key: 'restore', label: t('org.restore'), icon: 'restore', onClick: () => setPending({ row: r, action: 'restore' }) } as never);
                                     }
                                     if (can('identity.user.password_reset') && r.id !== me?.user.id && r.status !== 'archived') items.push({ key: 'reset', label: t('user.resetPassword'), icon: 'lock', onClick: () => setPending({ row: r, action: 'reset' }) } as never);
+                                    if (can('identity.user.delete') && r.id !== me?.user.id) items.push({ key: 'delete', label: t('del.delete'), icon: 'trash', danger: true, onClick: () => setDel({ name: r.name, path: `/users/${r.id}` }) } as never);
                                     return <RowActions label={t('org.rowActions', { name: r.name })} items={items} />;
                                 } },
                             ]} />
@@ -134,6 +137,7 @@ export default function UsersPage() {
                     </>
                 )}
             </Card>
+            <DeleteDialog target={del} onClose={() => setDel(null)} onDeleted={() => list.reload()} />
             <ConfirmDialog open={!!pending} busy={busy} danger={pending?.action === 'suspend' || pending?.action === 'archive'}
                 title={pending ? t(`user.confirm.${pending.action}.title` as MessageKey, { name: pending.row.name }) : ''}
                 body={pending ? t(`user.confirm.${pending.action}.body` as MessageKey) : ''}

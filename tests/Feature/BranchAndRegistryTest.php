@@ -113,7 +113,9 @@ class BranchAndRegistryTest extends TestCase
         $this->assertCount(1, $this->getJson('/api/v1/branches?company='.$driving->uuid)->json('data'));
         $this->assertCount(2, $this->getJson('/api/v1/branches?company='.$driving->uuid.'&status=all')->json('data'));
         $this->postJson("$base/restore")->assertOk()->assertJsonPath('data.status', 'active');
-        $this->deleteJson($base)->assertStatus(405);
+        // Phase 03.2: an unused branch can now be deleted for real; archive remains the way to keep history.
+        $this->deleteJson($base)->assertOk();
+        $this->assertNull(Branch::withoutGlobalScopes()->withTrashed()->where('uuid', $primary->uuid)->first());
         foreach (['branch.deactivated', 'branch.archived', 'branch.restored'] as $a) {
             $this->assertTrue(AuditLog::query()->where('action', $a)->exists(), $a);
         }
@@ -168,7 +170,7 @@ class BranchAndRegistryTest extends TestCase
     public function test_business_type_in_use_cannot_be_deleted_and_changing_type_keeps_data(): void
     {
         $this->ceo();
-        $this->deleteJson('/api/v1/business-types/education')->assertStatus(405);
+        $this->deleteJson('/api/v1/business-types/education')->assertStatus(409)->assertJsonPath('code', 'in_use');   // used by companies: must be archived instead
         $this->assertNotNull(BusinessType::query()->where('code', 'education')->first());
 
         $mp = $this->company('MOBILE-POINT');

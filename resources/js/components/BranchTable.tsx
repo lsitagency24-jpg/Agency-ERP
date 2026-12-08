@@ -5,6 +5,7 @@ import { useApp } from '@/state/AppContext';
 import { useState } from 'react';
 import { BranchFormDialog, type BranchRow } from './BranchForm';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DeleteDialog, type DeleteTarget } from './DeleteDialog';
 import { DataTable } from './DataTable';
 import { EntityStatusBadge, RowActions } from './org';
 
@@ -16,6 +17,7 @@ export function BranchTable({ rows, showCompany, onChanged }: { rows: BranchRow[
     const [edit, setEdit] = useState<BranchRow | null>(null);
     const [pending, setPending] = useState<{ row: BranchRow; action: Action } | null>(null);
     const [busy, setBusy] = useState(false);
+    const [del, setDel] = useState<DeleteTarget | null>(null);
 
     const run = async () => {
         if (!pending) return;
@@ -62,11 +64,13 @@ export function BranchTable({ rows, showCompany, onChanged }: { rows: BranchRow[
                                     { key: 'archive', label: t('org.archive'), icon: 'archive', danger: true, onClick: () => ask(r, 'archive') },
                                 ] : [{ key: 'restore', label: t('org.restore'), icon: 'restore', onClick: () => ask(r, 'restore') }]
                             ) : []),
+                            ...(can('organization.branch.delete') ? [{ key: 'delete', label: t('del.delete'), icon: 'trash', danger: true, onClick: () => setDel({ name: r.name, path: `/branches/${r.id}` }) }] : []),
                         ]} />
                     ) },
                 ]}
             />
             <BranchFormDialog open={!!edit} branch={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); onChanged(); }} />
+            <DeleteDialog target={del} onClose={() => setDel(null)} onDeleted={() => { onChanged(); void refresh(); }} />
             <ConfirmDialog
                 open={!!pending}
                 title={pending ? t(`org.branch.confirm.${pending.action}.title` as MessageKey, { name: pending.row.name }) : ''}

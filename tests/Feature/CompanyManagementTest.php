@@ -183,7 +183,8 @@ class CompanyManagementTest extends TestCase
             $this->assertTrue(AuditLog::query()->where('action', $action)->exists(), $action);
         }
         $this->assertNotNull(Company::withoutGlobalScopes()->find($c->id), 'archive must never delete the row');
-        $this->deleteJson($base)->assertStatus(405);
+        $this->deleteJson($base)->assertStatus(409)->assertJsonPath('code', 'in_use');   // has branches/people: delete refused, row kept
+        $this->assertNotNull(Company::withoutGlobalScopes()->find($c->id));
     }
 
     public function test_archived_hidden_by_default_but_listed_with_filter_and_data_kept(): void

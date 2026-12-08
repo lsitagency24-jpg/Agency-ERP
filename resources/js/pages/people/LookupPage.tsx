@@ -1,3 +1,4 @@
+import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataTable } from '@/components/DataTable';
 import { FormDialog, RowActions } from '@/components/org';
@@ -27,6 +28,7 @@ export default function LookupPage({ kind }: { kind: 'departments' | 'designatio
     const [err, setErr] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
     const [pending, setPending] = useState<{ row: Row; action: 'archive' | 'restore' } | null>(null);
+    const [del, setDel] = useState<DeleteTarget | null>(null);
     const k = kind === 'departments' ? 'dept' : 'desig';
 
     const open = (row: Row | null) => { setErr({}); setF(row ? { company_id: row.company?.id ?? '', name: row.name, name_bn: row.name_bn ?? '' } : { company_id: company, name: '', name_bn: '' }); setForm({ open: true, row }); };
@@ -70,6 +72,7 @@ export default function LookupPage({ kind }: { kind: 'departments' | 'designatio
                             <RowActions label={t('org.rowActions', { name: r.name })} items={[
                                 { key: 'edit', label: t('org.edit'), icon: 'edit', onClick: () => open(r) },
                                 r.status === 'active' ? { key: 'a', label: t('org.archive'), icon: 'archive', danger: true, onClick: () => setPending({ row: r, action: 'archive' }) } : { key: 'r', label: t('org.restore'), icon: 'restore', onClick: () => setPending({ row: r, action: 'restore' }) },
+                                ...(can('workforce.lookup.delete') ? [{ key: 'd', label: t('del.delete'), icon: 'trash', danger: true, onClick: () => setDel({ name: r.name, path: `/${kind}/${r.id}` }) }] : []),
                             ]} />) : null },
                     ]} />
                 )}
@@ -79,6 +82,7 @@ export default function LookupPage({ kind }: { kind: 'departments' | 'designatio
                 <Field label={`${t('org.form.name')} *`} id="l-name" error={err.name}><TextInput id="l-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} invalid={!!err.name} maxLength={100} /></Field>
                 <Field label={t('org.form.nameBn')} id="l-bn" hint={t('org.form.optional')}><TextInput id="l-bn" lang="bn" value={f.name_bn} onChange={(e) => setF({ ...f, name_bn: e.target.value })} maxLength={100} /></Field>
             </FormDialog>
+            <DeleteDialog target={del} onClose={() => setDel(null)} onDeleted={() => list.reload()} />
             <ConfirmDialog open={!!pending} busy={busy} danger={pending?.action === 'archive'} title={pending ? t(pending.action === 'archive' ? 'bt.confirm.archive.title' : 'bt.confirm.restore.title', { name: pending.row.name }) : ''}
                 body={t('lookup.archiveBody')} confirmLabel={pending ? t(pending.action === 'archive' ? 'org.archive' : 'org.restore') : ''} onConfirm={() => void run()} onCancel={() => setPending(null)} />
         </>

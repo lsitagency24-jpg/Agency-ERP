@@ -332,6 +332,14 @@ class CompanyController extends Controller
     }
 
     /** @param array<int,string> $from */
+    public function destroy(Request $request, Company $company): JsonResponse
+    {
+        $this->authorizeCompany('organization.company.delete', $company);
+        app(\App\Services\SafeDelete::class)->company($company);
+
+        return response()->json(['deleted' => true]);
+    }
+
     private function transition(Request $request, Company $company, array $from, string $to, string $action): JsonResponse
     {
         $this->authorizeCompany('organization.company.archive', $company);

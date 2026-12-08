@@ -1,3 +1,4 @@
+import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataTable } from '@/components/DataTable';
 import { Icon } from '@/components/Icons';
@@ -17,6 +18,7 @@ const blank = { name: '', name_bn: '', description: '', description_bn: '' };
 export default function BusinessTypesPage() {
     const { t, locale, can, toast } = useApp();
     const [status, setStatus] = useState('all');
+    const [del, setDel] = useState<DeleteTarget | null>(null);
     const list = useFetch<{ data: BType[] }>(`/business-types?status=${status}`);
     const registry = useFetch<{ data: RegistryModule[] }>('/modules');
     const manage = can('organization.business_type.manage');
@@ -96,6 +98,7 @@ export default function BusinessTypesPage() {
                                 <RowActions label={t('org.rowActions', { name: r.name })} items={[
                                     { key: 'edit', label: t('org.edit'), icon: 'edit', onClick: () => setForm({ open: true, type: r }) },
                                     r.status === 'active' ? { key: 'archive', label: t('org.archive'), icon: 'archive', danger: true, onClick: () => setPending({ row: r, action: 'archive' }) } : { key: 'restore', label: t('org.restore'), icon: 'restore', onClick: () => setPending({ row: r, action: 'restore' }) },
+                                    ...(can('organization.business_type.delete') ? [{ key: 'delete', label: t('del.delete'), icon: 'trash', danger: true, onClick: () => setDel({ name: r.name, path: `/business-types/${r.code}` }) }] : []),
                                 ]} />
                             ) : null },
                         ]}
@@ -117,6 +120,7 @@ export default function BusinessTypesPage() {
                         onToggle={(k, on) => setMods((s) => { const n = new Set(s); if (on) n.add(k); else n.delete(k); return n; })} />
                 </div>
             </FormDialog>
+            <DeleteDialog target={del} onClose={() => setDel(null)} onDeleted={() => list.reload()} />
             <ConfirmDialog open={!!pending} title={pending ? t(pending.action === 'archive' ? 'bt.confirm.archive.title' : 'bt.confirm.restore.title', { name: pending.row.name }) : ''}
                 body={pending ? t(pending.action === 'archive' ? 'bt.confirm.archive.body' : 'bt.confirm.restore.body') : ''}
                 confirmLabel={pending ? t(pending.action === 'archive' ? 'org.archive' : 'org.restore') : ''} danger={pending?.action === 'archive'} busy={busy}

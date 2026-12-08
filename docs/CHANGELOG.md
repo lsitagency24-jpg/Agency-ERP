@@ -5,6 +5,13 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 03.2 — Safe delete (owner-approved)
+- `DELETE` for business types, companies, branches, users, departments, designations. A record is removed only if nothing references it (checked from the database's own foreign keys, so future tables block automatically); otherwise 409 `in_use` with the blocking record types and counts, and the UI says "Archive instead".
+- Companies/branches really are removed (`forceDelete`; the models soft-delete by default). A company's module switches and settings go with it; a user's own role grants, assignments, preferences and sessions go with the user, but only if the account never signed in or acted (no login events, no audit entries), nobody else points at it, and its employee profile has no pay configuration.
+- Five new CEO-only permissions: `organization.business_type.delete`, `organization.company.delete`, `organization.branch.delete`, `identity.user.delete`, `workforce.lookup.delete`. No self-delete, last-CEO guard, protected roles CEO-only. Every delete is audited (names/codes only).
+- UI: "Delete" row action (permission-gated) with a confirm dialog and an "in use" explanation dialog, English + Bangla.
+- Three Phase 02 tests that asserted "DELETE returns 405" were updated to the new rule.
+
 ### Phase 03.1 — Enterprise UI/UX & global design system (frontend only)
 - New design tokens (owner palette), light and dark; Inter + Hind Siliguri type scale; 8/12px radii.
 - Redesigned app shell: 248/72px sidebar with collapsible groups, active indicator and collapsed tooltips; header with search, company/branch selectors, language, theme, profile; responsive second row below 1024px.

@@ -1,3 +1,4 @@
+import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataTable } from '@/components/DataTable';
 import { Icon } from '@/components/Icons';
@@ -30,6 +31,7 @@ export default function CompaniesPage() {
     const [sort, setSort] = useState('name');
     const [dir, setDir] = useState<'asc' | 'desc'>('asc');
     const [page, setPage] = useState(1);
+    const [del, setDel] = useState<DeleteTarget | null>(null);
     const [pending, setPending] = useState<{ row: CompanyRow; action: Action } | null>(null);
     const [busy, setBusy] = useState(false);
     const dq = useDebounced(q);
@@ -138,6 +140,7 @@ export default function CompaniesPage() {
                                                 { key: 'archive', label: t('org.archive'), icon: 'archive', danger: true, onClick: () => setPending({ row: r, action: 'archive' as Action }) },
                                             ] : [{ key: 'restore', label: t('org.restore'), icon: 'restore', onClick: () => setPending({ row: r, action: 'restore' as Action }) }]
                                         ) : []),
+                                        ...(can('organization.company.delete') ? [{ key: 'delete', label: t('del.delete'), icon: 'trash', danger: true, onClick: () => setDel({ name: r.name, path: `/companies/${r.id}` }) }] : []),
                                     ]} />
                                 ) },
                             ]}
@@ -146,6 +149,7 @@ export default function CompaniesPage() {
                     </>
                 )}
             </Card>
+            <DeleteDialog target={del} onClose={() => setDel(null)} onDeleted={() => { list.reload(); void refresh(); }} />
             <ConfirmDialog
                 open={!!pending}
                 title={pending ? t(`org.company.confirm.${pending.action}.title` as MessageKey, { name: pending.row.name }) : ''}

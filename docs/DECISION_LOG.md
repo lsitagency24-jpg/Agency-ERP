@@ -103,3 +103,10 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P31-2: icons stay in the in-repo inline SVG set (Lucide drawing style) instead of adding the `lucide-react` package, following "no unnecessary dependencies". Revisit if the icon set grows large.
 - A-P31-3: date inputs use the native browser control (accessible, no dependency) instead of a custom calendar.
 - A-P31-4: UI-only phase; no API, database or permission change.
+
+## Phase 03.2 decisions (safe delete)
+- A-P32-1 (Approved by owner, 2026-12-09): add real Delete for business types, companies, branches, users, departments and designations. Replaces the earlier "archive is the only removal" rule for these records.
+- A-P32-2: "Safe" means: physical delete only when nothing references the record; otherwise refuse (409 `in_use`) and offer Archive. Never cascade-delete business data. Audit history is never deleted (it is append-only and keeps the deleted record's name/code).
+- A-P32-3: Delete permissions are separate from manage/archive and granted to the CEO role only by default (administrators can change role bundles). Super Admin and HR keep Archive.
+- A-P32-4: A user who ever signed in or acted keeps the account (history belongs to a person); archive/suspend it instead.
+- Unresolved: whether other record types added later (accounting, students, projects) should also get Delete. Default recommendation: no — financial records are reversed, not deleted (`ACCOUNTING_RULES.md`).

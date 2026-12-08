@@ -40,6 +40,7 @@ const paths: Record<string, ReactNode> = {
     arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
     map: <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" />,
     activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
+    trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
     clock: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2" />,
 };
 

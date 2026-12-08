@@ -177,6 +177,20 @@ class UserController extends Controller
         return response()->json(['data' => PeoplePresenter::user($u, true)]);
     }
 
+    public function destroy(string $id): JsonResponse
+    {
+        $u = $this->find($id);
+        $this->guard->authorizeTarget($u, 'identity.user.delete');
+        $this->guard->assertNotSelf($u, 'delete your own account');
+        foreach (AccessService::runAsSystem(fn () => $u->roleAssignments()->with('role')->get()) as $assignment) {
+            $this->guard->assertCanTouchRole($assignment->role);   // protected roles: CEO only
+        }
+        $this->guard->assertNotLastAdministrator($u);
+        app(\App\Services\SafeDelete::class)->user($u);
+
+        return response()->json(['deleted' => true]);
+    }
+
     public function resetPassword(string $id): JsonResponse
     {
         $u = $this->find($id);

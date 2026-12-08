@@ -79,3 +79,12 @@ Guests received 404 instead of 401 on bound routes; company-name sort differed b
 | 5 | Browser run `tests/e2e/phase03-check.cjs` (Chromium, desktop 1366 + mobile 390, English + Bangla + dark) | **PASS** 23 checks incl. forced password change, double-click create, suspend, role matrix, scoped manager |
 New feature tests (`tests/Feature/Phase03PeopleTest.php`, 20): create + one-time password + hash, unique username/duplicates, rollback, idempotency key, IDOR/company isolation, suspend/archive/restore, no self/last-CEO suspension, admin reset, anti-escalation, planned permissions rejected, deny override wins, custom role lifecycle and protection, employee company/branch isolation, employment end suspends login, salary minor units/history/restricted view/audit has no amounts, manager limit hierarchy, sessions scoped, dashboard cards real + scoped, audit chain intact, first-login forced change.
 **NOT EXECUTED:** Firefox/Safari/real phones; MariaDB 12.3; real email; load tests; 2FA (not built); anything on Hostinger; automated accessibility scan. Mobile tables scroll horizontally inside their card.
+
+## Phase 03.2 — safe delete (executed in the sandbox)
+| # | Check | Result |
+|---|---|---|
+| 1 | `tests/Feature/SafeDeleteTest.php` (9 tests): unused records deleted, used records refused with reasons, real removal (not soft), user guards, permission default | PASS |
+| 2 | Full PHPUnit suite on SQLite after updating three old "no delete" assertions | 104 passed, 2 skipped (106) |
+| 3 | Delete tests + branch/company suites on MariaDB 10.11 (foreign-key introspection differs per driver) | 53 passed |
+| 4 | Browser `tests/e2e/safe-delete-check.cjs` (11 checks incl. Bangla) and regressions phase02 (44/44), phase03 (all), phase03-1 UI (all) on a fresh database | PASS |
+Not tested: MariaDB 12.3, Firefox/Safari, deleting on the live server.

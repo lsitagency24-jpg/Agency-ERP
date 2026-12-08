@@ -107,3 +107,6 @@ Rules proven by tests: permissions are scoped (group/company/branch); a Company 
 **Planned keys (listed, cannot be granted):** `accounting.*` (9), `operations.*` (8), `reports.*` (2), `security.device.manage`.
 **Delegation rules:** you can only grant a role whose permissions you hold at that scope (dashboard landing permissions excepted); only the CEO can grant/remove/edit protected roles; nobody changes their own access; the last active CEO cannot be suspended, archived or demoted; a role still in use cannot be archived. Salary visibility needs `workforce.compensation.view` (HR Manager does not have it by default).
 **Role scope limits:** custom roles carry the widest scope they may be given (branch < company < group).
+
+## Safe-delete permissions (Phase 03.2) — CEO only by default
+`organization.business_type.delete`, `organization.company.delete`, `organization.branch.delete`, `identity.user.delete`, `workforce.lookup.delete` (departments and designations). All marked sensitive. Existing installations receive them on the next `lsit:setup` run (new permissions are attached to existing roles only when first created, so the CEO role gets them and other roles do not).
