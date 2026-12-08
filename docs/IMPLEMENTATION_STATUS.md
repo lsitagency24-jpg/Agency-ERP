@@ -1,10 +1,10 @@
 # Implementation Status
 
-Last updated: 2026-12-08 (end of Phase 01 build, sandbox only).
+Last updated: 2026-12-08 (Phase 01 built, tested in the sandbox, then deployed live the same day).
 This is the honest status board. An item moves to **Implemented** only when code exists and is tested; "Deployed" is tracked separately.
 
 ## Summary
-- Phase 01 (Core Foundation) is **built and tested in the sandbox**. It is **not deployed** to any server.
+- Phase 01 (Core Foundation) was built and tested in the sandbox, then **deployed live** at https://lsitoffice.lsitagency.com/ (same folder as plush-mediumblue-jellyfish-58.hostingersite.com) on the owner's explicit instruction, **without a backup** and replacing the old WordPress site (files moved, not deleted). See `KNOWN_ISSUES.md` K-13..K-17.
 - Stack as built: Laravel 13 / PHP 8.3, React 19 + TypeScript + Tailwind 4 + Vite, session auth, REST `/api/v1`, MariaDB/MySQL (SQLite for tests/dev only).
 - Tests: 27 PHPUnit (SQLite and MariaDB 10.11), 7 Vitest, 22 browser checks — all passed in the sandbox. See `TESTING_REPORT.md` for what was **not** executed.
 - Repository: local Git, branch `main`; Phase 01 files are uncommitted; no remote configured.
@@ -13,7 +13,7 @@ This is the honest status board. An item moves to **Implemented** only when code
 | Phase | Status |
 |-------|--------|
 | 00 Initialization and audit | Done |
-| 01 Core foundation | Built + tested in sandbox; **not deployed**; awaiting owner review |
+| 01 Core foundation | **Live** (owner-instructed deploy); live checks limited to public routes and a wrong-password login; owner sign-in not yet confirmed |
 | 02–13 | Planned; Not authorized |
 
 ## Phase 01 modules
