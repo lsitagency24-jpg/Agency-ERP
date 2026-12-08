@@ -29,12 +29,12 @@ export function Menu({ label, trigger, children }: { label: string; trigger: Rea
                 aria-haspopup="menu"
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
-                className="flex h-9 items-center gap-2 rounded-md px-2 hover:bg-surface-2"
+                className="flex h-9 items-center gap-2 rounded-lg px-2 hover:bg-surface-2"
             >
                 {trigger}
             </button>
             {open && (
-                <div role="menu" className="absolute right-0 z-40 mt-1 w-64 rounded-lg border border-border bg-surface p-1 shadow-lg">
+                <div role="menu" className="absolute right-0 z-40 mt-1 w-64 rounded-xl border border-border bg-surface p-1 shadow-lg">
                     {children(() => setOpen(false))}
                 </div>
             )}
@@ -48,7 +48,7 @@ export function MenuItem({ children, onClick, danger = false }: { children: Reac
             role="menuitem"
             type="button"
             onClick={onClick}
-            className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-surface-2 ${danger ? 'text-danger-fg' : ''}`}
+            className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 ${danger ? 'text-danger-fg' : ''}`}
         >
             {children}
         </button>

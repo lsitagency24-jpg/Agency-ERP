@@ -72,7 +72,7 @@ export default function UsersPage() {
         <>
             <PageHeader title={t('user.title')} description={t('user.desc')}
                 actions={can('identity.user.create') && (
-                    <Link to="/users/new" className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+                    <Link to="/users/new" className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
                         <Icon name="plus" size={16} />{t('user.add')}
                     </Link>
                 )} />

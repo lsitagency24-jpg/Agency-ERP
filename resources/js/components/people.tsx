@@ -69,7 +69,7 @@ export function PasswordRevealDialog({ password, username, onClose }: { password
             <Notice tone="warning">{t('user.pw.once')}</Notice>
             {username && <p className="text-sm"><span className="text-muted">{t('user.username')}: </span><code>{username}</code></p>}
             <div className="flex items-center gap-2">
-                <code data-testid="initial-password" className="flex-1 break-all rounded-md border border-border bg-surface-2 px-3 py-2 text-base tracking-wide">{shown ? password : '••••••••••••••••'}</code>
+                <code data-testid="initial-password" className="flex-1 break-all rounded-lg border border-border bg-surface-2 px-3 py-2 text-base tracking-wide">{shown ? password : '••••••••••••••••'}</code>
                 <Button variant="secondary" onClick={() => setShown((s) => !s)}>{shown ? t('auth.hidePassword') : t('auth.showPassword')}</Button>
                 <Button variant="secondary" onClick={() => void copy()}>{t('user.pw.copy')}</Button>
             </div>

@@ -137,7 +137,7 @@ export default function CompanyFormPage() {
     return (
         <form onSubmit={(e) => void submit(e)} noValidate>
             <PageHeader title={editing ? t('org.company.edit') : t('org.company.add')} description={t(editing ? 'org.company.editDesc' : 'org.company.addDesc')}
-                actions={<Link to={editing ? `/companies/${id}` : '/companies'} className="inline-flex h-9 items-center rounded-md border border-border px-3.5 text-sm font-medium hover:bg-surface-2">{t('common.cancel')}</Link>} />
+                actions={<Link to={editing ? `/companies/${id}` : '/companies'} className="inline-flex h-9 items-center rounded-lg border border-border px-3.5 text-sm font-medium hover:bg-surface-2">{t('common.cancel')}</Link>} />
             <div className="space-y-5">
                 <Card title={t('org.form.basic')}>
                     <div className="grid gap-4 sm:grid-cols-2">

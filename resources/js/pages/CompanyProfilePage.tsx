@@ -60,10 +60,10 @@ export default function CompanyProfilePage() {
                 actions={
                     <div className="flex flex-wrap gap-2">
                         {c.abilities.update && c.status !== 'archived' && (
-                            <Link to={`/companies/${c.id}/edit`} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"><Icon name="edit" size={16} />{t('profile.editCompany')}</Link>
+                            <Link to={`/companies/${c.id}/edit`} className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover"><Icon name="edit" size={16} />{t('profile.editCompany')}</Link>
                         )}
                         {c.abilities.manage_branches && (
-                            <Link to={`/branches?company=${c.id}`} className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3.5 text-sm font-medium hover:bg-surface-2"><Icon name="branch" size={16} />{t('profile.manageBranches')}</Link>
+                            <Link to={`/branches?company=${c.id}`} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-medium hover:bg-surface-2"><Icon name="branch" size={16} />{t('profile.manageBranches')}</Link>
                         )}
                     </div>
                 }

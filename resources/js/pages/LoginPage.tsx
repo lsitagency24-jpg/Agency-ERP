@@ -55,7 +55,7 @@ export default function LoginPage() {
                 <Field label={t('auth.password')} id="password" error={touched && !pw ? t('err.fieldRequired') : undefined}>
                     <div className="relative">
                         <TextInput id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} invalid={touched && !pw} className="pr-10" />
-                        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')} aria-pressed={show} className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-surface-2">
+                        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')} aria-pressed={show} className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-2">
                             <Icon name={show ? 'eyeOff' : 'eye'} />
                         </button>
                     </div>

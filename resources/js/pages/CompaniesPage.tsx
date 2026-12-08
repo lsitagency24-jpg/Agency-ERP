@@ -71,7 +71,7 @@ export default function CompaniesPage() {
                 title={t('org.companies.title')}
                 description={t('org.companies.desc')}
                 actions={can('organization.company.create') && (
-                    <Link to="/companies/new" className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+                    <Link to="/companies/new" className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
                         <Icon name="plus" size={16} />{t('org.company.add')}
                     </Link>
                 )}

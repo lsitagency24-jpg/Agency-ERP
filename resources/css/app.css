@@ -5,54 +5,83 @@
 @import '@fontsource/hind-siliguri/bengali-600.css';
 @import '@fontsource/hind-siliguri/bengali-700.css';
 
-/* Design tokens. Every text/background pair used below was measured at >= 4.5:1 (see docs/DESIGN_SYSTEM.md). */
+/* Design tokens (Phase 03.1). Brand values are the owner's; *-fg shades are darker text variants
+   derived so every text/background pair is >= 4.5:1 (measured, see docs/DESIGN_SYSTEM.md). */
 :root {
-    --bg: #f4f6fa;
-    --surface: #ffffff;
-    --surface-2: #eef1f7;
-    --fg: #111c30;
-    --muted: #50607a;
-    --border: #d9dfea;
-    --primary: #365cce;
-    --primary-hover: #2b4cb5;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
     --primary-fg: #ffffff;
-    --link: #2b4cb5;
-    --navy: #111c30;
-    --success-fg: #0f6b4a;
-    --success-soft: #e3f4ec;
-    --success-solid: #127a56;
-    --warning-fg: #8a4a06;
-    --warning-soft: #fef1d6;
-    --danger-fg: #a8242f;
-    --danger-soft: #fdecee;
-    --danger-solid: #b4303f;
-    --focus: #365cce;
-    --sidebar-fg: #c9d3e8;
-    --sidebar-muted: #8f9db8;
-    --shadow: 0 1px 2px rgb(17 28 48 / 0.06);
+    --sidebar: #0f172a;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --hover: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #7c8ba1;
+    --fg: #0f172a;
+    --muted: #64748b;
+    --muted-2: #475569;
+    --link: #4338ca;
+    --success: #059669;
+    --success-fg: #047857;
+    --success-soft: #ecfdf5;
+    --success-solid: #047857;
+    --warning: #d97706;
+    --warning-fg: #b45309;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-fg: #b91c1c;
+    --danger-soft: #fef2f2;
+    --danger-solid: #dc2626;
+    --info: #0284c7;
+    --info-fg: #0369a1;
+    --info-soft: #f0f9ff;
+    --primary-soft: #eef2ff;
+    --focus: #4f46e5;
+    --sidebar-fg: #cbd5e1;
+    --sidebar-muted: #94a3b8;
+    --sidebar-hover: rgb(255 255 255 / 0.07);
+    --sidebar-border: rgb(255 255 255 / 0.08);
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+    --shadow-pop: 0 8px 24px rgb(15 23 42 / 0.12);
     color-scheme: light;
 }
 
 [data-theme='dark'] {
-    --bg: #101827;
-    --surface: #1b283d;
-    --surface-2: #223250;
-    --fg: #e8edf7;
-    --muted: #a3b1c9;
-    --border: #2c3b55;
-    --primary: #365cce;
-    --primary-hover: #4668d6;
-    --link: #9db3f5;
-    --success-fg: #5fd8ab;
-    --success-soft: #12332b;
-    --success-solid: #127a56;
-    --warning-fg: #f7be67;
-    --warning-soft: #3a2a0f;
-    --danger-fg: #f5a0a9;
-    --danger-soft: #3c1a22;
-    --danger-solid: #b4303f;
-    --focus: #9db3f5;
+    --primary: #4f46e5;
+    --primary-hover: #6366f1;
+    --sidebar: #0b1120;
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --hover: #172033;
+    --border: #243044;
+    --border-strong: #708199;
+    --fg: #e2e8f0;
+    --muted: #94a3b8;
+    --muted-2: #a8b5c9;
+    --link: #a5b4fc;
+    --success: #34d399;
+    --success-fg: #34d399;
+    --success-soft: #0d2a22;
+    --success-solid: #047857;
+    --warning: #fbbf24;
+    --warning-fg: #fbbf24;
+    --warning-soft: #2e2208;
+    --danger: #f87171;
+    --danger-fg: #f87171;
+    --danger-soft: #331519;
+    --danger-solid: #dc2626;
+    --info: #38bdf8;
+    --info-fg: #38bdf8;
+    --info-soft: #0b2233;
+    --primary-soft: #1d2147;
+    --focus: #a5b4fc;
+    --sidebar-hover: rgb(255 255 255 / 0.06);
     --shadow: none;
+    --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.5);
     color-scheme: dark;
 }
 
@@ -60,30 +89,42 @@
     --color-bg: var(--bg);
     --color-surface: var(--surface);
     --color-surface-2: var(--surface-2);
+    --color-hover: var(--hover);
     --color-fg: var(--fg);
     --color-muted: var(--muted);
+    --color-muted-2: var(--muted-2);
     --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
     --color-primary: var(--primary);
     --color-primary-hover: var(--primary-hover);
     --color-primary-fg: var(--primary-fg);
+    --color-primary-soft: var(--primary-soft);
     --color-link: var(--link);
-    --color-navy: var(--navy);
+    --color-navy: var(--sidebar);
+    --color-success: var(--success);
     --color-success-fg: var(--success-fg);
     --color-success-soft: var(--success-soft);
     --color-success-solid: var(--success-solid);
+    --color-warning: var(--warning);
     --color-warning-fg: var(--warning-fg);
     --color-warning-soft: var(--warning-soft);
+    --color-danger: var(--danger);
     --color-danger-fg: var(--danger-fg);
     --color-danger-soft: var(--danger-soft);
     --color-danger-solid: var(--danger-solid);
+    --color-info: var(--info);
+    --color-info-fg: var(--info-fg);
+    --color-info-soft: var(--info-soft);
     --color-sidebar-fg: var(--sidebar-fg);
     --color-sidebar-muted: var(--sidebar-muted);
+    --radius-control: var(--radius-control);
+    --radius-card: var(--radius-card);
     --font-sans: 'Inter Variable', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html {
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 16px;
 }
 html:lang(bn) {
     font-family: 'Hind Siliguri', 'Inter Variable', system-ui, sans-serif;
@@ -92,6 +133,7 @@ html:lang(bn) {
 body {
     background: var(--bg);
     color: var(--fg);
+    font-size: 0.875rem; /* 14px body */
     margin: 0;
     -webkit-font-smoothing: antialiased;
 }
@@ -122,3 +164,33 @@ body {
 dialog::backdrop {
     background: rgb(8 14 26 / 0.6);
 }
+
+/* Type scale: page heading 26-28px, section heading 18px, body 14px, KPI 28-32px. */
+.t-page { font-size: clamp(1.625rem, 1.5rem + 0.4vw, 1.75rem); font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; }
+.t-section { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.t-kpi { font-size: clamp(1.75rem, 1.6rem + 0.5vw, 2rem); font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; }
+html:lang(bn) .t-page, html:lang(bn) .t-kpi { letter-spacing: 0; }
+
+/* Form controls share one look and one focus ring. */
+.ctl {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--fg);
+}
+.ctl:hover { border-color: var(--muted); }
+.ctl:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+
+/* Collapsed-sidebar tooltip: pure CSS, appears on hover and keyboard focus. */
+.nav-tip { position: relative; }
+@media (min-width: 1024px) {
+    .sidebar-collapsed .nav-tip:hover::after,
+    .sidebar-collapsed .nav-tip:focus-visible::after {
+        content: attr(data-tip);
+        position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+        background: #020617; color: #fff; font-size: 12px; font-weight: 500; line-height: 1;
+        padding: 7px 9px; border-radius: 6px; white-space: nowrap; z-index: 60; pointer-events: none;
+        box-shadow: var(--shadow-pop);
+    }
+}
+@media (hover: none) { .nav-tip::after { display: none !important; } }

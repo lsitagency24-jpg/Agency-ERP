@@ -97,3 +97,9 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P3-4: Explicit deny overrides always win; planned permissions cannot be granted.
 - A-P3-5: Manager limit order Global → Company → Branch → Manager; a manager override cannot exceed the inherited level unless a group-level administrator explicitly allows it (Proposed rule, implemented; owner to confirm).
 - Unresolved: 2FA design; email provider; whether HR may see salaries (currently no).
+
+## Phase 03.1 decisions
+- A-P31-1 (Approved by owner brief): the Phase 03.1 palette (primary #4F46E5, sidebar #0F172A, bg #F8FAFC ...) replaces the Phase 00 palette. Darker `*-fg` text shades are derived so text passes WCAG AA (documented in `DESIGN_SYSTEM.md`).
+- A-P31-2: icons stay in the in-repo inline SVG set (Lucide drawing style) instead of adding the `lucide-react` package, following "no unnecessary dependencies". Revisit if the icon set grows large.
+- A-P31-3: date inputs use the native browser control (accessible, no dependency) instead of a custom calendar.
+- A-P31-4: UI-only phase; no API, database or permission change.

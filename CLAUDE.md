@@ -15,8 +15,9 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 
 - Phase 00 (initialization and architecture audit): done.
 - Phase 01 (core foundation): built, tested and deployed live (owner-instructed, no backup — K-13). Laravel + React SPA, REST `/api/v1`. See `docs/TESTING_REPORT.md` and `docs/KNOWN_ISSUES.md`.
-- Phase 02 (company, branch & dynamic business management): built and tested in the sandbox (v0.2.0), **not deployed** — blocked by no server write channel / no verified backup. See `docs/PHASE_02_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-18.
-- Phase 03 (users, managers, employees, roles & permissions): built and tested in the sandbox (v0.3.0), **not deployed**. See `docs/PHASE_03_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-30.
+- Phase 02 (company, branch & dynamic business management): built and tested (v0.2.0); live since the 2026-12-09 Git cutover together with Phase 03 (owner confirmed the live dashboard from a screenshot). See `docs/PHASE_02_COMPLETION_REPORT.md`.
+- Phase 03 (users, managers, employees, roles & permissions): built and tested (v0.3.0); live since the 2026-12-09 Git cutover (`deploy` branch, Hostinger auto-deploy). See `docs/PHASE_03_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-30.
+- Phase 03.1 (enterprise UI/UX & global design system): built and tested in the sandbox on branch `phase-03-1-ui`, **not deployed**, awaiting owner review. All UI work must follow `docs/DESIGN_SYSTEM.md`.
 - Phase 04 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 

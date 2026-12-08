@@ -1,73 +1,99 @@
-# Design System
+# Design System (Phase 03.1)
 
-Status: colours, fonts and UI requirements are **Approved** (owner). Component choices and token structure are **Proposed**. No UI is implemented.
+Status: **Implemented** in code (`resources/css/app.css`, `resources/js/components/*`, `resources/js/layouts/AppShell.tsx`). The palette below was set by the owner in the Phase 03.1 brief and replaces the earlier Phase 00 palette. All future phases must use these tokens and components, and must not hard-code colours.
 
 ## 1. Principles
-Professional enterprise dashboard, desktop-first, mobile-responsive. Calm, dense-but-readable, consistent. Avoid: heavy gradients, oversized headings, decorative elements, excessive cards, needless animation. Information first: tables, filters, status, trends.
+Professional, calm, information-first enterprise UI. Borders over shadows, one primary colour, no decorative gradients, no animation beyond colour/width transitions (and none under `prefers-reduced-motion`). Status is never colour-only (icon + word). Unbuilt modules never show numbers.
 
-## 2. Colour tokens (Approved palette)
+## 2. Colour tokens
+Defined once as CSS variables in `app.css`, exposed to Tailwind through `@theme inline`. Dark mode overrides them under `[data-theme='dark']`. Pages use the Tailwind names (`bg-surface`, `text-muted`, `border-border` ...), never hex values.
 
-| Token | Value | Use |
-|-------|-------|-----|
-| `--navy` | #111C30 | Sidebar, top bar, strong headings |
-| `--primary` | #365CCE | Primary actions, links, focus accents |
-| `--bg-light` | #F4F6FA | Light page background |
-| `--bg-dark` | #101827 | Dark page background |
-| `--success` | #168B62 | Positive status |
-| `--warning` | #D97706 | Caution status |
-| `--danger` | #DC5260 | Errors, destructive actions |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `primary` | #4F46E5 | #4F46E5 | Buttons, active accents |
+| `primary-hover` | #4338CA | #6366F1 | Button hover |
+| `sidebar` (`navy`) | #0F172A | #0B1120 | Sidebar |
+| `bg` | #F8FAFC | #0B1120 | Page background |
+| `surface` | #FFFFFF | #111827 | Cards, header, inputs |
+| `surface-2` | #F1F5F9 | #1E293B | Table header, chips, fills |
+| `hover` | #F8FAFC | #172033 | Row / item hover |
+| `border` | #E2E8F0 | #243044 | Decorative dividers |
+| `border-strong` | #7C8BA1 | #708199 | Input and secondary-button outlines (≥ 3:1) |
+| `fg` | #0F172A | #E2E8F0 | Primary text |
+| `muted` | #64748B | #94A3B8 | Secondary text (on `surface`/`bg` only) |
+| `muted-2` | #475569 | #A8B5C9 | Text on `surface-2` (badges, table header) |
+| `link` | #4338CA | #A5B4FC | Links and accent text |
+| `success` / `warning` / `danger` / `info` | #059669 / #D97706 / #DC2626 / #0284C7 | #34D399 / #FBBF24 / #F87171 / #38BDF8 | Brand status colours (icons, solid fills) |
+| `*-fg` | #047857 / #B45309 / #B91C1C / #0369A1 | same as brand | Status **text** (darker shade so it passes AA) |
+| `*-soft` | #ECFDF5 / #FFFBEB / #FEF2F2 / #F0F9FF | dark tints | Status badge backgrounds |
 
-### 2.1 Measured contrast (WCAG ratios, computed in Phase 00)
-Normal text needs ≥ 4.5:1 (AA); large text and UI boundaries ≥ 3:1.
+### 2.1 Measured contrast (computed with the WCAG formula, not estimated)
+| Pair | Ratio | |
+|---|---:|---|
+| Primary text `#0F172A` on `#F8FAFC` | 17.06 | AA |
+| White on primary `#4F46E5` | 6.29 | AA |
+| White on primary hover `#4338CA` | 7.90 | AA |
+| Primary link `#4338CA` on white | 7.90 | AA |
+| Secondary `#64748B` on white / on `#F8FAFC` | 4.76 / 4.55 | AA |
+| Secondary `#64748B` on `#F1F5F9` | 4.34 | **fails** → never used there; `muted-2` `#475569` (6.92) is used |
+| Success text `#047857` on `#ECFDF5` | 5.21 | AA |
+| Warning text `#B45309` on `#FFFBEB` | 4.84 | AA |
+| Danger text `#B91C1C` on `#FEF2F2` | 5.91 | AA |
+| Info text `#0369A1` on `#F0F9FF` | 5.57 | AA |
+| White on danger `#DC2626` | 4.83 | AA |
+| Sidebar text `#CBD5E1` / muted `#94A3B8` on `#0F172A` | 12.02 / 6.96 | AA |
+| Input outline `#7C8BA1` on white | 3.46 | ≥ 3:1 (UI boundary) |
+| Dark: `#E2E8F0` on `#0B1120` | 15.27 | AA |
+| Dark: muted `#94A3B8` on `#111827` | 6.92 | AA |
+| Dark: link `#A5B4FC` on `#111827` | 8.90 | AA |
+| Dark: success / warning / danger / info on `#111827` | 9.23 / 10.63 / 6.41 / 8.28 | AA |
+| Dark: white on primary `#4F46E5` | 6.29 | AA |
 
-| Pair | Ratio | Result |
-|------|------:|--------|
-| White on navy #111C30 | 17.04 | Pass |
-| Navy on light bg | 15.75 | Pass |
-| White on primary #365CCE | 5.87 | Pass |
-| Primary on light bg | 5.42 | Pass |
-| Primary on dark bg | 3.03 | **Fails for text** on dark — use a lighter primary tint for text/links in dark mode |
-| White on success #168B62 | 4.28 | Slightly under AA for small text — use darker success for filled badges with white text |
-| Success text on light bg | 3.96 | **Fails** for small text — use darker shade for text |
-| White on warning #D97706 | 3.19 | **Fails** — use dark text on warning fills |
-| Warning text on light bg | 2.94 | **Fails** — use a darker amber for text |
-| White on danger #DC5260 | 3.88 | **Fails** for small text — use darker danger for filled buttons/text |
-| Danger text on light bg | 3.58 | **Fails** for small text |
-| Success / warning / danger on dark bg | 4.15 / 5.58 / 4.58 | Warning and danger pass; success marginal |
-
-Rule (Proposed): the owner's seven colours are the *brand/base* values. Define additional accessible text and surface shades (`success-fg`, `warning-fg`, `danger-fg`, `*-subtle` backgrounds) in the token file so every shipped text/background pair meets AA. Status is never conveyed by colour alone — always pair with an icon and a text label. Final shades to be approved with the first component review.
+The owner's raw success colour `#059669` is only 3.77:1 on white, so it is used for icons and fills; status **text** uses `success-fg` `#047857`. Contrast was computed by script; it has **not** been re-checked with a browser accessibility audit tool (see known issues).
 
 ## 3. Typography
-- English: Inter. Bangla: Hind Siliguri or Noto Sans Bengali (choose one in Phase 01 by readability test on real Bangla text; **Unresolved** U-09).
-- Font stack switches by locale (`:lang(bn)`); self-host fonts (no third-party font CDN) for privacy and speed.
-- Scale (rem): 12 / 14 (base for tables) / 16 / 18 / 20 / 24 / 30. Max page title 24–30. Line height 1.5 for Bangla (taller glyphs) and 1.4 for English.
-- Tabular numerals (`font-variant-numeric: tabular-nums`) for all money and counts, right-aligned.
+- English: **Inter** (variable, self-hosted). Bengali: **Hind Siliguri** (self-hosted, Bengali subset, weights 400–700). Stack switches on `html:lang(bn)`; Bengali line-height 1.6.
+- Body 14px (`font-size: .875rem` on `body`; root stays 16px so rem-based Tailwind sizes are standard).
+- Classes: `.t-page` 26–28px (fluid), `.t-section` 18px, `.t-kpi` 28–32px (fluid, tabular figures), card titles 16px, table/helper text 12–14px.
+- Use `tnum` for numbers in tables/KPIs.
 
 ## 4. Spacing, radius, elevation
-4 px base grid (4, 8, 12, 16, 24, 32). Radius 6 px controls, 8 px panels. Shadows minimal; use borders. Density modes: comfortable/compact table rows.
+4px grid (Tailwind spacing). Controls and buttons 8px (`rounded-lg`), cards and dialogs 12px (`rounded-xl`), pills full. Cards use a 1px border plus a 1px-blur shadow (`--shadow`, none in dark). Popovers/dialogs use `--shadow-pop`. Page content max width 1600px, padding 16/24/32px by breakpoint.
 
-## 5. Layout
-- **App shell:** collapsible sidebar (navy), top bar (company/branch switcher, global search, notification center, language toggle, theme toggle, user menu), breadcrumb row, content area with max width on forms and full width on tables.
-- Sidebar collapses to icons; on mobile it becomes a drawer.
-- The company/branch switcher shows only authorized scopes; "All companies (group)" appears only with group permission.
+## 5. Icons
+`components/Icons.tsx`: one inline-SVG component, 24px grid, 1.8 stroke, round caps — the same drawing style as Lucide, with Lucide-compatible names where they exist. The `lucide-react` package is **not** installed (the brief says to avoid unnecessary dependencies); adding icons means adding a path to this file. Decorative icons are `aria-hidden`; icon-only buttons carry `aria-label`.
 
-## 6. Components (shadcn/ui on Radix, owned in repo)
-Button, Input, Select, Combobox, DatePicker (Asia/Dhaka), Checkbox, Radio, Switch, Tabs, Dialog, ConfirmDialog (named action + target, destructive style), Toast, Tooltip, Dropdown, Command palette (global search), Badge/StatusBadge, Card (sparingly), Skeleton, EmptyState, ErrorState, DataTable (sort, filter, column visibility, pagination, row selection, keyboard navigation, accessible headers/captions), FilterBar (date presets: Today, Yesterday, Week, Month, Year, Custom; company, branch, manager, category), Breadcrumb, Pagination, FileUpload, MoneyInput/MoneyText, KpiTile, Chart wrappers (Recharts).
+## 6. Layout
+- **Sidebar:** 248px expanded, 72px collapsed (large screens); off-canvas drawer with backdrop and close button below 1024px. Collapsible group sections (state remembered in `localStorage`), active item = tinted background + 3px left bar + bold + lighter icon, CSS tooltips (hover and keyboard focus) in collapsed mode, planned modules in one collapsed section. Menu visibility comes from the server's permission-filtered navigation — unchanged.
+- **Header (64px):** sidebar toggle, global search, company selector, branch selector, theme switch, language switch, profile menu. Below 1024px the search and selectors wrap onto a second row so nothing is hidden.
+- **Content:** breadcrumb → page header (`PageHeader`: 26–28px title, description, actions) → content.
 
-## 7. States (mandatory on every screen)
-Loading (skeleton, not spinner-only), Empty (explain + next action), Error (what failed + retry + reference ID), Validation (inline + summary, translated messages from server), Success (toast), Permission-denied (403 page, no data leaked), Offline/slow notice. Destructive and financial actions need a confirmation dialog stating exactly what will happen.
+## 7. Component library (`components/`)
+| Need | Component | Notes |
+|---|---|---|
+| Page header | `PageHeader`, `SectionHeading` (ui.tsx) | Actions slot wraps on small screens |
+| KPI card | `KpiCard` | Real number only; optional link; never a trend |
+| Card | `Card` (`flush` for tables/lists) | |
+| Buttons | `Button` (primary/secondary/danger/ghost, `loading`), `LinkButton`, `IconButton` | 36px high; navigation uses `LinkButton` |
+| Inputs | `Field`, `TextInput`, `SelectInput`, `TextArea`, `DateInput`, `SearchInput`, `FilterBar` | Shared `.ctl` look, 3:1 outline, one focus ring; inline validation with `role=alert` |
+| Date picker | `DateInput` | Native `<input type=date>`: keyboard, screen-reader and mobile-picker friendly; no custom calendar |
+| Status | `StatusBadge` (neutral/success/warning/danger/primary/info), `EntityStatusBadge` | Icon + word |
+| Table | `DataTable` | Header row, hover, horizontal scroll region, `loading`, `empty`, client pagination |
+| Pagination | `Pagination` (`Pager` for server-paged lists) | Icons collapse to icon-only on small screens |
+| Tabs | `Tabs` (org.tsx) | `role=tablist`, roving tabindex, ←/→/Home/End |
+| Modal | `FormDialog`, `ConfirmDialog` | Native `<dialog>`: focus trap, Esc, focus return; close button |
+| Menu | `Menu`, `MenuItem`, `RowActions` | Esc / outside click close |
+| States | `Skeleton`, `TableSkeleton`, `EmptyState`, `ErrorState`, `Notice` | Every list/page needs loading, empty and error |
+| Toast | `Toasts` (`toast()` in AppContext) | `aria-live=polite` |
+| Breadcrumb | `Breadcrumbs` (AppShell) | |
 
-## 8. Status vocabulary
-One shared StatusBadge with fixed meanings: draft (neutral), pending (warning), approved (success), rejected (danger), posted (primary), reversed (neutral strikethrough), overdue (danger), closed/locked (neutral with lock icon). Same words/colours across all modules.
+Rules for new screens: use these components; no raw `<button>`/`<input>` styling; no hex colours; every table uses `DataTable`; every list has loading/empty/error; destructive actions use `ConfirmDialog`; never add a control that does nothing.
 
-## 9. Charts
-Recharts, restrained: line (trend), bar (comparison), stacked bar, donut only for ≤ 5 parts. Colour-blind safe series palette derived from the tokens; always labelled axes, tooltips, table alternative for accessibility, currency formatted via the shared formatter. Charts never show data that was not queried.
+## 8. Accessibility
+Skip link, landmarks, visible 2px focus ring (`--focus`, light/dark-aware), keyboard-operable menus/tabs/dialogs, `aria-expanded` on collapsible groups, labelled icon buttons, `prefers-reduced-motion` respected, table captions and scroll regions are focusable. Touch targets are 36–40px (below the 44px target in the earlier doc; see known issues).
 
-## 10. Accessibility
-Keyboard operable everywhere (visible focus ring ≥ 3:1), logical tab order, ARIA labels for icon buttons, accessible dialogs (focus trap/return), live regions for toasts, table semantics, `prefers-reduced-motion` respected, minimum 44 px touch targets on mobile, zoom to 200% without loss.
+## 9. Light / dark / language
+Theme and language are per-user preferences saved on the server and applied before first paint. Every component reads tokens only, so dark mode is automatic. All text uses translation keys in `i18n/en.ts` and `i18n/bn.ts`.
 
-## 11. Light and dark mode
-Token-driven CSS variables; user choice (light/dark/system) saved per user; no flash of wrong theme on load. Dark mode is designed, not inverted (surfaces from #101827 upward, borders over shadows).
-
-## 12. Localization in UI
-All text via translation keys (`en`, `bn`); language switch in top bar and user profile; Bangla digits optional setting for display; dates shown `DD MMM YYYY` in Asia/Dhaka; currency `৳ 12,345.67` for BDT with Bangladesh grouping option (lakh/crore) as a setting; text expansion tolerated in layouts (Bangla labels can be longer).
+## 10. Dashboard rules
+Only values from validated database queries. No revenue, profit, cash flow or growth figures until their modules exist; planned modules sit in one collapsed block. Quick actions are plain links, shown only if the user holds the permission for the destination page.

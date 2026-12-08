@@ -5,6 +5,13 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 03.1 — Enterprise UI/UX & global design system (frontend only)
+- New design tokens (owner palette), light and dark; Inter + Hind Siliguri type scale; 8/12px radii.
+- Redesigned app shell: 248/72px sidebar with collapsible groups, active indicator and collapsed tooltips; header with search, company/branch selectors, language, theme, profile; responsive second row below 1024px.
+- Redesigned CEO Command Center on real data: KPI cards, permission-based quick actions, company directory, compact manager list, activity, setup status, planned modules collapsed.
+- Component library: `KpiCard`, `LinkButton`, `SearchInput`, `FilterBar`, `DateInput`, `Pagination`, `SectionHeading`, tabs with arrow-key navigation, dialog close buttons; unified `DataTable` (loading/empty/hover/scroll region).
+- No backend, API, database or permission changes. New: `docs/DESIGN_SYSTEM.md`, `docs/PHASE_03_1_COMPLETION_REPORT.md`, `tests/e2e/phase03-1-ui-check.cjs`.
+
 ### 2026-12-08 — v0.2.1 Git auto-deploy support (sandbox build; NOT yet used on production)
 Added: external `lsit-data` folder support in `bootstrap/app.php`; `lsit:post-deploy` command (backup → additive migrate → setup → verify → state/log); `DatabaseBackup` service (ERP tables only, mode 0600); root `deploy/root.htaccess`; `scripts/build-deploy-branch.sh` (builds the `deploy` branch, safety checks, push only with `--push`); 6 tests. Fixed: release zip no longer nests `release/`. A harmless `deploy-probe` branch exists on GitHub to test Hostinger's deploy behaviour. Docs: DEPLOYMENT_GUIDE, DECISION_LOG F-01..F-05, KNOWN_ISSUES K-27..K-29, TESTING_REPORT.
 

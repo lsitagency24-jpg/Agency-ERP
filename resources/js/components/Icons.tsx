@@ -31,6 +31,15 @@ const paths: Record<string, ReactNode> = {
     restore: <path d="M4 12a8 8 0 108-8M4 4v5h5" />,
     layers: <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5" />,
     upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+    users: <path d="M16 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 11a4 4 0 100-8 4 4 0 000 8zM21 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8" />,
+    userPlus: <path d="M15 20v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M8.5 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6" />,
+    briefcase: <path d="M3 8h18v12H3zM8 8V5a1 1 0 011-1h6a1 1 0 011 1v3M3 13h18" />,
+    chevronRight: <path d="M9 6l6 6-6 6" />,
+    chevronLeft: <path d="M15 6l-6 6 6 6" />,
+    chevronUp: <path d="M6 15l6-6 6 6" />,
+    arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
+    map: <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" />,
+    activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
     clock: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2" />,
 };
 

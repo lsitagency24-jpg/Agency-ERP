@@ -26,7 +26,7 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
 export function EmptyState({ title, body, icon = 'info' }: { title: string; body?: string; icon?: string }) {
     return (
         <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-            <span className="rounded-full bg-surface-2 p-3 text-muted">
+            <span className="rounded-full bg-primary-soft p-3 text-link">
                 <Icon name={icon} size={22} />
             </span>
             <p className="text-sm font-medium">{title}</p>
@@ -55,13 +55,13 @@ export function ErrorState({ onRetry, title, body }: { onRetry?: () => void; tit
 
 export function Notice({ tone, children }: { tone: 'info' | 'warning' | 'danger' | 'success'; children: ReactNode }) {
     const styles = {
-        info: 'bg-surface-2 text-fg',
+        info: 'bg-info-soft text-info-fg',
         warning: 'bg-warning-soft text-warning-fg',
         danger: 'bg-danger-soft text-danger-fg',
         success: 'bg-success-soft text-success-fg',
     } as const;
     return (
-        <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex items-start gap-2 rounded-md px-3 py-2.5 text-sm ${styles[tone]}`}>
+        <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex items-start gap-2 rounded-lg px-3.5 py-3 text-sm ${styles[tone]}`}>
             <Icon name={tone === 'success' ? 'check' : tone === 'info' ? 'info' : 'alert'} size={16} className="mt-0.5 shrink-0" />
             <div>{children}</div>
         </div>

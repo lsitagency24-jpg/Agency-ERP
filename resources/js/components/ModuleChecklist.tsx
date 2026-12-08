@@ -23,7 +23,7 @@ export function ModuleChecklist({ modules, selected, onToggle, disabled = false,
                 if (rows.length === 0) return null;
                 const on = rows.filter((m) => selected.has(m.key) || (m.is_core && m.status === 'implemented')).length;
                 return (
-                    <details key={family} open={family !== 'system'} className="rounded-md border border-border">
+                    <details key={family} open={family !== 'system'} className="rounded-lg border border-border">
                         <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm font-medium">
                             <span>{t(`family.${family}` as MessageKey)}</span>
                             <span className="tnum text-xs text-muted">{on}/{rows.length}</span>

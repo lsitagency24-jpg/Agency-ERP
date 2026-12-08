@@ -25,15 +25,37 @@ const crumbKey = (path: string): MessageKey | null => {
     return map[path] ?? null;
 };
 
+const GROUPS_KEY = 'lsit.nav.closedGroups';
+const readClosed = (): string[] => {
+    try {
+        return JSON.parse(localStorage.getItem(GROUPS_KEY) ?? '[]') as string[];
+    } catch {
+        return [];
+    }
+};
+
 function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobileOpen: boolean; onClose: () => void }) {
     const { me, t } = useApp();
     const [plannedOpen, setPlannedOpen] = useState(false);
+    const [closed, setClosed] = useState<string[]>(readClosed);
     const groups: NavGroup[] = me?.navigation ?? [];
+    const { pathname } = useLocation();
 
     const planned = groups
         .map((g) => ({ group: g.group, items: g.items.filter((i) => i.status === 'planned') }))
         .filter((g) => g.items.length);
 
+    const toggle = (g: string) => {
+        const next = closed.includes(g) ? closed.filter((x) => x !== g) : [...closed, g];
+        setClosed(next);
+        try {
+            localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
+        } catch {
+            /* storage unavailable: the section simply will not be remembered */
+        }
+    };
+
+    // On mobile the drawer is always "expanded"; the 72px rail only exists on large screens.
     const labelHidden = collapsed ? 'lg:hidden' : '';
 
     return (
@@ -41,57 +63,80 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
             {mobileOpen && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={onClose} aria-hidden="true" />}
             <aside
                 id="sidebar"
-                className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-navy text-sidebar-fg transition-transform lg:static lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-navy text-sidebar-fg transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:transition-[width] ${
                     mobileOpen ? 'translate-x-0' : '-translate-x-full'
-                } ${collapsed ? 'lg:w-[4.5rem]' : 'lg:w-64'}`}
+                } ${collapsed ? 'sidebar-collapsed lg:w-[72px]' : 'lg:w-[248px]'}`}
             >
-                <div className="flex h-14 shrink-0 items-center gap-2 border-b border-white/10 px-4">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden="true">
+                <div className={`flex h-16 shrink-0 items-center gap-3 border-b border-[var(--sidebar-border)] px-4 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-bold text-white" aria-hidden="true">
                         L
                     </span>
-                    <span className={`truncate text-sm font-semibold text-white ${labelHidden}`}>{t('app.name')}</span>
+                    <span className={`truncate text-[15px] font-semibold text-white ${labelHidden}`}>{t('app.name')}</span>
+                    <button type="button" onClick={onClose} aria-label={t('common.close')} className="ml-auto rounded-lg p-1.5 text-sidebar-muted hover:bg-[var(--sidebar-hover)] hover:text-white lg:hidden">
+                        <Icon name="close" size={18} />
+                    </button>
                 </div>
 
-                <nav aria-label={t('nav.primary')} className="flex-1 overflow-y-auto px-2 py-3">
+                <nav aria-label={t('nav.primary')} className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
                     {groups.map((g) => {
                         const active = g.items.filter((i) => i.status === 'implemented' && i.path);
                         if (!active.length) return null;
+                        const open = collapsed || !closed.includes(g.group);
+                        const label = t(`nav.group.${g.group}` as MessageKey);
+                        const hasActive = active.some((i) => pathname === i.path || pathname.startsWith(`${i.path}/`));
                         return (
-                            <div key={g.group} className="mb-4">
-                                <p className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted ${labelHidden}`}>
-                                    {t(`nav.group.${g.group}` as MessageKey)}
-                                </p>
-                                <ul className="space-y-0.5">
-                                    {active.map((item) => (
-                                        <li key={item.key}>
-                                            <NavLink
-                                                to={item.path as string}
-                                                onClick={onClose}
-                                                title={collapsed ? t(`nav.${item.key}` as MessageKey) : undefined}
-                                                className={({ isActive }) =>
-                                                    `flex h-9 items-center gap-3 rounded-md px-3 text-sm ${
-                                                        isActive ? 'bg-primary font-medium text-white' : 'hover:bg-white/10'
-                                                    } ${collapsed ? 'lg:justify-center lg:px-0' : ''}`
-                                                }
-                                            >
-                                                <Icon name={navIcon[item.key] ?? 'info'} />
-                                                <span className={`truncate ${labelHidden}`}>{t(`nav.${item.key}` as MessageKey)}</span>
-                                            </NavLink>
-                                        </li>
-                                    ))}
+                            <div key={g.group} className="mb-3">
+                                <button
+                                    type="button"
+                                    aria-expanded={open}
+                                    aria-controls={`nav-g-${g.group}`}
+                                    onClick={() => toggle(g.group)}
+                                    className={`mb-1 flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[var(--sidebar-hover)] ${hasActive && !open ? 'text-white' : 'text-sidebar-muted'} ${collapsed ? 'lg:hidden' : ''}`}
+                                >
+                                    {label}
+                                    <Icon name="chevronDown" size={14} className={open ? '' : '-rotate-90'} />
+                                </button>
+                                {collapsed && <div className="mx-3 mb-2 hidden border-t border-[var(--sidebar-border)] first:hidden lg:block" aria-hidden="true" />}
+                                <ul id={`nav-g-${g.group}`} className={`space-y-0.5 ${open ? '' : 'hidden'}`}>
+                                    {active.map((item) => {
+                                        const text = t(`nav.${item.key}` as MessageKey);
+                                        return (
+                                            <li key={item.key}>
+                                                <NavLink
+                                                    to={item.path as string}
+                                                    onClick={onClose}
+                                                    data-tip={text}
+                                                    aria-label={collapsed ? text : undefined}
+                                                    className={({ isActive }) =>
+                                                        `nav-tip relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors ${
+                                                            isActive ? 'bg-[var(--sidebar-hover)] font-semibold text-white' : 'hover:bg-[var(--sidebar-hover)] hover:text-white'
+                                                        } ${collapsed ? 'lg:justify-center lg:px-0' : ''}`
+                                                    }
+                                                >
+                                                    {({ isActive }) => (
+                                                        <>
+                                                            {isActive && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[#818cf8]" aria-hidden="true" />}
+                                                            <Icon name={navIcon[item.key] ?? 'info'} className={isActive ? 'text-[#a5b4fc]' : ''} />
+                                                            <span className={`truncate ${labelHidden}`}>{text}</span>
+                                                        </>
+                                                    )}
+                                                </NavLink>
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             </div>
                         );
                     })}
 
                     {planned.length > 0 && (
-                        <div className={`border-t border-white/10 pt-3 ${collapsed ? 'lg:hidden' : ''}`}>
+                        <div className={`border-t border-[var(--sidebar-border)] pt-3 ${collapsed ? 'lg:hidden' : ''}`}>
                             <button
                                 type="button"
                                 aria-expanded={plannedOpen}
                                 aria-controls="planned-modules"
                                 onClick={() => setPlannedOpen((o) => !o)}
-                                className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-sidebar-muted hover:bg-white/10"
+                                className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted hover:bg-[var(--sidebar-hover)]"
                             >
                                 {t('nav.plannedModules')}
                                 <Icon name="chevronDown" size={14} className={plannedOpen ? 'rotate-180' : ''} />
@@ -104,7 +149,7 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
                                             {g.items.map((i) => (
                                                 <li key={i.key} aria-disabled="true" className="flex items-center justify-between px-3 py-1 text-xs text-sidebar-muted">
                                                     <span className="truncate">{t(`nav.${i.key}` as MessageKey)}</span>
-                                                    {i.phase && <span className="ml-2 shrink-0 rounded bg-white/10 px-1.5 py-0.5">{t('common.phase', { n: i.phase })}</span>}
+                                                    {i.phase && <span className="ml-2 shrink-0 rounded bg-[var(--sidebar-hover)] px-1.5 py-0.5">{t('common.phase', { n: i.phase })}</span>}
                                                 </li>
                                             ))}
                                         </ul>
@@ -155,8 +200,8 @@ function GlobalSearch() {
     };
 
     return (
-        <div ref={root} className="relative hidden w-full max-w-sm md:block" role="search">
-            <Icon name="search" size={16} className="pointer-events-none absolute left-3 top-2.5 text-muted" />
+        <div ref={root} className="relative w-full md:max-w-sm" role="search">
+            <Icon name="search" size={16} className="pointer-events-none absolute left-3 top-3 text-muted" />
             <input
                 type="search"
                 value={q}
@@ -167,14 +212,14 @@ function GlobalSearch() {
                 }}
                 placeholder={t('common.searchPlaceholder')}
                 aria-label={t('common.search')}
-                className="h-9 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm placeholder:text-muted"
+                className="ctl h-10 w-full pl-9 pr-3 text-sm placeholder:text-muted"
             />
             {term && (
-                <ul className="absolute z-40 mt-1 w-full rounded-lg border border-border bg-surface p-1 shadow-lg">
+                <ul className="absolute z-40 mt-1 w-full rounded-xl border border-border bg-surface p-1.5 shadow-[var(--shadow-pop)]">
                     {results.length === 0 && <li className="px-3 py-2 text-sm text-muted">{t('common.noResults')}</li>}
                     {results.map((r) => (
                         <li key={r.id}>
-                            <button type="button" onClick={() => go(r.to)} className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-surface-2">
+                            <button type="button" onClick={() => go(r.to)} className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2">
                                 <span className="truncate">{r.label}</span>
                                 <span className="shrink-0 text-xs text-muted">{r.hint}</span>
                             </button>
@@ -200,10 +245,10 @@ function Switchers() {
             toast('error', t('err.genericBody'));
         }
     };
-    const sel = 'h-9 max-w-[11rem] rounded-md border border-border bg-surface px-2 text-sm';
+    const sel = 'ctl h-10 w-full min-w-0 px-2.5 text-sm sm:max-w-[12rem]';
 
     return (
-        <div className="hidden items-center gap-2 sm:flex">
+        <div className="grid min-w-0 grid-cols-2 items-center gap-2 sm:flex">
             <select aria-label={t('top.company')} className={sel} value={companyId} onChange={(e) => void change(e.target.value || null, null)}>
                 {me.can_view_all_companies && <option value="">{t('top.allCompanies')}</option>}
                 {me.companies.map((c) => (
@@ -237,56 +282,63 @@ function Topbar({ collapsed, onToggleMobile, onToggleCollapse }: { collapsed: bo
     const [busy, setBusy] = useState(false);
 
     return (
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-surface px-3 sm:px-4">
-            <IconButton label={t('top.toggleSidebar')} className="lg:!hidden" onClick={onToggleMobile} aria-controls="sidebar">
-                <Icon name="menu" />
-            </IconButton>
-            <IconButton label={collapsed ? t('top.expand') : t('top.collapse')} className="max-lg:!hidden" onClick={onToggleCollapse}>
-                <Icon name={collapsed ? 'chevronsRight' : 'chevronsLeft'} />
-            </IconButton>
-            <GlobalSearch />
-            <div className="ml-auto flex items-center gap-1.5">
-                <Switchers />
-                <IconButton label={theme === 'dark' ? t('top.themeLight') : t('top.themeDark')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-                    <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+        <header className="sticky top-0 z-20 border-b border-border bg-surface">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:px-6 lg:h-16 lg:flex-nowrap lg:py-0">
+                <IconButton label={t('top.toggleSidebar')} className="lg:!hidden" onClick={onToggleMobile} aria-controls="sidebar">
+                    <Icon name="menu" />
                 </IconButton>
-                <button
-                    type="button"
-                    onClick={() => setLocale(locale === 'en' ? 'bn' : 'en')}
-                    aria-label={t('top.language')}
-                    title={t('top.language')}
-                    className="flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium hover:bg-surface-2"
-                >
-                    <Icon name="globe" />
-                    {locale === 'en' ? 'বাংলা' : 'English'}
-                </button>
-                <Menu
-                    label={t('top.profileMenu')}
-                    trigger={
-                        <>
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white" aria-hidden="true">
-                                {me?.user.name.slice(0, 1).toUpperCase()}
-                            </span>
-                            <Icon name="chevronDown" size={14} />
-                        </>
-                    }
-                >
-                    {(close) => (
-                        <>
-                            <div className="border-b border-border px-3 py-2">
-                                <p className="truncate text-sm font-medium">{me?.user.name}</p>
-                                <p className="truncate text-xs text-muted">{me?.user.email}</p>
-                                <p className="mt-1 truncate text-xs text-muted">{me?.roles.map((r) => (locale === 'bn' && r.name_bn ? r.name_bn : r.name)).join(', ')}</p>
-                            </div>
-                            <MenuItem onClick={() => { close(); navigate('/account'); }}>
-                                <Icon name="user" /> {t('top.account')}
-                            </MenuItem>
-                            <MenuItem danger onClick={() => { close(); setConfirm(true); }}>
-                                <Icon name="logout" /> {t('auth.signOut')}
-                            </MenuItem>
-                        </>
-                    )}
-                </Menu>
+                <IconButton label={collapsed ? t('top.expand') : t('top.collapse')} className="max-lg:!hidden" onClick={onToggleCollapse}>
+                    <Icon name={collapsed ? 'chevronsRight' : 'chevronsLeft'} />
+                </IconButton>
+                <div className="order-last flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center lg:order-none lg:flex-1">
+                    <GlobalSearch />
+                    <div className="sm:ml-auto">
+                        <Switchers />
+                    </div>
+                </div>
+                <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
+                    <IconButton data-testid="theme-toggle" label={theme === 'dark' ? t('top.themeLight') : t('top.themeDark')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+                        <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+                    </IconButton>
+                    <button
+                        type="button"
+                        data-testid="lang-toggle"
+                        onClick={() => setLocale(locale === 'en' ? 'bn' : 'en')}
+                        aria-label={t('top.language')}
+                        title={t('top.language')}
+                        className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-surface-2"
+                    >
+                        <Icon name="globe" />
+                        {locale === 'en' ? 'বাংলা' : 'English'}
+                    </button>
+                    <Menu
+                        label={t('top.profileMenu')}
+                        trigger={
+                            <>
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white" aria-hidden="true">
+                                    {me?.user.name.slice(0, 1).toUpperCase()}
+                                </span>
+                                <Icon name="chevronDown" size={14} />
+                            </>
+                        }
+                    >
+                        {(close) => (
+                            <>
+                                <div className="mb-1 border-b border-border px-3 pb-2.5 pt-1.5">
+                                    <p className="truncate text-sm font-semibold">{me?.user.name}</p>
+                                    <p className="truncate text-xs text-muted">{me?.user.email}</p>
+                                    <p className="mt-1 truncate text-xs text-muted">{me?.roles.map((r) => (locale === 'bn' && r.name_bn ? r.name_bn : r.name)).join(', ')}</p>
+                                </div>
+                                <MenuItem onClick={() => { close(); navigate('/account'); }}>
+                                    <Icon name="user" /> {t('top.account')}
+                                </MenuItem>
+                                <MenuItem danger onClick={() => { close(); setConfirm(true); }}>
+                                    <Icon name="logout" /> {t('auth.signOut')}
+                                </MenuItem>
+                            </>
+                        )}
+                    </Menu>
+                </div>
             </div>
             <ConfirmDialog
                 open={confirm}
@@ -313,14 +365,14 @@ function Breadcrumbs() {
     const key = crumbKey(pathname);
     if (!key) return null;
     return (
-        <nav aria-label="Breadcrumb" className="mb-3 text-xs text-muted">
-            <ol className="flex items-center gap-1.5">
+        <nav aria-label={t('common.breadcrumb')} className="mb-4 text-xs text-muted">
+            <ol className="flex flex-wrap items-center gap-1.5">
                 <li>
                     <Link to={me?.home_path ?? '/'} className="hover:text-fg hover:underline">
                         {t('crumb.home')}
                     </Link>
                 </li>
-                <li aria-hidden="true">/</li>
+                <li aria-hidden="true"><Icon name="chevronRight" size={12} /></li>
                 <li aria-current="page" className="font-medium text-fg">
                     {t(key)}
                 </li>
@@ -339,7 +391,7 @@ export function AppShell() {
 
     return (
         <div className="flex min-h-screen">
-            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-white">
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-white">
                 {t('common.skipToContent')}
             </a>
             <Sidebar collapsed={collapsed} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
@@ -352,7 +404,7 @@ export function AppShell() {
                         setSidebarCollapsed(!collapsed);
                     }}
                 />
-                <main id="main" className="flex-1 px-4 py-5 sm:px-6">
+                <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
                     <Breadcrumbs />
                     <Outlet />
                 </main>
