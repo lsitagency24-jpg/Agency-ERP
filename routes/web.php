@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Accounting;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
@@ -62,6 +63,64 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/companies/{company}/modules/apply-template', [ModuleController::class, 'applyTemplate']);
         });
         Route::get('/modules', [ModuleController::class, 'registry'])->middleware('permission:organization.company_module.view');
+
+        // Accounting (Phase 04). Every handler resolves the accounting book through BookAccess (404 outside scope);
+        // route middleware is only the first gate. Posted records have no update/delete route by design.
+        Route::prefix('accounting')->group(function () {
+            Route::get('/overview', [Accounting\BookController::class, 'overview'])->middleware('permission:accounting.chart.view');
+            Route::get('/books', [Accounting\BookController::class, 'index'])->middleware('permission:accounting.chart.view');
+            Route::middleware(['permission:accounting.book.manage', 'throttle:20,1'])->group(function () {
+                Route::post('/books/initialize', [Accounting\BookController::class, 'initialize']);
+                Route::post('/books/initialize-group', [Accounting\BookController::class, 'initializeGroup']);
+                Route::patch('/books/{uuid}', [Accounting\BookController::class, 'update']);
+            });
+            Route::get('/accounts', [Accounting\ChartController::class, 'accounts'])->middleware('permission:accounting.chart.view');
+            Route::middleware(['permission:accounting.chart.manage', 'throttle:60,1'])->group(function () {
+                Route::post('/accounts', [Accounting\ChartController::class, 'storeAccount']);
+                Route::patch('/accounts/{uuid}', [Accounting\ChartController::class, 'updateAccount']);
+                Route::post('/accounts/{uuid}/archive', [Accounting\ChartController::class, 'archiveAccount']);
+                Route::post('/accounts/{uuid}/restore', [Accounting\ChartController::class, 'restoreAccount']);
+            });
+            Route::get('/financial-accounts', [Accounting\ChartController::class, 'financialAccounts'])->middleware('permission:accounting.cashbank.view');
+            Route::middleware(['permission:accounting.financial_account.manage', 'throttle:30,1'])->group(function () {
+                Route::post('/financial-accounts', [Accounting\ChartController::class, 'storeFinancialAccount']);
+                Route::patch('/financial-accounts/{uuid}', [Accounting\ChartController::class, 'updateFinancialAccount']);
+            });
+
+            Route::get('/journals', [Accounting\JournalController::class, 'index'])->middleware('permission:accounting.journal.view');
+            Route::get('/journals/{uuid}', [Accounting\JournalController::class, 'show'])->middleware('permission:accounting.journal.view');
+            Route::middleware(['permission:accounting.journal.draft', 'throttle:60,1'])->group(function () {
+                Route::post('/journals', [Accounting\JournalController::class, 'store']);
+                Route::put('/journals/{uuid}', [Accounting\JournalController::class, 'update']);
+                Route::post('/journals/{uuid}/cancel', [Accounting\JournalController::class, 'cancel']);
+            });
+            Route::post('/journals/{uuid}/post', [Accounting\JournalController::class, 'post'])->middleware(['permission:accounting.journal.post', 'throttle:60,1']);
+            Route::post('/journals/{uuid}/reverse', [Accounting\JournalController::class, 'reverse'])->middleware(['permission:accounting.journal.reverse', 'throttle:30,1']);
+
+            Route::get('/financial-periods', [Accounting\PeriodController::class, 'index'])->middleware('permission:accounting.chart.view');
+            Route::post('/fiscal-years', [Accounting\PeriodController::class, 'storeFiscalYear'])->middleware(['permission:accounting.period.manage', 'throttle:20,1']);
+            Route::middleware(['permission:accounting.period.close', 'throttle:20,1'])->group(function () {
+                Route::post('/financial-periods/{uuid}/close', [Accounting\PeriodController::class, 'close']);
+                Route::post('/financial-periods/{uuid}/lock', [Accounting\PeriodController::class, 'lock']);
+            });
+            Route::post('/financial-periods/{uuid}/reopen', [Accounting\PeriodController::class, 'reopen'])->middleware(['permission:accounting.period.reopen', 'throttle:20,1']);
+
+            Route::middleware('permission:accounting.opening.manage')->group(function () {
+                Route::get('/opening-balances', [Accounting\OpeningBalanceController::class, 'show']);
+                Route::put('/opening-balances', [Accounting\OpeningBalanceController::class, 'save'])->middleware('throttle:30,1');
+                Route::post('/opening-balances/{uuid}/submit', [Accounting\OpeningBalanceController::class, 'submit'])->middleware('throttle:20,1');
+            });
+            Route::post('/opening-balances/{uuid}/post', [Accounting\OpeningBalanceController::class, 'post'])->middleware(['permission:accounting.opening.authorize', 'throttle:10,1']);
+
+            Route::get('/ledger', [Accounting\ReportController::class, 'ledger'])->middleware('permission:accounting.ledger.view');
+            Route::get('/trial-balance', [Accounting\ReportController::class, 'trialBalance'])->middleware('permission:accounting.trial_balance.view');
+            Route::middleware('permission:accounting.statement.view')->prefix('reports')->group(function () {
+                Route::get('/profit-loss', [Accounting\ReportController::class, 'profitLoss']);
+                Route::get('/balance-sheet', [Accounting\ReportController::class, 'balanceSheet']);
+                Route::get('/account-balances', [Accounting\ReportController::class, 'accountBalances']);
+            });
+            Route::get('/reports/cash-bank', [Accounting\ReportController::class, 'cashBank'])->middleware('permission:accounting.cashbank.view');
+        });
 
         // Branches
         Route::middleware('permission:organization.branch.view')->group(function () {
