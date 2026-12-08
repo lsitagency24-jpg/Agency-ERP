@@ -206,6 +206,20 @@ class WorkforceController extends Controller
         return response()->json(['data' => ['id' => $row->uuid, 'name' => $row->name, 'name_bn' => $row->name_bn, 'status' => $row->status]]);
     }
 
+    private function lookupDestroy(string $model, string $kind, string $id): JsonResponse
+    {
+        $row = $model::query()->where('uuid', $id)->firstOr(fn () => throw new RuleViolation('not_found', 'Not found.', 404));
+        if (! $this->access->can('workforce.lookup.delete', $row->company_id)) {
+            $this->deny();
+        }
+        app(\App\Services\SafeDelete::class)->lookup($row, $kind);
+
+        return response()->json(['deleted' => true]);
+    }
+
+    public function departmentsDestroy(string $id): JsonResponse { return $this->lookupDestroy(Department::class, 'department', $id); }
+    public function designationsDestroy(string $id): JsonResponse { return $this->lookupDestroy(Designation::class, 'designation', $id); }
+
     public function departmentsIndex(Request $r): JsonResponse { return $this->lookupIndex($r, Department::class); }
     public function departmentsStore(Request $r): JsonResponse { return $this->lookupStore($r, Department::class, 'workforce.department.manage', 'department'); }
     public function departmentsUpdate(Request $r, string $id): JsonResponse { return $this->lookupChange($r, Department::class, 'workforce.department.manage', 'department', $id, null); }

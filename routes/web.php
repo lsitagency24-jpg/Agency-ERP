@@ -89,6 +89,11 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/business-types/{businessType}/restore', [BusinessTypeController::class, 'restore']);
         });
 
+        // Safe delete (Phase 03.2): refuses with 409 `in_use` when anything references the record.
+        Route::delete('/business-types/{businessType}', [BusinessTypeController::class, 'destroy'])->middleware(['permission:organization.business_type.delete', 'throttle:20,1']);
+        Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->middleware(['permission:organization.company.delete', 'throttle:20,1']);
+        Route::delete('/branches/{branch}', [BranchController::class, 'destroy'])->middleware(['permission:organization.branch.delete', 'throttle:20,1']);
+
         Route::get('/settings', [SystemController::class, 'settings'])->middleware('permission:system.settings.view');
         Route::get('/audit-logs', [SystemController::class, 'auditLogs'])->middleware('permission:system.audit.view');
 
@@ -108,6 +113,7 @@ Route::prefix('api/v1')->group(function () {
         Route::middleware(['permission:identity.user.create', 'throttle:20,1'])->post('/users', [UserController::class, 'store']);
         Route::middleware(['permission:identity.user.update', 'throttle:60,1'])->patch('/users/{id}', [UserController::class, 'update']);
         Route::middleware(['permission:identity.user.status', 'throttle:30,1'])->post('/users/{id}/{action}', [UserController::class, 'status'])->whereIn('action', ['suspend', 'activate', 'archive', 'restore']);
+        Route::middleware(['permission:identity.user.delete', 'throttle:20,1'])->delete('/users/{id}', [UserController::class, 'destroy']);
         Route::middleware(['permission:identity.user.password_reset', 'throttle:10,1'])->post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
         Route::middleware(['permission:identity.assignment.manage', 'throttle:30,1'])->group(function () {
             Route::post('/users/{id}/roles', [UserController::class, 'grantRole']);
@@ -151,12 +157,14 @@ Route::prefix('api/v1')->group(function () {
             Route::patch('/departments/{id}', [WorkforceController::class, 'departmentsUpdate']);
             Route::post('/departments/{id}/archive', [WorkforceController::class, 'departmentsArchive']);
             Route::post('/departments/{id}/restore', [WorkforceController::class, 'departmentsRestore']);
+            Route::delete('/departments/{id}', [WorkforceController::class, 'departmentsDestroy'])->middleware(['permission:workforce.lookup.delete', 'throttle:20,1']);
         });
         Route::middleware(['permission:workforce.designation.manage', 'throttle:60,1'])->group(function () {
             Route::post('/designations', [WorkforceController::class, 'designationsStore']);
             Route::patch('/designations/{id}', [WorkforceController::class, 'designationsUpdate']);
             Route::post('/designations/{id}/archive', [WorkforceController::class, 'designationsArchive']);
             Route::post('/designations/{id}/restore', [WorkforceController::class, 'designationsRestore']);
+            Route::delete('/designations/{id}', [WorkforceController::class, 'designationsDestroy'])->middleware(['permission:workforce.lookup.delete', 'throttle:20,1']);
         });
 
         Route::middleware('permission:access.role.view,identity.user.create,identity.assignment.manage')->group(function () {

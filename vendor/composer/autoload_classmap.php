@@ -65,6 +65,7 @@ return array(
     'App\\Services\\DatabaseBackup' => $baseDir . '/app/Services/DatabaseBackup.php',
     'App\\Services\\EmployeeService' => $baseDir . '/app/Services/EmployeeService.php',
     'App\\Services\\NavigationBuilder' => $baseDir . '/app/Services/NavigationBuilder.php',
+    'App\\Services\\SafeDelete' => $baseDir . '/app/Services/SafeDelete.php',
     'App\\Services\\SecurityEvents' => $baseDir . '/app/Services/SecurityEvents.php',
     'App\\Services\\SessionService' => $baseDir . '/app/Services/SessionService.php',
     'App\\Services\\SettingsResolver' => $baseDir . '/app/Services/SettingsResolver.php',

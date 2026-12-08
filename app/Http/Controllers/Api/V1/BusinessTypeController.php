@@ -107,6 +107,14 @@ class BusinessTypeController extends Controller
         return $this->setStatus($businessType, 'active', 'business_type.restored');
     }
 
+    public function destroy(BusinessType $businessType): JsonResponse
+    {
+        $this->authorizeGroup('organization.business_type.delete');
+        app(\App\Services\SafeDelete::class)->businessType($businessType);
+
+        return response()->json(['deleted' => true]);
+    }
+
     private function setStatus(BusinessType $type, string $to, string $action): JsonResponse
     {
         $this->authorizeGroup('organization.business_type.manage');

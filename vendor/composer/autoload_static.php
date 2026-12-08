@@ -549,6 +549,7 @@ class ComposerStaticInitcda2add6397422fb1a2eb5b9207f1575
         'App\\Services\\DatabaseBackup' => __DIR__ . '/../..' . '/app/Services/DatabaseBackup.php',
         'App\\Services\\EmployeeService' => __DIR__ . '/../..' . '/app/Services/EmployeeService.php',
         'App\\Services\\NavigationBuilder' => __DIR__ . '/../..' . '/app/Services/NavigationBuilder.php',
+        'App\\Services\\SafeDelete' => __DIR__ . '/../..' . '/app/Services/SafeDelete.php',
         'App\\Services\\SecurityEvents' => __DIR__ . '/../..' . '/app/Services/SecurityEvents.php',
         'App\\Services\\SessionService' => __DIR__ . '/../..' . '/app/Services/SessionService.php',
         'App\\Services\\SettingsResolver' => __DIR__ . '/../..' . '/app/Services/SettingsResolver.php',

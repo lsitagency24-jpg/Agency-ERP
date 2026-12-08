@@ -205,6 +205,14 @@ class BranchController extends Controller
         return $this->transition($request, $branch, ['archived'], 'active', 'branch.restored');
     }
 
+    public function destroy(Request $request, Branch $branch): JsonResponse
+    {
+        $this->authorizeBranch('organization.branch.delete', $branch);
+        app(\App\Services\SafeDelete::class)->branch($branch);
+
+        return response()->json(['deleted' => true]);
+    }
+
     /** @return array<string,array<int,mixed>> */
     private function rules(bool $partial): array
     {
