@@ -19,6 +19,8 @@ TREE="$OUT/app"
 rm -rf "$TREE/vendor/laravel/framework/bin" "$TREE/.gitignore" "$TREE/.gitattributes" "$TREE/.editorconfig" \
        "$TREE/phpunit.xml" "$TREE/package.json" "$TREE/package-lock.json" "$TREE/vite.config.ts" "$TREE/tsconfig.json" \
        "$TREE/.env" "$TREE/.env.example"
+# Vendor test fixtures (some look like keys/databases but are inert samples) are never needed at runtime.
+find "$TREE/vendor" -type d \( -name test_files -o -path "*/psy/psysh/test" \) -prune -exec rm -rf {} + 2>/dev/null || true
 cp deploy/root.htaccess "$TREE/.htaccess"
 cp deploy/deploy.gitignore "$TREE/.gitignore"
 echo "$VERSION+$SHA" > "$TREE/DEPLOY_VERSION"
