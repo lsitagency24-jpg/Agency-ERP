@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const navIcon: Record<string, string> = {
-    dashboard: 'dashboard', companies: 'building', branches: 'branch', audit_logs: 'log', settings: 'settings',
+    dashboard: 'dashboard', companies: 'building', branches: 'branch', business_types: 'layers', modules: 'layers', audit_logs: 'log', settings: 'settings',
 };
 
 const crumbKey = (path: string): MessageKey | null => {

@@ -5,6 +5,13 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### 2026-12-08 — Phase 02: Company, Branch & Dynamic Business Management (v0.2.0, sandbox build, NOT deployed)
+Added: company lifecycle (create/edit/activate/deactivate/archive/restore, logo upload, activity history), company profile with tabs, branch/operating-unit management (types, primary unit), dynamic business types with module templates, module registry (≈50 modules in 5 families; implemented vs planned vs enabled), expense-threshold inheritance (Global→Company→Branch, integer minor units), 13 new permissions, ~43 REST endpoints, additive migration `2026_12_10_000001`, switcher rules, EN/BN UI (~207 keys), 44 new tests (71 PHPUnit total) plus Vitest and Playwright checks, release tooling (`scripts/build-release.sh`, `deploy/phase02-updater.php`).
+Changed: `/me` and `/dashboard` exclude archived records; OrganizationController replaced by Company/Branch controllers.
+Fixed during testing: guest 401 vs 404, cross-DB sort order, module counter, release packaging and rollback gaps.
+Docs updated: API_DOCUMENTATION, DATABASE_DESIGN, ROLE_PERMISSION_MATRIX, DECISION_LOG (E-01..E-08), TESTING_REPORT, KNOWN_ISSUES (K-18..K-26), DEPLOYMENT_GUIDE, IMPLEMENTATION_STATUS, CLAUDE.md, `PHASE_02_COMPLETION_REPORT.md`.
+Not done: deployment (no channel, no verified backup), live verification, Phase 03.
+
 ### 2026-12-08 — Phase 01 deployed live (owner-instructed)
 App unpacked to `/home/u849379485/lsit-business-os` (outside the web root); `.env` created on the server with a new APP_KEY; public files placed in `public_html`; first CEO created through a one-time self-deleting installer; old WordPress files moved to `/home/u849379485/wp-old-plush-20261208`. Repo: `robots.txt` now disallows all. See `KNOWN_ISSUES.md` K-13..K-17.
 

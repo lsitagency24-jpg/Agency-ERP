@@ -19,3 +19,17 @@
 | K-15 | Novamira is a WordPress plugin, so the connection to this site ended when WordPress was moved. No other deployment channel is set up for updates. | Cannot push fixes from here | Owner: enable SSH or Git deploy in hPanel, or upload release zips via File Manager |
 | K-16 | Live `robots.txt` was the scaffold default (allows crawling). The page carries `noindex`; repo now has `Disallow: /` but it is not yet on the server. | Low | Ship with the next deploy |
 | K-17 | Live verification done: public routes, security headers, 401/419/404 behaviour, wrong-password login. **Not done:** owner sign-in on the live domain, dashboards on live, mobile/browser pass on live, HTTPS check on `lsitoffice.lsitagency.com` itself (sandbox could only reach the plush host name). | Partial live QA | Owner signs in and reports; then full live browser pass |
+
+## Phase 02 additions (2026-12-08)
+
+| ID | Issue | Impact | Plan |
+|----|-------|--------|------|
+| K-18 | **Phase 02 is NOT deployed.** No server write channel exists (Novamira is a WordPress plugin and WordPress was removed; no SSH/Git deploy; the live site was unreachable from the sandbox when checked). A verified production backup could therefore not be created from here. | Live site still runs Phase 01 | Owner chooses: enable SSH/Git deploy, or upload the release zip + updater via File Manager (see `DEPLOYMENT_GUIDE.md`), or explicitly authorize another channel |
+| K-19 | `deploy/phase02-updater.php` has a placeholder `DOCROOT` and `TOKEN`; the owner (or we, with the real path) must set them. It was simulated in the sandbox on MariaDB (success and forced-failure rollback) but **never run on Hostinger**. | Real-host behaviour unproven | Run pre-flight first; only then `confirm=yes` |
+| K-20 | The app still shares the old WordPress database (K-14). The updater's SQL backup is a PHP dump of the tables, not a hosting-level snapshot. | Backup is app-level only | Prefer an hPanel backup before updating; create a dedicated DB |
+| K-21 | Name uniqueness (company/branch) is enforced in the application, not by a DB index. | Two simultaneous requests could in theory both pass | Add a DB unique index in a later additive migration |
+| K-22 | Foreign-record actions may answer 403 or 404 depending on which check fires first; both deny access. | None (no data change) | Cosmetic |
+| K-23 | Only the 5 core modules are implemented; all others are shown as Planned and can be marked enabled but are never operational. | By design | Later phases |
+| K-24 | Phase 02 browser run (44 checks) was Chromium only, in the sandbox; MariaDB 12.3 (host version) untested; no real-phone or Firefox/Safari run; no automated accessibility scanner. | Partial browser coverage | Later |
+| K-25 | Logo responses use `Cache-Control: no-store` (global security header), so logos reload each visit. | Minor performance | Optional private cache later |
+| K-26 | Users/roles management UI is still absent (Planned). Live `robots.txt` still permissive until the next deploy (K-16). 2FA, scheduled backups and mail remain unconfigured. | Production security blockers | Phase 12 / owner input |

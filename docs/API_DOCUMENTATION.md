@@ -1,4 +1,4 @@
-# API Documentation (Phase 01)
+# API Documentation (Phase 01 + Phase 02)
 
 Status: **Implemented** for the endpoints below (Phase 01). Everything else is Planned.
 Base path: `/api/v1`. Format: JSON. Time values are ISO-8601 UTC; the UI converts to Asia/Dhaka. Money (later phases) is integer minor units + currency code.
@@ -30,8 +30,8 @@ Base path: `/api/v1`. Format: JSON. Time values are ISO-8601 UTC; the UI convert
 | PUT `/me/preferences` | yes | – | `{locale?: en\|bn, theme?: light\|dark, sidebar_collapsed?}` |
 | POST `/me/context` | yes | – | `{company_id|null, branch_id|null}`. 404 if outside your scope. |
 | GET `/dashboard` | yes | any `dashboard.*.view` | Scoped counts, company directory, recent activity (needs `system.audit.view`), live setup checks (needs `system.settings.view`), list of planned modules. **No financial figures exist yet.** |
-| GET `/companies`, `/companies/{id}` | yes | `organization.company.view` | Read-only in Phase 01. `{id}` is a ULID, never a numeric id. |
-| GET `/branches`, `/branches/{id}` | yes | `organization.branch.view` | Read-only in Phase 01. |
+| GET `/companies`, `/companies/{id}` | yes | `organization.company.view` | Extended in Phase 02 — see "Phase 02 endpoints" below. `{id}` is a ULID, never a numeric id. |
+| GET `/branches`, `/branches/{id}` | yes | `organization.branch.view` | Extended in Phase 02 — see below. |
 | GET `/settings` | yes | `system.settings.view` | Organization settings (incl. expense threshold, stored as `amount_minor: 300000`, BDT), module catalogue, non-secret environment facts. |
 | GET `/audit-logs?action=&page=` | yes | `system.audit.view` | Newest first, 25 per page, filtered to the companies the user may audit. |
 

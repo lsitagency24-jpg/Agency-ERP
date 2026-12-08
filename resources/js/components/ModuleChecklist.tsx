@@ -21,7 +21,7 @@ export function ModuleChecklist({ modules, selected, onToggle, disabled = false,
             {FAMILIES.map((family) => {
                 const rows = modules.filter((m) => m.family === family);
                 if (rows.length === 0) return null;
-                const on = rows.filter((m) => selected.has(m.key)).length;
+                const on = rows.filter((m) => selected.has(m.key) || (m.is_core && m.status === 'implemented')).length;
                 return (
                     <details key={family} open={family !== 'system'} className="rounded-md border border-border">
                         <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm font-medium">

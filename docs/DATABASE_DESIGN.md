@@ -121,3 +121,17 @@ Phase 02+ adds: invoices, receipts, budgets, fixed_assets, allocations, bank_rec
 
 ## 6. Open design questions
 See `DECISION_LOG.md`: group-treasury modelling, one-user-many-roles scope semantics, portal account storage, CoA template per business type, fiscal year definition.
+
+## 7. Phase 02 changes (implemented in migration `2026_12_10_000001_phase02_company_branch_management`)
+Status: **Implemented** (sandbox, SQLite + MariaDB 10.11). **Additive only**: no table or column dropped, no data rewritten; safe on a populated database (verified by in-place upgrade simulations). Never edit this migration after it is applied — add a new one.
+
+| Table | Added | Notes |
+|---|---|---|
+| `business_types` | `description`, `description_bn`, `status` (default `active`) | `default_modules` (JSON) is the editable module template. `code` is immutable (route key). Archived types cannot be chosen for new companies. |
+| `companies` | `description`, `email`, `phone`, `whatsapp`, `website`, `address`, `established_on`, `logo_path`, `timezone` (default `Asia/Dhaka`), `preferred_locale`, `created_by`, `updated_by`; index (`status`, `business_type_id`) | `status` vocabulary: `active | inactive | archived`. `logo_path` is a private-disk path never exposed by the API. Name uniqueness is enforced in the application (not by a DB index). |
+| `branches` | `branch_type` (default `branch_office`), `email`, `opened_on`, `created_by`, `updated_by`; index (`company_id`, `status`) | Exactly one primary unit per company is enforced in the application. `company_id` is immutable. |
+| `modules` | `family` (indexed) | common / education / agency / driving / land / system. `status` implemented|planned lives in config and registry rows. |
+| `company_modules` | `updated_by` | `is_enabled` per company; `operational` is computed (`enabled && implemented`). |
+
+Settings use the existing `settings` table (scopes organization / company / branch; key `expenses.approval_threshold`, integer minor units + currency). A missing override row means "inherit" (Global → Company → Branch).
+Retention: nothing is physically deleted; archive is the removal mechanism. Audit rows for all lifecycle actions are append-only and hash-chained.

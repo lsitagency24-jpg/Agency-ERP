@@ -89,3 +89,22 @@ Plan (each step needs the owner's approval first):
 6. Verify: HTTPS, `.env` and `storage` not reachable, login, dashboards, WordPress still loads.
 7. Domain cut-over to `lsitoffice.lsitagency.com` only after separate explicit approval.
 Rollback: remove the new folder/subdomain mapping and drop only the new empty database; WordPress is untouched.
+
+## Phase 02 release and update procedure (Proposed — NOT yet used on production)
+Status: tooling built and simulated in the sandbox only (SQLite upgrade, MariaDB upgrade, full updater run, forced-failure rollback). **No production deployment of Phase 02 has happened** (see `KNOWN_ISSUES.md` K-18).
+
+**Artefacts** (version 0.2.0): `scripts/build-release.sh` builds `lsit-business-os-0.2.0.zip` (no `.env`, no tests, no dev packages, no `bootstrap/cache/*.php`) and a `.sha256`; `deploy/phase02-updater.php` is a one-time, token-protected updater. Verify the zip against the `.sha256` before upload.
+
+**Before updating (owner or us, with a real channel):**
+1. Create a full hosting backup in hPanel (files + database) — the updater's own SQL dump is an app-level extra, not a replacement. Record where it is.
+2. Upload the zip and `phase02-updater.php` to the ERP docroot (hPanel File Manager). Edit `DOCROOT` (the ERP subdomain's document-root path — currently a placeholder), `APP_DIR` if different, and set `TOKEN` to a long random value (never reuse, never share).
+3. Open `…/phase02-updater.php?token=<TOKEN>` — **pre-flight only**: checks paths, `.env`, zip, PHP 8.3, zip extension, DB connection, 400 MB disk. Fix every listed problem.
+4. Only then open with `&confirm=yes`.
+
+**What the updater does:** SQL backup of ERP tables to `<home>/lsit-backups/` (mode 0600, outside docroot) → unpack beside the live app → copy `.env` and `storage/app/private` → swap folders (old app kept as `.bak-<time>`, old public build kept) → `migrate --force` (additive only) → `lsit:setup` (idempotent) → `lsit:audit-verify` → clear caches → delete itself and the zip. It never touches other sites, never drops/truncates, never prints secrets.
+
+**Failure / rollback:** on any failure the updater swaps the old folders back automatically (the migration is additive, so Phase 01 code keeps working on the migrated database). Manual rollback: rename `lsit-business-os.bak-<time>` back and restore the old `public_html` build folder; the SQL backup is in `lsit-backups/`. **Do not** run `migrate:fresh`, `migrate:reset`, `db:wipe` or truncate anything.
+
+**After updating — smoke test (not yet performed on live):** HTTPS loads, `.env`/`storage` not reachable, owner sign-in, `/companies` shows six companies, create → archive → restore a test company, switcher works, audit chain verifies (`lsit:audit-verify`), other sites on the account untouched.
+
+**Alternatives for a channel:** enable SSH/Git deploy in hPanel (then `git pull`, `composer install --no-dev`, `php artisan migrate --force`, `php artisan lsit:setup`), or explicitly authorize another connection. Nothing is assumed.

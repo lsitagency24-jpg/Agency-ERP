@@ -31,3 +31,32 @@ Browser checks: guest redirect, wrong password message, CEO dashboard, no fake f
 - Load / performance, backup and restore, penetration testing.
 - Two-factor authentication (not built).
 - Verification that the WordPress site is unchanged after deployment (nothing deployed).
+
+---
+
+# Testing Report — Phase 02 (Company, Branch & Dynamic Business Management)
+
+Date: 2026-12-08. Environment: **sandbox only**. Nothing below was run on the live server. Results are exactly what was executed.
+
+| # | Check | Tool | Result |
+|---|-------|------|--------|
+| 1 | 71 backend tests (451 assertions) on SQLite in-memory | `php artisan test` | **PASS** 71/71 |
+| 2 | The same 71 tests on MariaDB 10.11 (temporary DB, later dropped) | `php artisan test`, `DB_CONNECTION=mariadb` | **PASS** 71/71 |
+| 3 | Frontend unit tests (11: EN/BN parity, formatters, money parsing) | `npm test` | **PASS** 11/11 |
+| 4 | TypeScript strict check | `npm run typecheck` | **PASS** |
+| 5 | Production build | `npm run build` | **PASS** (≈ 418 kB JS / 121 kB gzip) |
+| 6 | Real-browser run, 44 checks, Chromium: desktop, mobile 375 px (no horizontal overflow), dark, Bangla, manager restrictions, double-click create sends exactly 1 request, logo shown, lifecycle, switcher persistence (`tests/e2e/phase02-check.cjs`) | Playwright | **PASS** 44/44 |
+| 7 | **Upgrade simulation A:** Phase 01 SQLite DB (built from commit f069a22, with admin edits) → Phase 02 `migrate` + `lsit:setup`: 6 companies, 7 branches, 1 user, password hash, audit chain, edited names and threshold 300000 preserved; CEO +13 permissions; Company Manager got no create permission | artisan | **PASS** |
+| 8 | **Upgrade simulation B:** in-place ALTER on populated MariaDB tables | artisan | **PASS** |
+| 9 | **Updater simulation:** pre-flight, SQL backup, folder swap, migrate, setup, audit-verify, self-delete on MariaDB; forced failure → automatic rollback and old code still works on migrated DB | `deploy/phase02-updater.php` in /tmp | **PASS** (sandbox only) |
+
+## What the tests prove (Phase 02)
+Company create/edit/activate/deactivate/archive/restore with audit rows and no-op updates writing none; invalid transitions → 422; no DELETE routes (405); unique codes; search/filter/sort/pagination; creation is one transaction (initial unit + modules + audit); threshold stored as integer minor units, inheritance Global→Company→Branch, permission-gated; logo accepts png/jpg/webp, rejects SVG, oversize and fake images, never exposes paths; branch rules (unique code per company, primary unit, company immutable, inactive company cannot get branches); business types (generated immutable code, archive/restore, template edit does not change companies); module registry (planned never operational, essential modules locked, template idempotent and non-destructive); company manager isolation (403/404, no state change); guests get 401; "All companies" only for group-wide users; EN/BN key parity; audit hash chain still verifies.
+
+## Defects found and fixed during Phase 02 testing
+Guests received 404 instead of 401 on bound routes; company-name sort differed between SQLite and MariaDB; module checklist counted core modules as 0; updater simulation exposed dev `bootstrap/cache` files in the release (excluded) and unrestored `robots.txt`/`theme-init.js` on rollback (now backed up and restored).
+
+## NOT EXECUTED (do not treat as passed)
+- **Any deployment or test on the live server** (blocked, see K-18); no live smoke test; no live browser run.
+- Production backup (could not be created/verified from the sandbox).
+- MariaDB 12.3; Firefox/Safari/real phones; axe/Lighthouse; real email; load/performance tests; updater on real Hostinger hosting.

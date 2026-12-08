@@ -68,3 +68,16 @@ Date format YYYY-MM-DD.
 ## D. Change history of this log
 - 2026-12-08: initial population in Phase 00.
 - 2026-12-08: Phase 01 — added A-15, A-16; superseded P-02; annotated U-01, U-09.
+
+## E. Phase 02 decisions (2026-12-08)
+Recorded as **Proposed-and-implemented** where the owner prompt was silent; the owner may change any of them.
+- **E-01 Status vocabulary.** Companies and branches use `active | inactive | archived`. Inactive = no new operational records (no new branches), still listed and reportable, flagged in the switcher. Archived = hidden from default lists/switcher/context, read-only, restorable. Restore returns to `active`. There is no hard delete anywhere (DELETE → 405).
+- **E-02 Primary operating unit.** A company has at most one primary unit; creating a company can create one initial unit; branch `company_id` can never change.
+- **E-03 Business types are data.** Code is generated and immutable; archive/restore only; a type in use cannot disappear; editing a template never changes existing companies.
+- **E-04 Module state model.** Registry status (implemented/planned) is separate from per-company enabled; `operational = enabled && implemented`; only the 5 core modules are implemented and essential. Enabling grants no permission; disabling deletes nothing; templates only add missing rows.
+- **E-05 Threshold.** Default BDT 3,000 = 300000 minor units; inheritance Global → Company → Branch; changing it needs `organization.company_settings.manage`.
+- **E-06 Name uniqueness** is checked in the application, not by a DB constraint (avoids touching populated tables).
+- **E-07 Logos** png/jpg/webp only, ≤ 1 MB, private disk, served by an authorized route.
+- **E-08 Release mechanism.** Because no server write channel exists, deployment is by a pre-built zip plus a one-time token-protected updater (`deploy/phase02-updater.php`) that backs up the DB, swaps the app folder, migrates, and auto-rolls back on failure. **Not yet used on production.**
+- **Unresolved (needs owner):** U-19 deployment channel for Phase 02 (SSH/Git deploy vs File Manager + updater); U-20 dedicated database instead of the shared old WordPress DB; U-21 git remote for the repository.
+- 2026-12-08: Phase 02 — added E-01..E-08, U-19..U-21.

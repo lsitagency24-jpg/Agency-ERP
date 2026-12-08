@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-08 (Phase 01 built, tested in the sandbox, then deployed live the same day).
+Last updated: 2026-12-08 (Phase 01 live; Phase 02 built and tested in the sandbox, NOT deployed).
 This is the honest status board. An item moves to **Implemented** only when code exists and is tested; "Deployed" is tracked separately.
 
 ## Summary
@@ -14,7 +14,8 @@ This is the honest status board. An item moves to **Implemented** only when code
 |-------|--------|
 | 00 Initialization and audit | Done |
 | 01 Core foundation | **Live** (owner-instructed deploy); live checks limited to public routes and a wrong-password login; owner sign-in not yet confirmed |
-| 02–13 | Planned; Not authorized |
+| 02 Company, branch & dynamic business management | **Built and tested in the sandbox (v0.2.0); NOT deployed** — blocked: no server write channel, no verified backup (K-18) |
+| 03–13 | Planned; Not authorized |
 
 ## Phase 01 modules
 | Area | Status |
@@ -33,7 +34,24 @@ This is the honest status board. An item moves to **Implemented** only when code
 | Expense approval threshold BDT 3,000 stored in settings | Implemented (stored; no expense module yet) |
 | Two-factor authentication | Planned |
 | Backups, mail provider | Planned / owner input needed |
-| Create/edit companies, branches, users, roles | Planned (Phase 02) |
+| Create/edit users and roles | Planned (user/role UI not part of Phase 02) |
+
+## Phase 02 modules (sandbox; not deployed)
+| Area | Status |
+|------|--------|
+| Company create/edit/activate/deactivate/archive/restore, logo upload, search/filter/sort/paging | Implemented (sandbox) |
+| Add Company form (5 sections, one DB transaction, duplicate-submit guard) and Company Profile (Overview, Branches, Modules, Settings, Activity tabs) | Implemented (sandbox) |
+| Branch / operating-unit management (5 types, primary unit, unique code per company) | Implemented (sandbox) |
+| Dynamic business types (+ editable module templates) | Implemented (sandbox) |
+| Module registry (≈50 modules, 5 families; implemented vs planned vs enabled; essential modules locked) | Implemented (sandbox); only 5 core modules are operational, the rest are **Planned** |
+| Expense-threshold inheritance Global→Company→Branch (minor units) | Implemented (stored; no expense module yet) |
+| 13 new permissions, ~43 API endpoints, additive migration, audit of every lifecycle action | Implemented (sandbox) |
+| Switcher rules (All companies only for group-wide users; archived hidden; inactive flagged) | Implemented (sandbox) |
+| Release zip + one-time updater | Built and simulated in the sandbox; **never run on production** |
+| Deployment of Phase 02 to lsitoffice.lsitagency.com | **Not done** (blocked) |
+| Employees, manager workflow, payroll, accounting, income/expenses, admissions, agency projects, driving/land management, device monitoring | Planned (out of scope; Phase 03+ not started) |
+
+Tests (sandbox): 71 PHPUnit (SQLite and MariaDB 10.11), 11 Vitest, typecheck, build, 44 browser checks — see `TESTING_REPORT.md`.
 
 ## Later phases (all Planned, Not authorized)
 Accounting engine, treasury, expenses · CEO/Manager control centers, daily closing · Education engine · Agency engine · Driving Academy · Land Consultancy · HR/payroll · Tasks/assets/inventory · Migration center · Automation/reporting/backup · Full test pass and production deployment · Portals, endpoint agent, Google Sheets (Future).

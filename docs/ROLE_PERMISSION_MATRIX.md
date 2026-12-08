@@ -79,3 +79,24 @@ Notes: Company Manager and Branch Manager limits come from `approval_policies`, 
 
 ## 6. Testing requirement
 Every permission key has a test proving: allowed in scope, denied out of scope, denied when module disabled, denied for other company. See `TESTING_STRATEGY.md`.
+
+## 7. Phase 02 additions — implemented permissions (sandbox)
+Status: **Implemented** in code and tests (not deployed). Seeded by `lsit:setup` from `config/lsit.php`; existing role grants are never removed, new keys are only added.
+
+| Permission | Purpose | CEO | Super Admin | Company Manager | Others |
+|---|---|---|---|---|---|
+| `organization.company.create` | Create a company | ● | ● | — | — |
+| `organization.company.update` | Edit company details, logo | ● | ● | — | — |
+| `organization.company.archive` | Activate / deactivate / archive / restore a company | ● | ● | — | — |
+| `organization.branch.create` | Create a branch / operating unit | ● | ● | — | — |
+| `organization.branch.update` | Edit a branch | ● | ● | — | — |
+| `organization.branch.archive` | Activate / deactivate / archive / restore a branch | ● | ● | — | — |
+| `organization.business_type.view` | See business types | ● | ● | — | — |
+| `organization.business_type.manage` | Create/edit/archive/restore business types and templates | ● | ● | — | — |
+| `organization.company_module.view` | See module registry and a company's module states | ● | ● | ○ read-only | — |
+| `organization.company_module.manage` | Enable/disable modules, apply template | ● | ● | — | — |
+| `organization.company_settings.view` | See effective expense threshold | ● | ● | ○ read-only | — |
+| `organization.company_settings.manage` | Change company/branch expense threshold override | ● | ● | — | — |
+| `organization.activity.view` | Company activity history tab | ● | ● | ○ read-only | — |
+
+Rules proven by tests: permissions are scoped (group/company/branch); a Company Manager cannot create companies/branches or edit modules/settings and sees only own company; "All companies" context requires group-wide access; enabling a module grants no permission; every route checks the permission **on the server** (hiding buttons is not the control). Upgrade check (sandbox, Phase 01 DB copy): CEO went from 12 to 25 permissions, Company Manager received no create/manage permission. Owner review of this default matrix is still pending (it remains **Proposed** for the owner).

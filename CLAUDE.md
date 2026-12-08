@@ -14,8 +14,9 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 ## Current status
 
 - Phase 00 (initialization and architecture audit): done.
-- Phase 01 (core foundation): built and tested in the sandbox (Laravel + React SPA, REST `/api/v1`), **not deployed**. See `docs/TESTING_REPORT.md` and `docs/KNOWN_ISSUES.md`.
-- Phase 02 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- Phase 01 (core foundation): built, tested and deployed live (owner-instructed, no backup — K-13). Laravel + React SPA, REST `/api/v1`. See `docs/TESTING_REPORT.md` and `docs/KNOWN_ISSUES.md`.
+- Phase 02 (company, branch & dynamic business management): built and tested in the sandbox (v0.2.0), **not deployed** — blocked by no server write channel / no verified backup. See `docs/PHASE_02_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-18.
+- Phase 03 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
@@ -59,6 +60,12 @@ Do not treat Proposed or Planned items as built or as final.
 10. Never add fake working buttons or present unfinished modules as functional. Hide or mark them "Planned".
 11. Never deploy incomplete features to production.
 12. Do only the authorized phase. Do not automatically start the next phase.
+
+## Phase 02 conventions (implemented)
+- Company/branch status is `active | inactive | archived`; archive is the only removal (no DELETE routes); restore → active. Business types, modules and branches follow the same no-hard-delete rule.
+- Module state = registry `implemented|planned` + per-company `enabled`; only implemented AND enabled is operational. Never present a Planned module as working.
+- Expense threshold lives in `settings` (Global→Company→Branch inheritance, integer minor units); changing it needs `organization.company_settings.manage`.
+- Production updates: additive migrations only; never `migrate:fresh/reset`; deploy via the release zip + updater (`docs/DEPLOYMENT_GUIDE.md`) only after a verified backup and owner approval.
 
 ## Hard technical rules
 
