@@ -11,7 +11,7 @@ rm -rf "$OUT" && mkdir -p "$OUT/app"
 rsync -a --exclude node_modules --exclude vendor --exclude .git --exclude .env --exclude tests \
   --exclude 'database/*.sqlite' --exclude 'storage/logs/*' --exclude 'storage/app/private/*' \
   --exclude 'storage/framework/sessions/*' --exclude 'storage/framework/cache/*' --exclude 'storage/framework/views/*' \
-  --exclude 'bootstrap/cache/*.php' --exclude resources/js --exclude docs --exclude scripts --exclude deploy --exclude .phpunit.result.cache \
+  --exclude 'bootstrap/cache/*.php' --exclude resources/js --exclude release --exclude .claude --exclude docs --exclude scripts --exclude deploy --exclude .phpunit.result.cache \
   "$SRC/" "$OUT/app/"
 ( cd "$OUT/app" && composer install --no-dev --optimize-autoloader --no-scripts --no-interaction --prefer-dist -q )
 find "$OUT/app/vendor" \( -name .git -o -name tests -o -name Tests -o -name docs \) -type d -prune -exec rm -rf {} + 2>/dev/null || true

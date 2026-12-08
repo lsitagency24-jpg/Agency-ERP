@@ -11,7 +11,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -40,3 +40,16 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
     })->create();
+
+// Git-deployed layout: the code folder is replaced on every deploy, so the secret .env file, uploads,
+// sessions and logs live in a sibling folder "lsit-data" that deployments never touch.
+// Active only when that folder (with its own .env) exists, or LSIT_DATA_DIR is set; otherwise the app
+// behaves exactly as before (local development, tests, the current live layout).
+$lsitDataDir = getenv('LSIT_DATA_DIR') ?: dirname(__DIR__).'/lsit-data';
+if (is_file($lsitDataDir.'/.env')) {
+    $app->useEnvironmentPath($lsitDataDir);
+    $app->useStoragePath($lsitDataDir.'/storage');
+    $app->instance('lsit.data_dir', $lsitDataDir);
+}
+
+return $app;
