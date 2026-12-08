@@ -8,7 +8,12 @@ use App\Http\Controllers\Api\V1\CompanySettingsController;
 use App\Http\Controllers\Api\V1\ModuleController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\ManagerController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\SelfSecurityController;
 use App\Http\Controllers\Api\V1\SystemController;
+use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\WorkforceController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Support\Facades\Route;
 
@@ -86,6 +91,84 @@ Route::prefix('api/v1')->group(function () {
 
         Route::get('/settings', [SystemController::class, 'settings'])->middleware('permission:system.settings.view');
         Route::get('/audit-logs', [SystemController::class, 'auditLogs'])->middleware('permission:system.audit.view');
+
+        // ---- Phase 03: people, access, workforce ----------------------------------------------------------------
+        Route::get('/me/sessions', [SelfSecurityController::class, 'sessions']);
+        Route::post('/me/sessions/revoke-others', [SelfSecurityController::class, 'revokeOthers'])->middleware('throttle:10,1');
+        Route::delete('/me/sessions/{ref}', [SelfSecurityController::class, 'revoke'])->middleware('throttle:20,1');
+        Route::get('/me/login-history', [SelfSecurityController::class, 'history']);
+
+        Route::middleware('permission:identity.user.view')->group(function () {
+            Route::get('/users', [UserController::class, 'index']);
+            Route::get('/users/summary', [UserController::class, 'summary']);
+            Route::get('/users/{id}', [UserController::class, 'show']);
+            Route::get('/users/{id}/overrides', [UserController::class, 'overrides']);
+            Route::get('/users/{id}/activity', [UserController::class, 'activity']);
+        });
+        Route::middleware(['permission:identity.user.create', 'throttle:20,1'])->post('/users', [UserController::class, 'store']);
+        Route::middleware(['permission:identity.user.update', 'throttle:60,1'])->patch('/users/{id}', [UserController::class, 'update']);
+        Route::middleware(['permission:identity.user.status', 'throttle:30,1'])->post('/users/{id}/{action}', [UserController::class, 'status'])->whereIn('action', ['suspend', 'activate', 'archive', 'restore']);
+        Route::middleware(['permission:identity.user.password_reset', 'throttle:10,1'])->post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
+        Route::middleware(['permission:identity.assignment.manage', 'throttle:30,1'])->group(function () {
+            Route::post('/users/{id}/roles', [UserController::class, 'grantRole']);
+            Route::delete('/users/{id}/roles/{assignment}', [UserController::class, 'revokeRole']);
+        });
+        Route::middleware(['permission:access.permission.manage', 'throttle:30,1'])->group(function () {
+            Route::put('/users/{id}/overrides', [UserController::class, 'setOverride']);
+            Route::delete('/users/{id}/overrides/{override}', [UserController::class, 'removeOverride']);
+        });
+        Route::middleware('permission:identity.session.view')->group(function () {
+            Route::get('/users/{id}/login-history', [UserController::class, 'loginHistory']);
+            Route::get('/users/{id}/sessions', [UserController::class, 'sessionsFor']);
+        });
+        Route::middleware(['permission:identity.session.revoke', 'throttle:30,1'])->group(function () {
+            Route::delete('/users/{id}/sessions', [UserController::class, 'revokeAllSessions']);
+            Route::delete('/users/{id}/sessions/{ref}', [UserController::class, 'revokeSession']);
+        });
+
+        Route::middleware('permission:workforce.manager.view')->group(function () {
+            Route::get('/managers', [ManagerController::class, 'index']);
+            Route::get('/managers/{id}', [ManagerController::class, 'show']);
+        });
+        Route::put('/managers/{id}/expense-limit', [ManagerController::class, 'setLimit'])->middleware(['permission:workforce.manager.manage', 'throttle:20,1']);
+
+        Route::middleware('permission:workforce.employee.view')->group(function () {
+            Route::get('/employees', [WorkforceController::class, 'employeesIndex']);
+            Route::get('/employees/{id}', [WorkforceController::class, 'employeesShow']);
+            Route::get('/departments', [WorkforceController::class, 'departmentsIndex']);
+            Route::get('/designations', [WorkforceController::class, 'designationsIndex']);
+        });
+        Route::middleware(['permission:workforce.employee.manage', 'throttle:60,1'])->group(function () {
+            Route::post('/employees', [WorkforceController::class, 'employeesStore']);
+            Route::patch('/employees/{id}', [WorkforceController::class, 'employeesUpdate']);
+            Route::post('/employees/{id}/status', [WorkforceController::class, 'employeesStatus']);
+        });
+        Route::post('/employees/{id}/compensation', [WorkforceController::class, 'compensationStore'])->middleware(['permission:workforce.compensation.manage', 'throttle:30,1']);
+        Route::middleware(['permission:workforce.department.manage', 'throttle:60,1'])->group(function () {
+            Route::post('/departments', [WorkforceController::class, 'departmentsStore']);
+            Route::patch('/departments/{id}', [WorkforceController::class, 'departmentsUpdate']);
+            Route::post('/departments/{id}/archive', [WorkforceController::class, 'departmentsArchive']);
+            Route::post('/departments/{id}/restore', [WorkforceController::class, 'departmentsRestore']);
+        });
+        Route::middleware(['permission:workforce.designation.manage', 'throttle:60,1'])->group(function () {
+            Route::post('/designations', [WorkforceController::class, 'designationsStore']);
+            Route::patch('/designations/{id}', [WorkforceController::class, 'designationsUpdate']);
+            Route::post('/designations/{id}/archive', [WorkforceController::class, 'designationsArchive']);
+            Route::post('/designations/{id}/restore', [WorkforceController::class, 'designationsRestore']);
+        });
+
+        Route::middleware('permission:access.role.view')->group(function () {
+            Route::get('/roles', [RoleController::class, 'index']);
+            Route::get('/roles/{id}', [RoleController::class, 'show']);
+            Route::get('/permissions', [RoleController::class, 'permissions']);
+        });
+        Route::middleware(['permission:access.role.manage', 'throttle:30,1'])->group(function () {
+            Route::post('/roles', [RoleController::class, 'store']);
+            Route::patch('/roles/{id}', [RoleController::class, 'update']);
+            Route::post('/roles/{id}/duplicate', [RoleController::class, 'duplicate']);
+            Route::post('/roles/{id}/archive', [RoleController::class, 'archive']);
+            Route::post('/roles/{id}/restore', [RoleController::class, 'restore']);
+        });
     });
 });
 

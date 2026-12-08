@@ -33,6 +33,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->render(function (\App\Exceptions\RuleViolation $e) {
+            return response()->json(['code' => $e->errorCode, 'message' => $e->getMessage()], $e->status);
+        });
         // One neutral answer for "missing" and "not yours" so record existence is never leaked.
         $exceptions->render(function (ModelNotFoundException|NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*')) {

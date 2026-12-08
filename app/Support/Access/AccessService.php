@@ -3,6 +3,8 @@
 namespace App\Support\Access;
 
 use App\Models\Branch;
+use App\Models\Company;
+use App\Models\UserPermissionOverride;
 use App\Models\User;
 use App\Models\UserRoleAssignment;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +29,9 @@ class AccessService
     /** @var array<int, array<int, array{scope:string, company:?int, branch:?int, perms:array<string,bool>}>> */
     private array $cache = [];
 
+    /** @var array<int, array<int, array{perm:string, scope:string, company:?int, branch:?int}>> explicit denies */
+    private array $denies = [];
+
     public static function runAsSystem(callable $callback): mixed
     {
         $previous = self::$system;
@@ -47,12 +52,13 @@ class AccessService
     {
         $user = Auth::user();
 
-        return $user instanceof User && $user->is_active ? $user : null;
+        return $user instanceof User && $user->is_active && ($user->status ?? 'active') === 'active' ? $user : null;
     }
 
     public function forget(): void
     {
         $this->cache = [];
+        $this->denies = [];
     }
 
     /** @return array<int, array{scope:string, company:?int, branch:?int, perms:array<string,bool>}> */
@@ -64,15 +70,67 @@ class AccessService
                 ->with('role.permissions:id,key')
                 ->get();
 
-            $this->cache[$user->id] = $rows->map(fn (UserRoleAssignment $a) => [
-                'scope' => $a->scope_type,
-                'company' => $a->company_id,
-                'branch' => $a->branch_id,
-                'perms' => $a->role->permissions->pluck('key')->flip()->map(fn () => true)->all(),
-            ])->all();
+            $grants = $rows
+                // An archived role grants nothing; its assignments stay for history.
+                ->filter(fn (UserRoleAssignment $a) => ($a->role->status ?? 'active') === 'active')
+                ->map(fn (UserRoleAssignment $a) => [
+                    'scope' => $a->scope_type,
+                    'company' => $a->company_id,
+                    'branch' => $a->branch_id,
+                    'perms' => $a->role->permissions->pluck('key')->flip()->map(fn () => true)->all(),
+                ])->values()->all();
+
+            // Per-user overrides: "allow" behaves like one more grant, "deny" always wins (see denied()).
+            $denies = [];
+            foreach (UserPermissionOverride::query()->where('user_id', $user->id)->with('permission:id,key,status')->get() as $o) {
+                if (! $o->permission || $o->permission->status !== 'implemented') {
+                    continue;
+                }
+                if ($o->effect === 'allow') {
+                    $grants[] = ['scope' => $o->scope_type, 'company' => $o->company_id, 'branch' => $o->branch_id, 'perms' => [$o->permission->key => true]];
+                } else {
+                    $denies[] = ['perm' => $o->permission->key, 'scope' => $o->scope_type, 'company' => $o->company_id, 'branch' => $o->branch_id];
+                }
+            }
+            $this->cache[$user->id] = $grants;
+            $this->denies[$user->id] = $denies;
         }
 
         return $this->cache[$user->id];
+    }
+
+
+    /** Explicit denies for this permission (deny always wins over any grant). */
+    private function deniesFor(User $user, string $permission): array
+    {
+        $this->grants($user);
+
+        return array_values(array_filter($this->denies[$user->id] ?? [], fn ($d) => $d['perm'] === $permission));
+    }
+
+    private function denied(User $user, string $permission, ?int $companyId, ?int $branchId): bool
+    {
+        foreach ($this->deniesFor($user, $permission) as $d) {
+            if ($d['scope'] === self::GROUP
+                || ($d['scope'] === self::COMPANY && $companyId !== null && $d['company'] === $companyId)
+                || ($d['scope'] === self::BRANCH && $branchId !== null && $d['branch'] === $branchId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** True when the user is denied the permission everywhere (group-wide deny). */
+    private function deniedEverywhere(User $user, string $permission): bool
+    {
+        foreach ($this->deniesFor($user, $permission) as $d) {
+            if ($d['scope'] === self::GROUP) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** True if the user holds the permission at any scope. */
@@ -83,6 +141,9 @@ class AccessService
         }
         $user = $this->user();
         if (! $user) {
+            return false;
+        }
+        if ($this->deniedEverywhere($user, $permission)) {
             return false;
         }
         foreach ($this->grants($user) as $grant) {
@@ -110,20 +171,34 @@ class AccessService
         if (! $user) {
             return [];
         }
+        if ($this->deniedEverywhere($user, $permission)) {
+            return [];
+        }
         $ids = [];
+        $all = false;
         foreach ($this->grants($user) as $grant) {
             if (! isset($grant['perms'][$permission])) {
                 continue;
             }
             if ($grant['scope'] === self::GROUP) {
-                return null;
+                $all = true;
+
+                continue;
             }
             if ($grant['company'] !== null) {
                 $ids[$grant['company']] = $grant['company'];
             }
         }
+        $denyCompanies = collect($this->deniesFor($user, $permission))->where('scope', self::COMPANY)->pluck('company')->all();
+        if ($all) {
+            if (! $denyCompanies) {
+                return null;
+            }
 
-        return array_values($ids);
+            return Company::withoutGlobalScopes()->whereNotIn('id', $denyCompanies)->pluck('id')->all();
+        }
+
+        return array_values(array_diff($ids, $denyCompanies));
     }
 
     /**
@@ -142,14 +217,20 @@ class AccessService
         if (! $user) {
             return [];
         }
+        if ($this->deniedEverywhere($user, $permission)) {
+            return [];
+        }
         $branchIds = [];
         $companyWide = [];
+        $all = false;
         foreach ($this->grants($user) as $grant) {
             if (! isset($grant['perms'][$permission])) {
                 continue;
             }
             if ($grant['scope'] === self::GROUP) {
-                return null;
+                $all = true;
+
+                continue;
             }
             if ($grant['scope'] === self::COMPANY && $grant['company'] !== null) {
                 $companyWide[$grant['company']] = $grant['company'];
@@ -158,16 +239,28 @@ class AccessService
                 $branchIds[$grant['branch']] = $grant['branch'];
             }
         }
+        $denies = $this->deniesFor($user, $permission);
+        $denyBranches = collect($denies)->where('scope', self::BRANCH)->pluck('branch')->all();
+        $denyCompanies = collect($denies)->where('scope', self::COMPANY)->pluck('company')->all();
+        if ($all) {
+            if (! $denies) {
+                return null;
+            }
+
+            return Branch::withoutGlobalScopes()->whereNotIn('company_id', $denyCompanies ?: [0])->whereNotIn('id', $denyBranches ?: [0])->pluck('id')->all();
+        }
         if ($companyWide) {
-            $viaCompany = Branch::withoutGlobalScopes()
-                ->whereIn('company_id', array_values($companyWide))
-                ->pluck('id')->all();
-            foreach ($viaCompany as $id) {
+            foreach (Branch::withoutGlobalScopes()->whereIn('company_id', array_values($companyWide))->pluck('id')->all() as $id) {
                 $branchIds[$id] = $id;
             }
         }
+        if ($denyCompanies) {
+            foreach (Branch::withoutGlobalScopes()->whereIn('company_id', $denyCompanies)->pluck('id')->all() as $id) {
+                unset($branchIds[$id]);
+            }
+        }
 
-        return array_values($branchIds);
+        return array_values(array_diff($branchIds, $denyBranches));
     }
 
     /** Does a grant cover this exact company/branch for the permission? */
@@ -178,6 +271,9 @@ class AccessService
         }
         $user = $this->user();
         if (! $user) {
+            return false;
+        }
+        if ($this->denied($user, $permission, $companyId, $branchId)) {
             return false;
         }
         foreach ($this->grants($user) as $grant) {

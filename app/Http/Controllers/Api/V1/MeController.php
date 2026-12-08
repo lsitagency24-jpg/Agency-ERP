@@ -132,7 +132,8 @@ class MeController extends Controller
             ->where('a.user_id', $user->id)->select('r.key', 'r.name', 'r.name_bn')->distinct()->get();
 
         return [
-            'user' => ['id' => $user->uuid, 'name' => $user->name, 'email' => $user->email, 'username' => $user->username],
+            'user' => ['id' => $user->uuid, 'name' => $user->name, 'email' => $user->email, 'username' => $user->username,
+                'status' => $user->status, 'must_change_password' => (bool) $user->must_change_password],
             'roles' => $roles,
             // For showing/hiding controls only. The server re-checks every request.
             'permissions' => $perms,

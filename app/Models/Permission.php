@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Permission extends Model
 {
-    protected $fillable = ['key', 'module_key', 'name', 'is_sensitive'];
+    protected $fillable = ['key', 'module_key', 'name', 'is_sensitive', 'status'];
 
     protected function casts(): array
     {

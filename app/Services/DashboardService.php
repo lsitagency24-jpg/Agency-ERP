@@ -10,6 +10,7 @@ use App\Models\Organization;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\UserAccess;
 use App\Support\Access\AccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +43,7 @@ class DashboardService
 
         return [
             'counts' => $counts,
+            'people' => $this->access->hasAnywhere('identity.user.view') ? $this->people($company) : null,
             'directory' => $directory,
             'recent_activity' => $this->recentActivity($company),
             'setup' => $this->access->hasAnywhere('system.settings.view') ? $this->setupStatus() : null,
@@ -53,7 +55,7 @@ class DashboardService
     private function userCount(?Company $company): int
     {
         $ids = $company ? [$company->id] : $this->access->companyIds('identity.user.view');
-        $query = User::query()->where('is_active', true);
+        $query = User::query()->where('status', 'active');
         if ($ids !== null) {
             $query->where(function (Builder $q) use ($ids) {
                 $ids = $ids ?: [0];
@@ -108,5 +110,35 @@ class DashboardService
         $add('https', request()->isSecure() ? 'ok' : 'attention');
 
         return $checks;
+    }
+
+    /** Real people cards and the manager overview table, limited to what the viewer may see. */
+    private function people(?Company $company): array
+    {
+        $guard = app(UserAccess::class);
+        $base = function () use ($guard, $company) {
+            $q = $guard->scopeQuery(User::query(), 'identity.user.view');
+            if ($company) {
+                $q->where(fn ($w) => $w->where('users.home_company_id', $company->id)
+                    ->orWhereIn('users.id', \App\Models\UserRoleAssignment::query()->select('user_id')->where('company_id', $company->id)));
+            }
+
+            return $q;
+        };
+        $managerRole = fn ($a) => $a->whereHas('role', fn ($r) => $r->whereIn('key', ['company_manager', 'branch_manager']));
+        $cards = [
+            'total' => $base()->where('users.status', '!=', 'archived')->count(),
+            'managers' => $base()->where('users.status', 'active')->whereHas('roleAssignments', $managerRole)->count(),
+            'employees' => $base()->where('users.status', 'active')->whereHas('roleAssignments', fn ($a) => $a->whereHas('role', fn ($r) => $r->where('key', 'employee')))->count(),
+            'active' => $base()->where('users.status', 'active')->count(),
+            'suspended' => $base()->where('users.status', 'suspended')->count(),
+            'recently_active' => $base()->where('users.last_activity_at', '>=', now()->subMinutes(15))->count(),
+        ];
+        $managers = $this->access->hasAnywhere('workforce.manager.view')
+            ? $base()->where('users.status', '!=', 'archived')->whereHas('roleAssignments', $managerRole)->orderBy('users.name')->limit(8)->get()
+                ->map(fn ($u) => \App\Support\PeoplePresenter::user($u))->all()
+            : null;
+
+        return ['cards' => $cards, 'managers' => $managers];
     }
 }

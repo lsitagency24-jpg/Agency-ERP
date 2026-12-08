@@ -14,7 +14,7 @@ class User extends Authenticatable
 {
     use HasUuid, Notifiable, SoftDeletes;
 
-    protected $fillable = ['organization_id', 'home_company_id', 'name', 'email', 'username', 'password', 'is_active'];
+    protected $fillable = ['organization_id', 'home_company_id', 'name', 'name_bn', 'email', 'username', 'phone', 'address', 'photo_path', 'password', 'is_active', 'status', 'must_change_password', 'status_reason', 'created_by', 'updated_by'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -23,6 +23,10 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'last_activity_at' => 'datetime',
+            'password_changed_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'must_change_password' => 'boolean',
             'is_active' => 'boolean',
             'password' => 'hashed',
         ];

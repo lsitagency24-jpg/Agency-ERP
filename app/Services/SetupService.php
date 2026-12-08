@@ -127,10 +127,11 @@ class SetupService
             }
 
             $newPermissionKeys = [];
-            foreach ($cfg['permissions'] as $key => [$moduleKey, $name, $sensitive]) {
+            foreach ($cfg['permissions'] as $key => $def) {
+                [$moduleKey, $name, $sensitive] = $def;
                 $permission = Permission::query()->firstOrCreate(
                     ['key' => $key],
-                    ['module_key' => $moduleKey, 'name' => $name, 'is_sensitive' => $sensitive]
+                    ['module_key' => $moduleKey, 'name' => $name, 'is_sensitive' => $sensitive, 'status' => $def[3] ?? 'implemented']
                 );
                 if ($permission->wasRecentlyCreated) {
                     $created['permissions']++;
@@ -142,7 +143,7 @@ class SetupService
             foreach ($cfg['roles'] as $key => [$name, $nameBn, $defaults]) {
                 $role = Role::query()->firstOrCreate(
                     ['organization_id' => $org->id, 'key' => $key],
-                    ['name' => $name, 'name_bn' => $nameBn, 'is_system' => true]
+                    ['name' => $name, 'name_bn' => $nameBn, 'is_system' => true, 'is_protected' => in_array($key, ['ceo', 'super_admin'], true)]
                 );
                 // New role: all defaults. Existing role: only permissions introduced in this run.
                 $attach = $role->wasRecentlyCreated ? $defaults : array_values(array_intersect($defaults, $newPermissionKeys));
