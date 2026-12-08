@@ -15,7 +15,8 @@ This is the honest status board. An item moves to **Implemented** only when code
 | 00 Initialization and audit | Done |
 | 01 Core foundation | **Live** (owner-instructed deploy); live checks limited to public routes and a wrong-password login; owner sign-in not yet confirmed |
 | 02 Company, branch & dynamic business management | **Built and tested in the sandbox (v0.2.0); NOT deployed** — blocked: no server write channel, no verified backup (K-18) |
-| 03–13 | Planned; Not authorized |
+| 04 Central accounting and double-entry engine | **Built and tested in the sandbox (v0.4.0); NOT deployed** — see `PHASE_04_COMPLETION_REPORT.md` |
+| 05–13 | Planned; Not authorized |
 
 ## Phase 01 modules
 | Area | Status |

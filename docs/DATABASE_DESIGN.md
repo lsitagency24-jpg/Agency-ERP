@@ -142,3 +142,6 @@ Retention: nothing is physically deleted; archive is the removal mechanism. Audi
 - New: `designations`, `employees` (single company, unique code per company, optional unique user link), `employee_branches` (composite FK keeps branch inside the employee's company), `compensation_profiles` (integer minor units, effective_from/to history), `user_permission_overrides` (allow|deny with scope), `assignment_history`, `login_events` (no passwords, tokens or raw session ids).
 - Manager spending limit is stored in `settings` (`scope_type='user'`, key `expenses.manager_limit`).
 - `down()` is intentionally empty; production is never rolled back by migration.
+
+## Phase 04 tables (implemented, migration `2026_12_12_000001_phase04_accounting`)
+`accounting_books` (company_id nullable unique, kind, legal_entity_status, initialization_status) · `chart_of_accounts` · `fiscal_years` · `financial_periods` · `journal_sequences` · `journal_entries` (unique: book+number, book+idempotency_key `je_book_idem_unique`, book+source `je_book_source_unique`) · `journal_lines` · `financial_accounts` (no balance column) · `opening_balance_batches` (unique posted marker `ob_book_posted_unique`) · `opening_balance_items`. Amounts are unsigned bigint minor units; MariaDB index names are kept under 64 characters.

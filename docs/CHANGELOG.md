@@ -5,6 +5,16 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 04 — Central accounting and double-entry financial engine (v0.4.0, sandbox build, NOT deployed)
+- Added migration `2026_12_12_000001_phase04_accounting` (additive only): `accounting_books`, `chart_of_accounts`, `fiscal_years`, `financial_periods`, `journal_sequences`, `journal_entries`, `journal_lines`, `financial_accounts`, `opening_balance_batches`, `opening_balance_items`. Marks the `accounting` module as implemented.
+- One book per company plus one group treasury book; branch is a dimension. Chart-of-accounts templates (common, education, agency, driving, land). Cash/bank/MFS financial accounts with balances derived from the ledger (no stored balance).
+- Journal engine: draft -> posted -> reversed / cancelled; balanced, idempotent, concurrency-safe, gapless numbers, immutable once posted, corrected only by reversal. Opening-balance workflow, fiscal years and monthly periods (close / lock / reopen with reason).
+- Reports: general ledger with running balance, trial balance, profit and loss (accrual), balance sheet, account balances, cash and bank. Consolidation is deliberately unavailable (no inter-company elimination yet).
+- 18 new `accounting.*` permissions; `lsit:accounting-verify` integrity command; `AccountingPoster` integration contract for later modules.
+- Frontend: 12 pages and a FINANCE sidebar group, English + Bangla (`resources/js/pages/accounting/`, `i18n/accounting.ts`), exact BigInt money helpers (`lib/money.ts`).
+- Changed: three older assertions that expected accounting to be "planned" now expect "implemented".
+- Not done by design: manager income/expense UI, expense approval, invoices, fund-transfer workflow, daily closing, payroll, imports, CEO financial dashboard, Phase 05.
+
 ### Phase 03.2 — Safe delete (owner-approved)
 - `DELETE` for business types, companies, branches, users, departments, designations. A record is removed only if nothing references it (checked from the database's own foreign keys, so future tables block automatically); otherwise 409 `in_use` with the blocking record types and counts, and the UI says "Archive instead".
 - Companies/branches really are removed (`forceDelete`; the models soft-delete by default). A company's module switches and settings go with it; a user's own role grants, assignments, preferences and sessions go with the user, but only if the account never signed in or acted (no login events, no audit entries), nobody else points at it, and its employee profile has no pay configuration.
@@ -52,3 +62,5 @@ Not done by design: no scaffold, no migrations, no installs, no production acces
 Added: migration `2026_12_11_000001_phase03_users_workforce` (additive only); user lifecycle (create, edit, suspend, activate, archive, restore, admin password reset), one-time initial passwords with forced change at first sign-in, login/security events, session list and revoke (own and, with permission, others'), role grant/revoke with history, permission overrides (allow/deny, deny wins), custom roles with scope limits, protected CEO/Super Admin roles, employees, departments, designations, salary-structure foundation, manager spending-limit foundation (Global→Company→Branch→Manager), planned permissions (listed, not grantable), CEO dashboard people cards and manager table, pages `/users`, `/users/new`, `/users/{id}`, `/managers`, `/managers/{id}`, `/employees`, `/departments`, `/designations`, `/roles`, `/sessions`, forced password-change screen, EN/BN strings.
 Changed: `AccessService` (status check, overrides, explicit deny), `AuthController` and `AuthenticateApi` (events, forced password change, last activity), `SettingsResolver` (manager limit), dashboard summary (`people`).
 Not done by design: accounting, expense workflow, payroll, attendance, 2FA, email delivery, Phase 04.
+
+

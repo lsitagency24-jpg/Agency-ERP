@@ -18,7 +18,8 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 02 (company, branch & dynamic business management): built and tested (v0.2.0); live since the 2026-12-09 Git cutover together with Phase 03 (owner confirmed the live dashboard from a screenshot). See `docs/PHASE_02_COMPLETION_REPORT.md`.
 - Phase 03 (users, managers, employees, roles & permissions): built and tested (v0.3.0); live since the 2026-12-09 Git cutover (`deploy` branch, Hostinger auto-deploy). See `docs/PHASE_03_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-30.
 - Phase 03.1 (enterprise UI/UX & global design system): built and tested in the sandbox on branch `phase-03-1-ui`, **not deployed**, awaiting owner review. All UI work must follow `docs/DESIGN_SYSTEM.md`.
-- Phase 04 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- Phase 04 (central accounting & double-entry financial engine): built and tested in the sandbox on branch `phase-04-accounting` (v0.4.0), **not deployed**, awaiting owner review. See `docs/PHASE_04_COMPLETION_REPORT.md`.
+- Phase 05 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
@@ -99,3 +100,8 @@ Do not treat Proposed or Planned items as built or as final.
 - Account status `active|suspended|archived` (users) vs employment status (employees) are separate. Passwords are only ever system-generated one-time values; never log or audit them.
 - Permission checks stay in `AccessService` (deny overrides win); delegation rules live in `UserAccess` (no self-change, protected roles CEO-only, anti-escalation, last-CEO guard). Cross-scope targets answer 404.
 - Planned permissions have `status='planned'` and can never be granted. Salary/limit are foundations only.
+
+## Phase 04 conventions (implemented)
+- Accounting lives in `App\Services\Accounting`. Posted journals are immutable; fix with reversal. Never add UPDATE/DELETE routes for journals, never store a balance column, never use floats for money (API money is decimal strings).
+- Other modules post only through `AccountingPoster` (needs source_module, source_id, idempotency_key; no `manual`). Book access goes through `BookAccess` (404 outside scope).
+- Run `php artisan lsit:accounting-verify` and `lsit:audit-verify` after any change touching the ledger. Do not post test journals on production.

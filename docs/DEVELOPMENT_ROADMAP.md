@@ -7,20 +7,15 @@ Rule: only the explicitly authorized phase may be built. Finishing a phase never
 
 | Phase | Name | Status |
 |------:|------|--------|
-| 00 | Project initialization and architecture audit | **Documentation complete — awaiting owner approval** |
-| 01 | Core foundation | Planned (not authorized) |
-| 02 | Central accounting engine | Planned |
-| 03 | CEO command center | Planned |
-| 04 | Manager tracking and daily closing | Planned |
-| 05 | Education management | Planned |
-| 06 | Digital agency management | Planned |
-| 07 | Driving Academy management | Planned |
-| 08 | Land consultancy management | Planned |
-| 09 | HR and payroll | Planned |
-| 10 | Tasks, assets, inventory, office operations | Planned |
-| 11 | Historical data migration | Planned |
-| 12 | Automation, notifications, reporting, backup | Planned |
-| 13 | Comprehensive testing and production deployment | Planned |
+| 00 | Project initialization and architecture audit | Done |
+| 01 | Core foundation | Done, live |
+| 02 | Company, branch and dynamic business management | Done, live |
+| 03 | Users, managers, employees, roles and permissions | Done, live |
+| 03.1 / 03.2 | UI design system / safe delete | Done, live |
+| 04 | Central accounting and double-entry engine | Built and tested in the sandbox (v0.4.0), NOT deployed |
+| 05 onward | Per the owner's phase prompts and the module registry (e.g. income/expense in 05, import/export in 16) | Planned; not authorized |
+
+The original Phase 00 plan (accounting as Phase 02, dashboard as Phase 03, etc.) is superseded: the owner's later prompts renumbered the phases. Treat the module registry (`config/lsit.php`) and each owner prompt as authoritative for numbering.
 
 Note (Proposed): Phase 04 (daily closing, cash discrepancies) and Phase 03 (dashboard) read accounting data, so Phase 02 must be solid first. Phase 09 payroll posts to Phase 02. Notifications and backup basics are pulled forward as needed but their full scope stays in Phase 12.
 

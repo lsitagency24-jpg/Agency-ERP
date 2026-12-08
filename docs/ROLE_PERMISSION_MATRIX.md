@@ -110,3 +110,9 @@ Rules proven by tests: permissions are scoped (group/company/branch); a Company 
 
 ## Safe-delete permissions (Phase 03.2) — CEO only by default
 `organization.business_type.delete`, `organization.company.delete`, `organization.branch.delete`, `identity.user.delete`, `workforce.lookup.delete` (departments and designations). All marked sensitive. Existing installations receive them on the next `lsit:setup` run (new permissions are attached to existing roles only when first created, so the CEO role gets them and other roles do not).
+
+## Phase 04 accounting permissions (implemented)
+Eighteen keys: `accounting.chart.view|manage`, `book.manage`, `financial_account.manage`, `cashbank.view`, `opening.manage|authorize`, `period.manage|close|reopen`, `journal.view|draft|post|reverse|control_post`, `ledger.view`, `trial_balance.view`, `statement.view`.
+- CEO: all. Super Admin: view, configure and draft only (cannot post, reverse, authorize, close or reopen). Accountant: view, draft, post, opening.manage and reports. Managers and employees: none.
+- A company book needs the permission at group or company scope; the group treasury book needs group scope. Posting to a control account manually needs `accounting.journal.control_post` (CEO).
+- Roles keep their previous planned `accounting.*` keys untouched; they stay `planned` and cannot be granted.

@@ -51,3 +51,23 @@ Rules: every route has a permission middleware plus a scope check on the target;
 
 ## Safe delete (Phase 03.2)
 `DELETE /business-types/{code}`, `/companies/{id}`, `/branches/{id}`, `/users/{id}`, `/departments/{id}`, `/designations/{id}` — each needs its `*.delete` permission (see ROLE_PERMISSION_MATRIX). Success: `200 {"deleted": true}`. If anything references the record: `409 {"code":"in_use","message":"…Archive it instead.","usage":[{"table":"branches","count":2}]}` and nothing is deleted. Also possible: 403 (permission, self-delete, protected role), 404 (out of scope), 422 `last_administrator` / `primary_unit`. Throttled to 20 requests per minute.
+
+## Accounting (Phase 04) — `/api/v1/accounting`
+All routes need the permission shown; books outside the caller's scope answer 404. Money fields are decimal strings ("1234.50"); JSON numbers are rejected.
+| Method and path | Permission |
+|---|---|
+| GET `/overview`, `/books`, `/accounts`, `/financial-periods` | `accounting.chart.view` |
+| POST `/books/initialize`, `/books/initialize-group`; PATCH `/books/{uuid}` | `accounting.book.manage` |
+| POST/PATCH `/accounts`, POST `/accounts/{uuid}/archive|restore` | `accounting.chart.manage` |
+| GET `/financial-accounts`, `/reports/cash-bank` | `accounting.cashbank.view` |
+| POST/PATCH `/financial-accounts` | `accounting.financial_account.manage` |
+| GET `/journals`, `/journals/{uuid}` | `accounting.journal.view` |
+| POST `/journals`, PUT `/journals/{uuid}`, POST `/journals/{uuid}/cancel` | `accounting.journal.draft` |
+| POST `/journals/{uuid}/post` (idempotent; replay answers 200 `replayed:true`) | `accounting.journal.post` |
+| POST `/journals/{uuid}/reverse` (reason >= 5 chars) | `accounting.journal.reverse` |
+| POST `/fiscal-years` | `accounting.period.manage` |
+| POST `/financial-periods/{uuid}/close|lock` / `reopen` (reason >= 10) | `accounting.period.close` / `accounting.period.reopen` |
+| GET/PUT `/opening-balances`, POST `.../{uuid}/submit` / `.../{uuid}/post` | `accounting.opening.manage` / `accounting.opening.authorize` |
+| GET `/ledger`, `/trial-balance` | `accounting.ledger.view`, `accounting.trial_balance.view` |
+| GET `/reports/profit-loss|balance-sheet|account-balances` | `accounting.statement.view` |
+Every request needs `book={uuid}`. Errors use `{code, message}`; common codes: `unbalanced`, `period_closed`, `module_disabled`, `unsafe_identifier`, `foreign_currency_planned`, `circular_hierarchy`.

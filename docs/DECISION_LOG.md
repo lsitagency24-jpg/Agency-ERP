@@ -110,3 +110,15 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P32-3: Delete permissions are separate from manage/archive and granted to the CEO role only by default (administrators can change role bundles). Super Admin and HR keep Archive.
 - A-P32-4: A user who ever signed in or acted keeps the account (history belongs to a person); archive/suspend it instead.
 - Unresolved: whether other record types added later (accounting, students, projects) should also get Delete. Default recommendation: no — financial records are reversed, not deleted (`ACCOUNTING_RULES.md`).
+
+## Phase 04 decisions (accounting)
+- A-P4-1 (Implemented): money is stored as integer minor units; the API exchanges decimal strings and rejects JSON numbers. Max single amount 9,999,999,999,999 minor.
+- A-P4-2: one accounting book per company plus one group treasury book; branch is a dimension, not a book. Branch-scoped grants do not open books.
+- A-P4-3: journal numbers (`JE-{book}-{000001}`) are assigned only at posting under a row lock, so the sequence is gapless. Drafts have no number.
+- A-P4-4: posted entries are immutable at application/model level; corrections are new reversal entries. No database triggers or CHECK constraints (shared-hosting risk); a privileged DB administrator could still tamper (see K-38).
+- A-P4-5: balances are always derived from journal lines (posted + reversed count; drafts and cancelled never). No stored balance column anywhere.
+- A-P4-6: opening balances need a separate authorize permission; no balancing line is ever added automatically. The book becomes `initialized` only if the opening-clearing account is zero after posting.
+- A-P4-7: foreign-currency posting is refused (`foreign_currency_planned`); only the book's base currency (BDT) is posted.
+- A-P4-8: consolidated group reporting is marked unavailable until inter-company elimination exists.
+- A-P4-9: financial audit reuses the append-only hash-chained `AuditLogger` with `accounting.*` actions.
+- Unresolved (needs owner): whether each company is a separate legal entity (`legal_entity_status` stays `unconfirmed`); inter-book transfer accounting; fiscal-year dates per company (user supplies them).

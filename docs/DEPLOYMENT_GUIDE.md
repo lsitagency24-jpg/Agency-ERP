@@ -129,3 +129,6 @@ Status: tooling built and simulated in the sandbox only (SQLite upgrade, MariaDB
 
 ## Phase 03 release (v0.3.0) — NOT deployed
 The release is the same artefact path as Phase 02 (`scripts/build-release.sh` / `scripts/build-deploy-branch.sh`). The migration is additive; `lsit:post-deploy` takes a backup, runs `migrate --force`, `lsit:setup` (new permissions attach to existing roles only when newly introduced; new roles get defaults) and `lsit:audit-verify`. Phase 03 builds on Phase 02, so Phase 02 must be live first (or both ship together). Prerequisites unchanged: verified full backup, cron job in place, owner's explicit go-ahead. No public Artisan script is provided and none must be created. Rollback: restore the previous `deploy` commit and the SQL backup; the migration has no `down()` by design.
+
+## Phase 04 release notes
+Additive migration only (`2026_12_12_000001_phase04_accounting`); `lsit:post-deploy` runs backup -> migrate -> `lsit:setup` (attaches new permissions to CEO) -> verify. Never `migrate:fresh`. NOT deployed: needs a verified backup and owner approval. After deploy run `php artisan lsit:accounting-verify` and open the Accounting pages read-only; do not post test journals on the live database.

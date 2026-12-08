@@ -81,3 +81,9 @@ Automated tenant-isolation tests, permission matrix tests, authentication/lockou
 - **Delegation:** see `ROLE_PERMISSION_MATRIX.md` §8. Cross-company access answers 404.
 - **Audit:** every user/role/override/limit/salary change writes a hash-chained audit row; salary amounts and passwords are never in audit rows. `lsit:audit-verify` stays clean after the Phase 03 flows (tested).
 - **Still required:** two-factor authentication for privileged roles (not built), email delivery for resets, per-device registration (Phase 18).
+
+## Phase 04 accounting security notes
+- Authorization on the server per book scope (404 outside scope); posting, reversal, opening authorization and period close/reopen are separate permissions.
+- Financial actions are written to the append-only hash-chained audit log. The chain detects edits made through the application and by `lsit:audit-verify`; it cannot stop a database administrator from altering rows (K-38).
+- No card/account/wallet numbers, PINs or passwords are stored; only masked identifiers.
+- MFA and verified backups are still outstanding (K-13, K-32, K-40): restrict real financial entry on production until the owner has decided.

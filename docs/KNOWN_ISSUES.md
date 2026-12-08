@@ -46,3 +46,9 @@
 | K-35 | No separate manager-profile edit page: managers are edited through their user profile; manager "organization assignment" is the Company and Branch Access tab. | Minor | — |
 | K-36 | Spending limit and salary structure are foundations only; nothing consumes them yet. | By design | Phases 5 and 14. |
 | K-37 | Mobile tables scroll sideways; the Actions column may be off-screen until scrolled. | Minor | Card layout later. |
+
+| K-38 | Ledger immutability and the audit hash chain are enforced in the application, not by database triggers; someone with direct database admin access could alter rows. | Integrity relies on access control and `lsit:accounting-verify` / `lsit:audit-verify` | Consider DB-level protection when the host allows. |
+| K-39 | Foreign-currency postings and consolidated (group) reporting are not available. | By design | Later phase. |
+| K-40 | No MFA and no verified backup/restore on production (K-13, K-32). Phase 04 data entry on the live site should wait for both. | Financial data at risk | Owner decision before real entries. |
+| K-41 | Accounting audit rows appear in the general audit log, which is not separately restricted per sensitivity. | Viewers of the audit page see them | Later hardening. |
+| K-42 | Journal lines have no branch picker in the form yet (the API supports `branch`). | Minor | Later. |

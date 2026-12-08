@@ -172,3 +172,6 @@ Internet → Cloudflare/DNS → Nginx (TLS, security headers, rate limits)
 - **Localization:** translation keys in `resources/js/i18n/{en,bn}` and `modules/*/Lang`; no literals in components; number/date/currency formatting by locale.
 - **Observability:** structured logs, error tracking (self-hosted or approved SaaS with PII scrubbing), health check endpoint, queue/failed-job alerts.
 - **Performance:** reporting uses indexed aggregates; heavy consolidations run as queued jobs with cached snapshots that are invalidated on posting.
+
+## Phase 04 accounting module (implemented)
+`app/Services/Accounting/`: BookAccess, BookService, PeriodService, JournalService, LedgerService, ChartService, FinancialAccountService, OpeningBalanceService, AccountingPoster, AccountingVerifier. Controllers in `Api/V1/Accounting/`. Lock order when posting: entry -> accounts -> period -> sequence. Frontend: `resources/js/pages/accounting/`.

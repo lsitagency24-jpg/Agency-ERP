@@ -99,3 +99,15 @@ Cash-flow method (direct vs indirect) — Unresolved (U-08).
 - Treasury ledger balance = Σ posted lines of its account.
 - No journal line references an account of another company.
 - Consolidated inter-company balance after elimination = 0.
+
+## Phase 04 — as implemented
+- Books: one per company plus one group treasury book; branch is a dimension. A book needs the company's `accounting` module enabled.
+- Money: integer minor units (paisa), BDT only; strings in the API; no floats anywhere (PHP `Money`, frontend BigInt).
+- Journal lifecycle: draft -> posted -> reversed, or draft -> cancelled. Posting needs: balanced (debits = credits, > 0), >= 2 lines, postable and active accounts, an open period, no control-account manual posting without `control_post`. Posted entries cannot be edited or deleted; a reversal is a new entry with mirrored lines linked both ways.
+- Numbers: `JE-{book}-{000001}`, gapless, assigned at posting. Idempotency by (book, key) and (book, source module, source id).
+- Reports use posted + reversed entries only. Trial balance proves debits = credits, not correct classification. P&L is accrual basis. Balance sheet adds current (unclosed) earnings. Uninitialized or empty books are labelled, never shown as proof of zero.
+- Cash/bank/MFS: each financial account has its own ledger account under 1110/1120/1130; balance = ledger. Only a masked identifier (last 4-6 digits) may be stored; full numbers, PINs, passwords are refused.
+- Opening balances: draft -> awaiting verification -> posted (separate authorize permission); no auto-balancing line; clearing account (3900) must be zero for the book to become `initialized`.
+- Periods: monthly periods per fiscal year; close needs no drafts; lock is final; reopen needs a reason (>= 10 chars) and applies to closed periods only.
+- Integration contract for future modules: `AccountingPoster` requires `source_module`, `source_id`, `idempotency_key`; the `manual` source is refused. Internal transfers never create revenue or expense. Consolidation with elimination is NOT implemented.
+- Integrity: `php artisan lsit:accounting-verify [--json]` (read-only; exit 1 on errors) checks balance, sequences, period membership, reversal links and orphan lines.

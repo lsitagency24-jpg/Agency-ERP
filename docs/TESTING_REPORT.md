@@ -88,3 +88,15 @@ New feature tests (`tests/Feature/Phase03PeopleTest.php`, 20): create + one-time
 | 3 | Delete tests + branch/company suites on MariaDB 10.11 (foreign-key introspection differs per driver) | 53 passed |
 | 4 | Browser `tests/e2e/safe-delete-check.cjs` (11 checks incl. Bangla) and regressions phase02 (44/44), phase03 (all), phase03-1 UI (all) on a fresh database | PASS |
 Not tested: MariaDB 12.3, Firefox/Safari, deleting on the live server.
+
+## Phase 04 — accounting (sandbox)
+| # | Run | Result |
+|---|-----|--------|
+| 1 | Full PHPUnit on SQLite (includes 35 `AccountingEngineTest` tests: scenarios A-G, validation, periods, opening balances, ledger paging, trial balance, isolation, permissions, audit, rollback, tamper detection, precision) | 141 tests, 139 passed, 2 skipped |
+| 2 | Full PHPUnit on MariaDB 10.11.14 | 141 tests, 139 passed, 2 skipped |
+| 3 | `php tests/concurrency/accounting-concurrency.php` on MariaDB (multi-process) | 8 processes posting one draft: 1 posted, 7 replays; 20 drafts by 4 processes: unique gapless numbers; 4 concurrent reversals: exactly 1; verifier clean. ALL PASSED |
+| 4 | Vitest | 15 passed (4 files, incl. exact-money helpers) |
+| 5 | `npm run typecheck`, `npm run build` | clean; build OK (bundle-size warning only) |
+| 6 | Browser `tests/e2e/phase04-check.cjs` on a throw-away SQLite DB (books, opening balances, journal create/post/reverse, ledger, trial balance, periods, reports, 390 px overflow, dark, Bangla, console errors) | ALL PASSED; screenshots in `docs/screenshots/phase04/` |
+| 7 | `lsit:accounting-verify` and `lsit:audit-verify` after the browser run | both clean |
+Not run: any test against the live site or live data; real-bank/MFS reconciliation; load testing; MFA; backup/restore drill; Safari/Firefox.
