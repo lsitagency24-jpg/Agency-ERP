@@ -108,3 +108,21 @@ Status: tooling built and simulated in the sandbox only (SQLite upgrade, MariaDB
 **After updating — smoke test (not yet performed on live):** HTTPS loads, `.env`/`storage` not reachable, owner sign-in, `/companies` shows six companies, create → archive → restore a test company, switcher works, audit chain verifies (`lsit:audit-verify`), other sites on the account untouched.
 
 **Alternatives for a channel:** enable SSH/Git deploy in hPanel (then `git pull`, `composer install --no-dev`, `php artisan migrate --force`, `php artisan lsit:setup`), or explicitly authorize another connection. Nothing is assumed.
+
+## Git auto-deploy ("push, then it is live") — v0.2.1 (Proposed; built and simulated in the sandbox, NOT yet used on production)
+
+**Idea.** Two branches in the GitHub repo: `main` = source code (what we edit; Hostinger never deploys it) and `deploy` = a ready-to-run build of `main` (code + `vendor` + compiled frontend, no secrets, no tests). Hostinger "Deploy from GitHub" is pointed at **`deploy`**, never at `main`. Pushing `deploy` updates the site.
+
+**What keeps your data safe**
+- Data is in the **database**, which Git never touches.
+- The secret `.env`, uploaded logos, sessions and logs live in a **sibling folder `lsit-data`** (next to the website folder, outside the web root). A deploy replaces only the code folder; it never contains or overwrites `lsit-data`.
+- Before any database change a **backup** is written to `lsit-data/backups/` (mode 0600, last 14 kept). Database updates are additive only (never drop/truncate/reset).
+- A root `.htaccess` maps every web request into `public/`, so `.env`, `vendor`, `storage`, code are unreachable from the browser (verified in the sandbox on Apache: `/.env`, `/artisan`, `/composer.json`, `/storage/...` → 403, `/vendor/...` and `/config/...` do not return files).
+
+**The automatic step.** A hPanel Cron Job (every minute) runs `php <site folder>/artisan lsit:post-deploy --legacy=<previous install folder>`. It does nothing unless the code version file `DEPLOY_VERSION` changed. On a new version it: backs up → `migrate --force` → `lsit:setup` (idempotent) → `lsit:audit-verify` → clears config/route/view caches → records the result in `lsit-data/deploy-state.json` and `lsit-data/logs/post-deploy.log`. After 3 failed attempts it stops (use `--force` after the cause is fixed). `--status` prints the last result. The `--legacy` option is used only the very first time, to copy (never move) the old `.env` and uploads into `lsit-data`.
+
+**Daily flow.** I change code on `main`, run all tests, commit; `scripts/build-deploy-branch.sh` builds the `deploy` commit locally and shows what changed; only after your "push" do I run it with `--push`.
+
+**Rollback.** Code: push the previous `deploy` commit again (seconds). Data: additive migrations mean the previous code still runs on the updated database; the pre-update backup is in `lsit-data/backups/` if ever needed.
+
+**Known limits (be aware).** (1) Hostinger copies files while visitors browse, so a few seconds of mixed old/new files are possible during a deploy. (2) The first cut-over has about one minute of error pages until the cron has created `lsit-data` — avoid by copying `.env` and `storage/app/private` into `lsit-data` by hand first, or do it outside office hours. (3) Whether Hostinger deletes untracked files in the target folder is **being tested** with the harmless `deploy-probe` branch before anything touches the live folder. (4) A failed database update is reported in the log/state only (no email yet).

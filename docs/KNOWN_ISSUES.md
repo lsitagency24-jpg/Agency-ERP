@@ -33,3 +33,7 @@
 | K-24 | Phase 02 browser run (44 checks) was Chromium only, in the sandbox; MariaDB 12.3 (host version) untested; no real-phone or Firefox/Safari run; no automated accessibility scanner. | Partial browser coverage | Later |
 | K-25 | Logo responses use `Cache-Control: no-store` (global security header), so logos reload each visit. | Minor performance | Optional private cache later |
 | K-26 | Users/roles management UI is still absent (Planned). Live `robots.txt` still permissive until the next deploy (K-16). 2FA, scheduled backups and mail remain unconfigured. | Production security blockers | Phase 12 / owner input |
+
+| K-27 | Git auto-deploy (v0.2.1) is built and simulated (Apache, SQLite) but **not run on Hostinger**. Unknown until the probe: whether Hostinger removes untracked files, how it handles ~8,000 vendor files, how long a deploy takes. | Do not deploy `deploy` to the live folder before the probe result | Probe branch `deploy-probe` into a throw-away folder first |
+| K-28 | The earlier `lsit-business-os-0.2.0.zip` accidentally contained a copy of the `release/` folder (nested zip). The build script now excludes it. | Zip was larger than needed; harmless | Rebuilt |
+| K-29 | After a deploy, the database update runs within ~1 minute by cron, not instantly. A failed update is visible only in `lsit-data/logs/post-deploy.log` / `lsit:post-deploy --status`. | Short delay; no alert | Add an in-app status and email alert later |

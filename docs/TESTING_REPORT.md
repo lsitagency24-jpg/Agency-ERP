@@ -60,3 +60,11 @@ Guests received 404 instead of 401 on bound routes; company-name sort differed b
 - **Any deployment or test on the live server** (blocked, see K-18); no live smoke test; no live browser run.
 - Production backup (could not be created/verified from the sandbox).
 - MariaDB 12.3; Firefox/Safari/real phones; axe/Lighthouse; real email; load/performance tests; updater on real Hostinger hosting.
+
+## Addendum — Git auto-deploy support (v0.2.1), sandbox only
+| Check | Result |
+|---|---|
+| 6 new PHPUnit tests for `lsit:post-deploy` + backup (no-op without version, backup before update, same version is no-op, new version re-runs, failed backup stops and gives up after 3 attempts then `--force` works, first-run data-folder preparation copies and never moves, refuses without `.env`). Two of them need a code folder without `.env` and are skipped on the dev sandbox; they pass (6/6) when `.env` is temporarily moved | **PASS** (full suite 75 passed + 2 skipped = 77; 6/6 with `.env` moved) |
+| Simulated deploy: built `deploy` tree (8,179 files) copied into a fake web root; cron command run 3×: first run backup (26 tables, 151 rows) → migrate → setup → audit-verify → OK; second and third runs no-ops; Phase 01 data (6 companies, 1 user) intact; new columns present | **PASS** (SQLite) |
+| Same tree served by **Apache + PHP 8.3 with the root .htaccess**: `/login` 200, `/api/v1/me` 401, `/.env` `/artisan` `/composer.json` `/DEPLOY_VERSION` `/storage/logs/laravel.log` 403, `/vendor/autoload.php` and `/config/app.php` do not return files; real sign-in 200, 6 companies listed, logo upload 200 and stored under `lsit-data` | **PASS** (Apache, sandbox) |
+**NOT EXECUTED:** anything on Hostinger/LiteSpeed; MariaDB for this flow (the backup writer's MariaDB branch `SHOW CREATE TABLE` is untested here, though the earlier updater used the same approach); cron on the real host; concurrent-visitor behaviour during a real deploy.

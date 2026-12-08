@@ -5,6 +5,9 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### 2026-12-08 — v0.2.1 Git auto-deploy support (sandbox build; NOT yet used on production)
+Added: external `lsit-data` folder support in `bootstrap/app.php`; `lsit:post-deploy` command (backup → additive migrate → setup → verify → state/log); `DatabaseBackup` service (ERP tables only, mode 0600); root `deploy/root.htaccess`; `scripts/build-deploy-branch.sh` (builds the `deploy` branch, safety checks, push only with `--push`); 6 tests. Fixed: release zip no longer nests `release/`. A harmless `deploy-probe` branch exists on GitHub to test Hostinger's deploy behaviour. Docs: DEPLOYMENT_GUIDE, DECISION_LOG F-01..F-05, KNOWN_ISSUES K-27..K-29, TESTING_REPORT.
+
 ### 2026-12-08 — Phase 02: Company, Branch & Dynamic Business Management (v0.2.0, sandbox build, NOT deployed)
 Added: company lifecycle (create/edit/activate/deactivate/archive/restore, logo upload, activity history), company profile with tabs, branch/operating-unit management (types, primary unit), dynamic business types with module templates, module registry (≈50 modules in 5 families; implemented vs planned vs enabled), expense-threshold inheritance (Global→Company→Branch, integer minor units), 13 new permissions, ~43 REST endpoints, additive migration `2026_12_10_000001`, switcher rules, EN/BN UI (~207 keys), 44 new tests (71 PHPUnit total) plus Vitest and Playwright checks, release tooling (`scripts/build-release.sh`, `deploy/phase02-updater.php`).
 Changed: `/me` and `/dashboard` exclude archived records; OrganizationController replaced by Company/Branch controllers.

@@ -81,3 +81,11 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - **E-08 Release mechanism.** Because no server write channel exists, deployment is by a pre-built zip plus a one-time token-protected updater (`deploy/phase02-updater.php`) that backs up the DB, swaps the app folder, migrates, and auto-rolls back on failure. **Not yet used on production.**
 - **Unresolved (needs owner):** U-19 deployment channel for Phase 02 (SSH/Git deploy vs File Manager + updater); U-20 dedicated database instead of the shared old WordPress DB; U-21 git remote for the repository.
 - 2026-12-08: Phase 02 — added E-01..E-08, U-19..U-21.
+
+## F. Git auto-deploy decisions (2026-12-08, Proposed — awaiting the probe result and owner go-ahead)
+- **F-01** `main` is never auto-deployed. A separate built `deploy` branch is. Pushing the deploy branch requires the owner's explicit "push".
+- **F-02** Runtime data (`.env`, uploads, sessions, logs, backups) lives in `lsit-data`, a sibling of the code folder; bootstrap switches to it only when `lsit-data/.env` exists (or `LSIT_DATA_DIR` is set), so development and tests are unchanged.
+- **F-03** Database changes after a deploy are applied by a cron-driven `lsit:post-deploy` that always backs up first and never drops/truncates; failures stop after 3 attempts.
+- **F-04** Only ERP tables are backed up (the database is shared with the old WordPress tables, which are never read).
+- **F-05** The webroot is the code folder; a root `.htaccess` exposes only `public/`.
+- U-22 (open): confirm Hostinger deploy behaviour (does it remove untracked files?) via the probe; U-23: dedicated database still recommended.
