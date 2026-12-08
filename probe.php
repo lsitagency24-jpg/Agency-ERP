@@ -1,14 +1,22 @@
 <?php
-// Harmless Git-deploy probe. Lists the files in THIS folder so we can see what the deploy did.
-// Shows only file names, sizes and times. Remove this folder after the test.
+// Harmless path probe: prints folder locations and whether a few files EXIST. It never reads file contents.
 if (($_GET['t'] ?? '') !== 'lsit-probe-7421') { http_response_code(404); exit('Not found'); }
 header('Content-Type: text/plain; charset=utf-8');
-echo "Probe folder: " . basename(__DIR__) . "\nPHP " . PHP_VERSION . "\nTime (UTC): " . gmdate('c') . "\n\n";
-$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
-$rows = [];
-foreach ($it as $f) { $rows[] = substr($f->getPathname(), strlen(__DIR__) + 1) . ($f->isDir() ? '/' : '  (' . $f->getSize() . ' bytes)'); }
-sort($rows);
-echo implode("\n", $rows ?: ['(empty)']) . "\n\n";
-echo "Marker you created by hand: KEEP-ME.txt is " . (is_file(__DIR__ . '/KEEP-ME.txt') ? 'STILL HERE (deploy kept it)' : 'MISSING (deploy removed it)') . "\n";
-echo "Marker folder: keep-folder/ is " . (is_dir(__DIR__ . '/keep-folder') ? 'STILL HERE' : 'MISSING') . "\n";
-echo "Version file says: " . trim((string) @file_get_contents(__DIR__ . '/VERSION.txt')) . "\n";
+$here = __DIR__;
+$site = dirname($here, 2);           // folder that contains public_html
+$home = getenv('HOME') ?: ($_SERVER['HOME'] ?? '(unknown)');
+$yes = fn ($p) => (file_exists($p) ? 'YES' : 'no');
+echo "PROBE v2  " . gmdate('c') . "\nPHP " . PHP_VERSION . "   binary: " . PHP_BINARY . "\n\n";
+echo "This folder:        $here\n";
+echo "public_html is:     " . dirname($here) . "\n";
+echo "Site folder:        $site\n";
+echo "HOME:               $home\n";
+echo "open_basedir:       " . (ini_get('open_basedir') ?: '(none)') . "\n\n";
+echo "Exists? (names only, nothing is read)\n";
+foreach ([
+  "$site/lsit-data", "$site/lsit-data/.env",
+  "$home/lsit-business-os", "$home/lsit-business-os/.env", "$home/lsit-business-os/artisan",
+  "$home/wp-old-plush-20261208", dirname($site) . "/lsit-business-os", dirname($site) . "/lsit-business-os/.env",
+] as $p) { printf("  %-3s %s\n", $yes($p), $p); }
+echo "\nFolders inside the site folder: " . implode(', ', array_values(array_diff(@scandir($site) ?: [], ['.', '..']))) . "\n";
+echo "Folders in HOME: " . implode(', ', array_values(array_diff(@scandir($home) ?: [], ['.', '..']))) . "\n";
