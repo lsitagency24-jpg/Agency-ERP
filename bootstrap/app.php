@@ -49,6 +49,12 @@ $lsitDataDir = getenv('LSIT_DATA_DIR') ?: dirname(__DIR__, 2).'/lsit-data';
 if (is_file($lsitDataDir.'/.env')) {
     $app->useEnvironmentPath($lsitDataDir);
     $app->useStoragePath($lsitDataDir.'/storage');
+    // Laravel needs these folders; creating them here means a hand-made lsit-data with only .env also works.
+    foreach (['/storage/framework/cache/data', '/storage/framework/sessions', '/storage/framework/views', '/storage/logs', '/storage/app/private'] as $sub) {
+        if (! is_dir($lsitDataDir.$sub)) {
+            @mkdir($lsitDataDir.$sub, 0700, true);
+        }
+    }
     $app->instance('lsit.data_dir', $lsitDataDir);
 }
 
