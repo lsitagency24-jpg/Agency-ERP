@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="app-base" content="{{ $basePath }}">
+    <title>LSIT Business OS</title>
+    <script src="{{ asset('theme-init.js') }}"></script>
+    @vite(['resources/css/app.css', 'resources/js/main.tsx'])
+</head>
+<body>
+    <div id="root"></div>
+    <noscript>LSIT Business OS needs JavaScript to run.</noscript>
+</body>
+</html>

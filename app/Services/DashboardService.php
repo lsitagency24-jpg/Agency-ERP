@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AuditLog;
+use App\Models\Branch;
+use App\Models\Company;
+use App\Models\Module;
+use App\Models\Organization;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
+use App\Support\Access\AccessService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/** Every figure comes from the database, scoped to what the user may see. */
+class DashboardService
+{
+    public function __construct(private AccessService $access) {}
+
+    public function summary(?Company $company, ?Branch $branch): array
+    {
+        $companies = Company::query()->when($company, fn ($q) => $q->whereKey($company->id));
+        $branches = Branch::query()->when($company, fn ($q) => $q->where('company_id', $company->id))
+            ->when($branch, fn ($q) => $q->whereKey($branch->id));
+
+        $counts = [
+            'companies' => (clone $companies)->count(),
+            'branches' => (clone $branches)->count(),
+            'users' => $this->access->hasAnywhere('identity.user.view') ? $this->userCount($company) : null,
+        ];
+
+        $directory = Company::query()->with('businessType')
+            ->when($company, fn ($q) => $q->whereKey($company->id))
+            ->withCount('branches')->orderBy('name')->get()
+            ->map(fn (Company $c) => [
+                'id' => $c->uuid, 'code' => $c->code, 'name' => $c->name, 'name_bn' => $c->name_bn,
+                'business_type' => $c->businessType?->only(['code', 'name', 'name_bn']),
+                'status' => $c->status, 'branches_count' => $c->branches_count,
+            ])->all();
+
+        return [
+            'counts' => $counts,
+            'directory' => $directory,
+            'recent_activity' => $this->recentActivity($company),
+            'setup' => $this->access->hasAnywhere('system.settings.view') ? $this->setupStatus() : null,
+            'unavailable_modules' => Module::query()->where('status', 'planned')->orderBy('phase')
+                ->get(['key', 'phase'])->map(fn ($m) => ['key' => $m->key, 'phase' => $m->phase])->all(),
+        ];
+    }
+
+    private function userCount(?Company $company): int
+    {
+        $ids = $company ? [$company->id] : $this->access->companyIds('identity.user.view');
+        $query = User::query()->where('is_active', true);
+        if ($ids !== null) {
+            $query->where(function (Builder $q) use ($ids) {
+                $ids = $ids ?: [0];
+                $q->whereIn('home_company_id', $ids)
+                    ->orWhereIn('id', DB::table('user_company_assignments')->whereIn('company_id', $ids)->select('user_id'))
+                    ->orWhereIn('id', DB::table('user_branch_assignments')->whereIn('company_id', $ids)->select('user_id'));
+            });
+        }
+
+        return $query->count();
+    }
+
+    private function recentActivity(?Company $company): ?array
+    {
+        if (! $this->access->hasAnywhere('system.audit.view')) {
+            return null;
+        }
+        $ids = $this->access->companyIds('system.audit.view');
+        $logs = AuditLog::query()
+            ->when($company, fn ($q) => $q->where('company_id', $company->id))
+            ->when($ids !== null, fn ($q) => $q->whereIn('company_id', $ids ?: [0]))
+            ->orderByDesc('id')->limit(8)->get();
+        $actors = User::query()->whereIn('id', $logs->pluck('actor_user_id')->filter())->pluck('name', 'id');
+
+        return $logs->map(fn (AuditLog $l) => [
+            'id' => $l->id,
+            'action' => $l->action,
+            'actor' => $l->actor_user_id ? ($actors[$l->actor_user_id] ?? null) : null,
+            'occurred_at' => $l->occurred_at->utc()->toIso8601String(),
+        ])->all();
+    }
+
+    /** Real checks against the live database; nothing here is assumed. */
+    private function setupStatus(): array
+    {
+        $checks = [];
+        $add = function (string $key, string $state, ?string $detail = null) use (&$checks) {
+            $checks[] = ['key' => $key, 'state' => $state, 'detail' => $detail];
+        };
+
+        $add('organization', Organization::query()->exists() ? 'ok' : 'attention');
+        $expected = count(config('lsit.companies'));
+        $actual = AccessService::runAsSystem(fn () => Company::query()->count());
+        $add('companies_seeded', $actual >= $expected ? 'ok' : 'attention', $actual.'/'.$expected);
+        $add('roles_seeded', Role::query()->count() >= count(config('lsit.roles')) ? 'ok' : 'attention', (string) Role::query()->count());
+        $add('permissions_seeded', Permission::query()->count() >= count(config('lsit.permissions')) ? 'ok' : 'attention', (string) Permission::query()->count());
+        $add('administrator', DB::table('user_role_assignments')->where('scope_type', 'group')->exists() ? 'ok' : 'attention');
+        $add('mail', config('lsit.mail_configured') ? 'ok' : 'not_configured');
+        $add('two_factor', 'not_configured', 'planned');
+        $add('backups', 'not_configured', 'planned');
+        $add('debug_off', config('app.debug') ? 'attention' : 'ok');
+        $add('https', request()->isSecure() ? 'ok' : 'attention');
+
+        return $checks;
+    }
+}

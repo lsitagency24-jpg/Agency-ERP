@@ -13,9 +13,10 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 
 ## Current status
 
-- Phase 00 (initialization and architecture audit): documentation written, awaiting approval.
-- Phase 01 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
-- No application code exists yet. See `docs/IMPLEMENTATION_STATUS.md` for the truth.
+- Phase 00 (initialization and architecture audit): done.
+- Phase 01 (core foundation): built and tested in the sandbox (Laravel + React SPA, REST `/api/v1`), **not deployed**. See `docs/TESTING_REPORT.md` and `docs/KNOWN_ISSUES.md`.
+- Phase 02 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
 

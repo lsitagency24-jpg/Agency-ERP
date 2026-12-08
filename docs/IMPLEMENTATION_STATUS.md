@@ -1,50 +1,42 @@
 # Implementation Status
 
-Last updated: 2026-12-08 (Phase 00).
-This is the honest status board. An item moves to **Implemented** only when code exists, is tested, and is deployed where stated.
+Last updated: 2026-12-08 (end of Phase 01 build, sandbox only).
+This is the honest status board. An item moves to **Implemented** only when code exists and is tested; "Deployed" is tracked separately.
 
 ## Summary
-- Application code: **none**. No Laravel project, no database, no migrations, no frontend.
-- Documentation: 16 Phase 00 documents created (this folder + `CLAUDE.md`).
-- Repository: new local Git repository created in the Phase 00 sandbox; no remote configured; not the production server.
-- Production server: **not inspected** (access unavailable from the sandbox).
-
-## Status legend
-Implemented · In progress · Planned · Blocked · Not authorized
+- Phase 01 (Core Foundation) is **built and tested in the sandbox**. It is **not deployed** to any server.
+- Stack as built: Laravel 13 / PHP 8.3, React 19 + TypeScript + Tailwind 4 + Vite, session auth, REST `/api/v1`, MariaDB/MySQL (SQLite for tests/dev only).
+- Tests: 27 PHPUnit (SQLite and MariaDB 10.11), 7 Vitest, 22 browser checks — all passed in the sandbox. See `TESTING_REPORT.md` for what was **not** executed.
+- Repository: local Git, branch `main`; Phase 01 files are uncommitted; no remote configured.
 
 ## Phase status
-
 | Phase | Status |
 |-------|--------|
-| 00 Initialization and audit | Documentation done; awaiting owner approval |
-| 01–13 | Planned; Not authorized |
+| 00 Initialization and audit | Done |
+| 01 Core foundation | Built + tested in sandbox; **not deployed**; awaiting owner review |
+| 02–13 | Planned; Not authorized |
 
-## Module status (all Planned unless stated)
+## Phase 01 modules
+| Area | Status |
+|------|--------|
+| Standalone Laravel + React app, REST API, session/CSRF auth | Implemented (sandbox) |
+| Login, logout, password change, throttling, audit of auth events | Implemented (sandbox) |
+| Password recovery by email | Implemented but honest 503 until mail is configured; **not tested with real mail** |
+| Companies, branches, departments tables; 6 companies + 7 branches seeded by `lsit:setup` | Implemented (sandbox) |
+| Scoped RBAC (group / company / branch), 17 permissions, 7 roles, server-side checks, IDOR 404 | Implemented (sandbox) |
+| Module registry (implemented vs planned) | Implemented (sandbox) |
+| Append-only hash-chained audit log + `lsit:audit-verify` | Implemented (sandbox) |
+| Secure first-admin CLI (`lsit:create-admin`), no default passwords, no registration | Implemented (sandbox) |
+| App shell: sidebar from server navigation, topbar, search, company/branch switcher, light/dark, EN/BN | Implemented (sandbox) |
+| Dashboards: CEO, Super Admin, Manager, Employee (real counts only; no finance figures) | Implemented (sandbox) |
+| Companies, Branches, Settings, Audit Logs, Account pages | Implemented (sandbox, read-only except account) |
+| Expense approval threshold BDT 3,000 stored in settings | Implemented (stored; no expense module yet) |
+| Two-factor authentication | Planned |
+| Backups, mail provider | Planned / owner input needed |
+| Create/edit companies, branches, users, roles | Planned (Phase 02) |
 
-| Area | Status | Phase |
-|------|--------|------:|
-| Project scaffold, CI, quality tools | Planned | 01 |
-| Organization (companies, branches, departments) | Planned | 01 |
-| Authentication, 2FA, sessions | Planned | 01 |
-| Roles, permissions, scoped assignments | Planned | 01 |
-| Dynamic module management | Planned | 01 |
-| Application shell, light/dark, EN/BN | Planned | 01 |
-| Audit and security logging | Planned | 01 |
-| Accounting engine, treasury, expenses | Planned | 02 |
-| CEO Command Center | Planned | 03 |
-| Manager Control Center, daily closing | Planned | 04 |
-| Education engine (Life Support IT, Mobile Point) | Planned | 05 |
-| Agency engine (LSIT Agency, Women's Fight Agency) | Planned | 06 |
-| Driving Academy | Planned | 07 |
-| Land Consultancy | Planned | 08 |
-| HR and payroll | Planned | 09 |
-| Tasks, assets, inventory, office ops | Planned | 10 |
-| Migration center | Planned | 11 |
-| Automation, notifications, reporting, backup | Planned | 12 |
-| Full test pass and production deployment | Planned | 13 |
-| Student and client portals | Future (unscheduled) | — |
-| Endpoint monitoring agent | Future; needs separate approval | — |
-| Google Sheets integration | Future | 11+ |
+## Later phases (all Planned, Not authorized)
+Accounting engine, treasury, expenses · CEO/Manager control centers, daily closing · Education engine · Agency engine · Driving Academy · Land Consultancy · HR/payroll · Tasks/assets/inventory · Migration center · Automation/reporting/backup · Full test pass and production deployment · Portals, endpoint agent, Google Sheets (Future).
 
 ## Phase 00 audit results (facts, with limits)
 
@@ -60,4 +52,4 @@ Not available / not checked:
 - No tests were run (no code exists).
 
 ## Last verified
-Nothing is deployed. Nothing to verify.
+Sandbox only, 2026-12-08: see `TESTING_REPORT.md`. Nothing is deployed; the live WordPress site was not modified by Phase 01 work.

@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/hind-siliguri/bengali-400.css';
+@import '@fontsource/hind-siliguri/bengali-500.css';
+@import '@fontsource/hind-siliguri/bengali-600.css';
+@import '@fontsource/hind-siliguri/bengali-700.css';
+
+/* Design tokens. Every text/background pair used below was measured at >= 4.5:1 (see docs/DESIGN_SYSTEM.md). */
+:root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f7;
+    --fg: #111c30;
+    --muted: #50607a;
+    --border: #d9dfea;
+    --primary: #365cce;
+    --primary-hover: #2b4cb5;
+    --primary-fg: #ffffff;
+    --link: #2b4cb5;
+    --navy: #111c30;
+    --success-fg: #0f6b4a;
+    --success-soft: #e3f4ec;
+    --success-solid: #127a56;
+    --warning-fg: #8a4a06;
+    --warning-soft: #fef1d6;
+    --danger-fg: #a8242f;
+    --danger-soft: #fdecee;
+    --danger-solid: #b4303f;
+    --focus: #365cce;
+    --sidebar-fg: #c9d3e8;
+    --sidebar-muted: #8f9db8;
+    --shadow: 0 1px 2px rgb(17 28 48 / 0.06);
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    --bg: #101827;
+    --surface: #1b283d;
+    --surface-2: #223250;
+    --fg: #e8edf7;
+    --muted: #a3b1c9;
+    --border: #2c3b55;
+    --primary: #365cce;
+    --primary-hover: #4668d6;
+    --link: #9db3f5;
+    --success-fg: #5fd8ab;
+    --success-soft: #12332b;
+    --success-solid: #127a56;
+    --warning-fg: #f7be67;
+    --warning-soft: #3a2a0f;
+    --danger-fg: #f5a0a9;
+    --danger-soft: #3c1a22;
+    --danger-solid: #b4303f;
+    --focus: #9db3f5;
+    --shadow: none;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-fg: var(--fg);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-fg: var(--primary-fg);
+    --color-link: var(--link);
+    --color-navy: var(--navy);
+    --color-success-fg: var(--success-fg);
+    --color-success-soft: var(--success-soft);
+    --color-success-solid: var(--success-solid);
+    --color-warning-fg: var(--warning-fg);
+    --color-warning-soft: var(--warning-soft);
+    --color-danger-fg: var(--danger-fg);
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-solid: var(--danger-solid);
+    --color-sidebar-fg: var(--sidebar-fg);
+    --color-sidebar-muted: var(--sidebar-muted);
+    --font-sans: 'Inter Variable', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html {
+    font-family: var(--font-sans);
+    font-size: 15px;
+}
+html:lang(bn) {
+    font-family: 'Hind Siliguri', 'Inter Variable', system-ui, sans-serif;
+    line-height: 1.6;
+}
+body {
+    background: var(--bg);
+    color: var(--fg);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+}
+.tnum {
+    font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+@keyframes lsit-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+.skeleton {
+    background: var(--surface-2);
+    border-radius: 6px;
+    animation: lsit-pulse 1.4s ease-in-out infinite;
+}
+dialog::backdrop {
+    background: rgb(8 14 26 / 0.6);
+}

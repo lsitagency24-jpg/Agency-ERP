@@ -75,3 +75,17 @@ To be written in Phase 01 once the project is scaffolded (PHP 8.3, Composer, Nod
 
 ## 10. Go-live checklist (Phase 13)
 All phases' tests green; security review done; backup+restore proven; staging soak; data migration reconciled and authorized; DNS/SSL verified; runbooks written; owner sign-off; rollback plan agreed.
+
+
+## Phase 01 deployment plan for the plush preview (Proposed — nothing has been done)
+Facts found by a read-only audit of the connected Hostinger account: shared hosting (LiteSpeed), PHP 8.3, MariaDB 12.3, `exec`-type functions disabled, no SSH/Composer/Node available to our tools, the WordPress site lives in `public_html`, no `lsitoffice` folder exists on that account.
+
+Plan (each step needs the owner's approval first):
+1. Owner takes/verifies a full WordPress backup in hPanel.
+2. Owner creates an empty database + user in hPanel (credentials typed by the owner into the server `.env`, never in chat).
+3. We build a release package in the sandbox (`composer install --no-dev`, `npm run build`), excluding `.env`, `database.sqlite`, `storage/app/private`, tests, `node_modules`.
+4. App code goes **outside** the WordPress docroot (e.g. `~/lsit-business-os/`); only its `public/` contents are exposed through a **new sub-folder** or the new subdomain document root. WordPress files are never overwritten or deleted.
+5. Run `migrate --force` (never `migrate:fresh`), `lsit:setup`, and `lsit:create-admin --generate` in-process; owner reads the one-time credential file, changes the password, deletes the file.
+6. Verify: HTTPS, `.env` and `storage` not reachable, login, dashboards, WordPress still loads.
+7. Domain cut-over to `lsitoffice.lsitagency.com` only after separate explicit approval.
+Rollback: remove the new folder/subdomain mapping and drop only the new empty database; WordPress is untouched.

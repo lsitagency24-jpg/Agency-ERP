@@ -1,0 +1,90 @@
+import { ErrorState, Skeleton } from '@/components/States';
+import { Toasts } from '@/components/Toasts';
+import { basePath } from '@/lib/api';
+import { AppShell } from '@/layouts/AppShell';
+import AccountPage from '@/pages/AccountPage';
+import AuditLogsPage from '@/pages/AuditLogsPage';
+import BranchesPage from '@/pages/BranchesPage';
+import CompaniesPage from '@/pages/CompaniesPage';
+import DashboardPage from '@/pages/DashboardPage';
+import { NoAccessPage, NotFoundPage } from '@/pages/ErrorPages';
+import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
+import LoginPage from '@/pages/LoginPage';
+import ResetPasswordPage from '@/pages/ResetPasswordPage';
+import SettingsPage from '@/pages/SettingsPage';
+import { AppProvider, useApp } from '@/state/AppContext';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+
+function Splash() {
+    const { t } = useApp();
+    return (
+        <div role="status" className="flex min-h-screen items-center justify-center">
+            <span className="sr-only">{t('common.loading')}</span>
+            <Skeleton className="h-10 w-48" />
+        </div>
+    );
+}
+
+function Gate({ children }: { children: ReactNode }) {
+    const { status, refresh } = useApp();
+    if (status === 'loading') return <Splash />;
+    if (status === 'error') return <ErrorState onRetry={() => void refresh()} />;
+    return <>{children}</>;
+}
+
+function GuestOnly({ children }: { children: ReactNode }) {
+    const { status, me } = useApp();
+    if (status === 'authed') return <Navigate to={me?.home_path ?? '/no-access'} replace />;
+    return <>{children}</>;
+}
+
+function RequireAuth() {
+    const { status } = useApp();
+    if (status !== 'authed') return <Navigate to="/login" replace />;
+    return <AppShell />;
+}
+
+/** Hides pages the server did not list for this user; the server still enforces every request. */
+function Allowed({ path, children }: { path: string; children: ReactNode }) {
+    const { me } = useApp();
+    const allowed = new Set<string>([me?.home_path ?? '', '/account']);
+    me?.navigation.forEach((g) => g.items.forEach((i) => i.status === 'implemented' && i.path && allowed.add(i.path)));
+    return allowed.has(path) ? <>{children}</> : <NotFoundPage />;
+}
+
+function Home() {
+    const { me } = useApp();
+    return <Navigate to={me?.home_path ?? '/no-access'} replace />;
+}
+
+export default function App() {
+    return (
+        <BrowserRouter basename={basePath() || '/'}>
+            <AppProvider>
+                <Gate>
+                    <Routes>
+                        <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
+                        <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
+                        <Route path="/reset-password/:token" element={<GuestOnly><ResetPasswordPage /></GuestOnly>} />
+                        <Route element={<RequireAuth />}>
+                            <Route index element={<Home />} />
+                            <Route path="/ceo" element={<Allowed path="/ceo"><DashboardPage variant="ceo" /></Allowed>} />
+                            <Route path="/admin" element={<Allowed path="/admin"><DashboardPage variant="admin" /></Allowed>} />
+                            <Route path="/manager" element={<Allowed path="/manager"><DashboardPage variant="manager" /></Allowed>} />
+                            <Route path="/employee" element={<Allowed path="/employee"><DashboardPage variant="employee" /></Allowed>} />
+                            <Route path="/companies" element={<Allowed path="/companies"><CompaniesPage /></Allowed>} />
+                            <Route path="/branches" element={<Allowed path="/branches"><BranchesPage /></Allowed>} />
+                            <Route path="/settings" element={<Allowed path="/settings"><SettingsPage /></Allowed>} />
+                            <Route path="/audit-logs" element={<Allowed path="/audit-logs"><AuditLogsPage /></Allowed>} />
+                            <Route path="/account" element={<AccountPage />} />
+                            <Route path="/no-access" element={<NoAccessPage />} />
+                            <Route path="*" element={<NotFoundPage />} />
+                        </Route>
+                    </Routes>
+                </Gate>
+                <Toasts />
+            </AppProvider>
+        </BrowserRouter>
+    );
+}

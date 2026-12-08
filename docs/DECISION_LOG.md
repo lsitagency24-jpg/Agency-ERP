@@ -21,13 +21,15 @@ Date format YYYY-MM-DD.
 | A-12 | 2026-12-08 | No historical data import without preview, validation, reconciliation and explicit authorization |
 | A-13 | 2026-12-08 | Roadmap Phases 00–13; only the authorized phase is built |
 | A-14 | 2026-12-08 | No default production passwords; no public registration for administrative accounts |
+| A-15 | 2026-12-08 | Phase 01 prompt (Direct Live Server Development): **standalone Laravel + React + TypeScript + Tailwind + Vite app**, session auth, REST `/api/v1`, independent MariaDB/MySQL DB; not a WordPress plugin/theme; WordPress preserved; explicit approval before any domain cut-over. Supersedes P-02 (Inertia) and the earlier "WordPress theme" idea |
+| A-16 | 2026-12-08 | Owner: use the plush preview site for previewing; build in the sandbox first and do not touch the live server until approved |
 
 ## B. Proposed decisions (need owner approval)
 
 | ID | Proposal | Reason |
 |----|----------|--------|
 | P-01 | Laravel 13.x on PHP 8.3+ (fall back to Laravel 12 if production PHP is lower) | Latest stable seen; PHP 8.3 available in sandbox |
-| P-02 | **Inertia.js 3 + React 19** instead of a separate token-based SPA | Single session/CSRF auth model, server-side authorization on each page, smaller attack surface; React/TS/Tailwind/shadcn/Recharts unchanged. Trade-off: a future mobile app needs a separate API |
+| P-02 | ~~Inertia.js 3 + React 19~~ **Superseded by A-15** (React SPA + REST). Original text: Inertia.js 3 + React 19 instead of a separate token-based SPA | Single session/CSRF auth model, server-side authorization on each page, smaller attack surface; React/TS/Tailwind/shadcn/Recharts unchanged. Trade-off: a future mobile app needs a separate API |
 | P-03 | Single database with `company_id` on every tenant table, global scope, composite FKs, isolation tests; no database-per-company | Consolidation and inter-company transfers; operational simplicity |
 | P-04 | Custom scoped RBAC (group/company/branch assignments) instead of spatie/laravel-permission | Spatie teams give one scope dimension; we need hierarchical scope |
 | P-05 | Fortify (headless) + TOTP 2FA mandatory for privileged roles; Argon2id hashing | Controlled auth without prebuilt registration flows |
@@ -43,7 +45,7 @@ Date format YYYY-MM-DD.
 
 | ID | Question | Needed from | Blocks |
 |----|----------|-------------|--------|
-| U-01 | **Where will production run?** Real VPS with SSH/root, or shared/managed hosting (the owner's other sites use Hostinger-style hosting)? Is lsitoffice.lsitagency.com already pointed at a server, and is anything deployed there (e.g. WordPress)? | Owner | Phase 01 deployment, stack feasibility |
+| U-01 | *(Partly answered: the connected account is Hostinger shared hosting, LiteSpeed, PHP 8.3, MariaDB 12.3, no SSH/Composer/Node via our tools; lsitoffice subdomain not found there.)* **Where will production run?** Real VPS with SSH/root, or shared/managed hosting (the owner's other sites use Hostinger-style hosting)? Is lsitoffice.lsitagency.com already pointed at a server, and is anything deployed there (e.g. WordPress)? | Owner | Phase 01 deployment, stack feasibility |
 | U-02 | Production versions: PHP (≥ 8.3?), MySQL vs MariaDB and version, Redis available?, Nginx or Apache, SSH/Composer/Node/cron/Supervisor available? | Owner / host panel | Final stack pinning |
 | U-03 | Git remote: where does the repository live (GitHub org/account, GitLab, self-hosted)? Who has access? | Owner | Phase 01 start |
 | U-04 | Should Super Admin see financial data by default, or only administrative functions (CEO grants finance access explicitly)? | Owner | Role matrix |
@@ -51,7 +53,7 @@ Date format YYYY-MM-DD.
 | U-06 | Student/client portal accounts: same `users` table with account type, or separate tables? | Owner (low priority) | Portal phase |
 | U-07 | Expense accounting timing: post on approval (payable) or only on payment? | Owner / accountant | Phase 02 |
 | U-08 | Cash-flow statement method: direct or indirect (or both)? | Accountant | Phase 02 |
-| U-09 | Bangla font: Hind Siliguri or Noto Sans Bengali? Display Bangla digits by default? Lakh/crore grouping? | Owner | Phase 01 UI |
+| U-09 | *(Phase 01 uses Hind Siliguri and shows Bangla digits in the Bangla UI — owner may change.)* Bangla font: Hind Siliguri or Noto Sans Bengali? Display Bangla digits by default? Lakh/crore grouping? | Owner | Phase 01 UI |
 | U-10 | Backup targets: acceptable data loss (RPO) and recovery time (RTO); off-site provider; retention periods | Owner | Backup design |
 | U-11 | Fiscal year start (July–June, or January–December) per company | Accountant | Periods |
 | U-12 | Chart-of-accounts templates per business type: provided by the accountant or drafted by us for review? | Accountant | Phase 02 |
@@ -65,3 +67,4 @@ Date format YYYY-MM-DD.
 
 ## D. Change history of this log
 - 2026-12-08: initial population in Phase 00.
+- 2026-12-08: Phase 01 — added A-15, A-16; superseded P-02; annotated U-01, U-09.
