@@ -200,10 +200,12 @@ class BranchAndRegistryTest extends TestCase
         foreach (['common', 'education', 'agency', 'driving', 'land', 'system'] as $family) {
             $this->assertTrue($rows->contains('family', $family), $family);
         }
-        foreach (['students', 'batches', 'leads', 'quotations', 'vehicles', 'license_tracking', 'case_management', 'deed_records', 'accounting', 'payroll', 'daily_closing'] as $k) {
+        foreach (['students', 'batches', 'leads', 'quotations', 'vehicles', 'license_tracking', 'case_management', 'deed_records', 'payroll', 'daily_closing'] as $k) {
             $this->assertSame('planned', $rows->firstWhere('key', $k)['status'], $k);
         }
-        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings'], $rows->where('status', 'implemented')->pluck('key')->all());
+        // Phase 04: the accounting module is real now; every other non-core module is still planned.
+        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting'], $rows->where('status', 'implemented')->pluck('key')->all());
+        $this->assertSame('planned', $rows->firstWhere('key', 'finance')['status']);
     }
 
     public function test_planned_modules_can_be_configured_but_are_never_operational(): void
@@ -217,7 +219,7 @@ class BranchAndRegistryTest extends TestCase
         $this->assertFalse($row['operational'], 'a planned module is never presented as working');
         $profile = $this->getJson('/api/v1/companies/'.$c->uuid)->json('data');
         $this->assertGreaterThan($profile['operational_modules_count'], $profile['enabled_modules_count']);
-        $this->assertSame(5, $profile['operational_modules_count']);
+        $this->assertSame(6, $profile['operational_modules_count'], '5 core modules + accounting (enabled by the common template)');
     }
 
     public function test_essential_modules_cannot_be_disabled_and_unknown_keys_are_rejected(): void
