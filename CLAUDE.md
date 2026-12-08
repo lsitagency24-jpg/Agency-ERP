@@ -1,0 +1,86 @@
+# CLAUDE.md — LSIT Business OS
+
+Standing instructions for every Claude session working in this repository.
+Read this file fully, then read the documents listed under "Read before you work".
+
+## What this project is
+
+LSIT Business OS is a long-term, production-grade, multi-company ERP and central
+business management platform for the LSIT group of businesses.
+Production domain: https://lsitoffice.lsitagency.com/
+
+It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
+
+## Current status
+
+- Phase 00 (initialization and architecture audit): documentation written, awaiting approval.
+- Phase 01 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- No application code exists yet. See `docs/IMPLEMENTATION_STATUS.md` for the truth.
+
+## Read before you work
+
+Always read first:
+1. `docs/IMPLEMENTATION_STATUS.md` — what really exists vs. what is only planned.
+2. `docs/DECISION_LOG.md` — approved, proposed and unresolved decisions.
+3. `docs/DEVELOPMENT_ROADMAP.md` — which phase is authorized.
+
+Then read what your task touches:
+
+| If you touch...                         | Read                                   |
+|-----------------------------------------|----------------------------------------|
+| Any new feature or scope question       | `docs/MASTER_REQUIREMENTS.md`          |
+| Code structure, modules, infrastructure | `docs/SYSTEM_ARCHITECTURE.md`          |
+| Tables, migrations, models              | `docs/DATABASE_DESIGN.md`              |
+| Roles, permissions, policies            | `docs/ROLE_PERMISSION_MATRIX.md`       |
+| Money, journals, reports, expenses      | `docs/ACCOUNTING_RULES.md`             |
+| UI, components, colours, i18n           | `docs/DESIGN_SYSTEM.md`                |
+| Auth, files, logs, secrets, devices     | `docs/SECURITY_POLICY.md`              |
+| Tests                                   | `docs/TESTING_STRATEGY.md`             |
+| Deploy, servers, backups                | `docs/DEPLOYMENT_GUIDE.md`             |
+| Importing Excel/Sheets data             | `docs/DATA_MIGRATION_PLAN.md`          |
+
+Documents separate five kinds of statements. Never confuse them:
+**Approved** (owner decided) · **Proposed** (suggested, not yet approved) ·
+**Unresolved** (open question) · **Implemented** (exists in code and tested) · **Future/Planned**.
+Do not treat Proposed or Planned items as built or as final.
+
+## Non-negotiable rules (from the owner's governance list)
+
+1. Inspect existing code before changing anything. Review uncommitted changes (`git status`, `git diff`) first.
+2. Preserve existing working features.
+3. Never run destructive production operations without explicit authorization. Never reset or drop a production database. Never overwrite unrelated applications or hosting directories.
+4. Use Git. Use versioned database migrations only. Never edit an already-applied migration; add a new one.
+5. Write automated tests for every new module. Never claim a test passed unless you ran it.
+6. Document every architectural change (update the relevant doc, `DECISION_LOG.md`, `CHANGELOG.md`, `IMPLEMENTATION_STATUS.md`).
+7. Keep modules independent and reusable. Do not duplicate business logic. Education engine is shared by Life Support IT and Mobile Point; agency engine is shared by LSIT Agency and Women's Fight Agency.
+8. Financial operations run inside database transactions.
+9. Every screen needs loading, empty, validation, success and error states.
+10. Never add fake working buttons or present unfinished modules as functional. Hide or mark them "Planned".
+11. Never deploy incomplete features to production.
+12. Do only the authorized phase. Do not automatically start the next phase.
+
+## Hard technical rules
+
+- **Authorization is enforced on the server.** Frontend visibility is never a security control.
+- **No hardcoded role checks** (`if role == 'ceo'`). Check permissions through policies/gates.
+- **Company isolation:** every tenant-owned table has `company_id`; every tenant-owned model uses the company scope; cross-company access happens only through explicit, audited group-reporting services.
+- **Money:** integer minor units (or exact DECIMAL) plus a currency code. Never `float`/`double` for money. Default currency BDT.
+- **Posted journal entries are immutable.** Fix mistakes with reversal and adjustment entries. Every posted entry must balance.
+- **Internal transfers** never create revenue or expense. Consolidated reports eliminate inter-company items.
+- **Secrets:** never put passwords, API keys, tokens or `.env` values in code, docs, logs, screenshots, commits or reports. No default production passwords. No public registration for staff accounts.
+- **Monitoring limits:** no covert surveillance (no keystroke capture, hidden screenshots, webcam/microphone, private messages, personal-device tracking). Only disclosed, company-managed devices and in-app activity.
+- **Time:** store UTC, display Asia/Dhaka. **Text:** no hardcoded UI strings; use translation keys (English + Bangla).
+- Dashboard numbers come from validated database queries, never hardcoded data.
+
+## Working style
+
+- Be honest in reports: say what was not run, not verified, or not possible. Do not fabricate results.
+- When a requirement is ambiguous, record it as Unresolved in `DECISION_LOG.md` and ask; do not guess on money, security or data-isolation questions.
+- Keep the owner's language simple in conversation. Technical detail belongs in the docs.
+- Ask before taking any outward-facing or hard-to-reverse action (deploying, sending, deleting, pushing to remotes).
+
+## Update duties at the end of every task
+
+- `docs/IMPLEMENTATION_STATUS.md` — move items between Planned / In progress / Implemented only when true.
+- `docs/CHANGELOG.md` — what changed.
+- `docs/DECISION_LOG.md` — any new decision or newly resolved question.

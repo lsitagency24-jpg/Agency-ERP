@@ -1,0 +1,77 @@
+# Deployment Guide
+
+Status: **Proposed**. Nothing is deployed. No production access was available in Phase 00, so every production fact below is marked unknown until the owner supplies it.
+
+## 1. Information required from the owner (non-secret only)
+Never send passwords, private keys, tokens or `.env` contents. Provide only:
+
+1. Hosting type for lsitoffice.lsitagency.com: VPS (provider name, e.g. Hostinger VPS / other), or shared/managed hosting? Is the domain already pointing to a server?
+2. Server OS and version (`cat /etc/os-release`).
+3. PHP version and extensions (`php -v`, `php -m`) and whether PHP 8.3+ can be used.
+4. Database: MySQL or MariaDB and version (`mysql --version`); whether a new empty database and a least-privilege user can be created.
+5. Redis available? (`redis-server --version`).
+6. Web server: Nginx or Apache; how virtual hosts are managed (panel such as hPanel/cPanel/CloudPanel vs manual).
+7. Shell access: SSH available? sudo? Composer, Node, Git, cron and Supervisor available?
+8. Existing sites/apps on the same server and their directories (so we never overwrite them).
+9. SSL: certificate source (Let's Encrypt, Cloudflare, panel) and whether HTTPS is already active for the subdomain.
+10. Resources: CPU cores, RAM, free disk (`nproc`, `free -h`, `df -h`).
+11. Existing backups/snapshots provider and schedule.
+12. Git remote location and who can access it.
+13. DNS provider and whether a staging subdomain can be created.
+14. Mail provider for system email (SMTP host — credentials entered later by the owner directly on the server, never in chat).
+
+## 2. Environments
+
+| Env | Purpose | Data | Access |
+|-----|---------|------|--------|
+| local | developer machine / sandbox | factories | developers |
+| staging | rehearse every release, migration, import | sample/anonymized | basic auth or IP allow-list + app login |
+| production | real operations | real | named users, 2FA for privileged roles |
+
+Separate `.env`, database, storage, secrets and domain per environment.
+
+## 3. Target production layout (Proposed)
+
+```
+/var/www/lsit-office/              # dedicated directory; no other site touched
+  releases/2026XXXX-HHMM/          # each deploy
+  shared/.env  shared/storage/     # persistent, not in Git
+  current -> releases/...          # symlink served by Nginx (public/)
+```
+Dedicated Nginx server block and PHP-FPM pool; DB user limited to its own schema; queue workers under Supervisor; scheduler via cron (`* * * * * php artisan schedule:run`).
+
+If hosting turns out to be shared hosting without SSH/Composer/queue workers, Phase 01 cannot start as designed; options (migrate to a VPS, or build artifacts locally and upload) must be decided first (U-01).
+
+## 4. Release procedure (Proposed)
+1. CI green on `main`; release tag created.
+2. Confirm staging deploy passed smoke and E2E.
+3. Owner/authorized person approves the production release (written).
+4. Fresh verified backup (database + files) taken and its integrity checked.
+5. Build assets (`npm ci && npm run build`), install `composer install --no-dev --optimize-autoloader`.
+6. Enable maintenance mode; run reviewed migrations with the migration DB user (`migrate --force`); never `migrate:fresh`, `db:wipe`, `migrate:reset` or seeders that overwrite data in production.
+7. Switch `current` symlink; reload PHP-FPM; restart queue workers.
+8. Smoke checks (login page, health endpoint, one read path); disable maintenance mode.
+9. Record release in `CHANGELOG.md` and `IMPLEMENTATION_STATUS.md`.
+Rollback: switch symlink back to previous release; database changes are forward-fixed by a new migration (restore from backup only with explicit authorization).
+
+## 5. Production safety rules
+- Never reset, drop or truncate the production database. Never run destructive commands without explicit written authorization.
+- Never deploy incomplete features; feature flags/module switches keep unfinished modules disabled.
+- `APP_ENV=production`, `APP_DEBUG=false`, caches built (`config`, `route`, `view`, `event`).
+- Secrets only on the server (file mode 600), never in Git or chat.
+- Ensure `.env`, `storage/`, `vendor/`, `.git` are not web-reachable.
+
+## 6. Server hardening checklist
+SSH keys only, root login disabled, non-root deploy user, firewall (80/443 + restricted SSH), fail2ban, unattended security upgrades, time sync (UTC), log rotation, DB bound to localhost, Redis bound to localhost with password, TLS 1.2+/HSTS, automatic certificate renewal, disk and memory alerts.
+
+## 7. Backups (details in `SYSTEM_ARCHITECTURE.md` §9)
+Nightly encrypted DB + files, off-site, retention schedule, monthly restore test, failure alerts. Restore runbook is written and rehearsed on staging before go-live.
+
+## 8. Monitoring
+Health endpoint, uptime check, queue and failed-job alerts, error tracking with PII scrubbing, slow-query log, disk/memory/CPU alerts, certificate expiry alert.
+
+## 9. Local development quick start (placeholder)
+To be written in Phase 01 once the project is scaffolded (PHP 8.3, Composer, Node 22, MySQL/MariaDB, optional Redis). No commands are documented yet because nothing exists to run.
+
+## 10. Go-live checklist (Phase 13)
+All phases' tests green; security review done; backup+restore proven; staging soak; data migration reconciled and authorized; DNS/SSL verified; runbooks written; owner sign-off; rollback plan agreed.

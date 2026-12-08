@@ -1,0 +1,123 @@
+# Database Design — Initial Blueprint
+
+Status: **Proposed design only.** No migration has been written or run. Names and columns are a blueprint for Phase 01/02 and may be refined with owner approval.
+
+## 1. Conventions
+- Engine InnoDB, charset `utf8mb4`, collation `utf8mb4_0900_ai_ci` (MySQL) or the MariaDB equivalent.
+- Primary keys: `BIGINT UNSIGNED AUTO_INCREMENT` internally plus a `uuid` (CHAR(26) ULID) column on externally-referenced entities for URLs and imports.
+- Tenant-owned tables: `company_id` NOT NULL (+ `branch_id` NULL/NOT NULL as appropriate), indexed; composite unique `(company_id, id)` enabling composite FKs.
+- Money: `BIGINT` minor units + `currency_code CHAR(3)`. FX rates `DECIMAL(18,8)`. Never FLOAT/DOUBLE.
+- Timestamps: `created_at`, `updated_at` stored UTC. Accounting dates use `DATE`.
+- Soft delete (`deleted_at`) only for master data (companies, branches, users, employees). Financial and audit rows are never soft-deleted or hard-deleted; they are reversed/voided with a new row.
+- Every table: `created_by`, `updated_by` (nullable FK users) where meaningful.
+- Statuses are string columns with CHECK constraints (or lookup tables), not magic integers.
+
+## 2. Entity-relationship overview
+
+```mermaid
+erDiagram
+  organizations ||--o{ companies : has
+  business_types ||--o{ companies : classifies
+  companies ||--o{ branches : has
+  companies ||--o{ departments : has
+  branches  ||--o{ departments : "optional"
+  companies ||--o{ employees : employs
+  users ||--o| employees : "may be"
+  users ||--o{ user_assignments : granted
+  roles ||--o{ user_assignments : "role in"
+  roles ||--o{ role_permissions : contains
+  permissions ||--o{ role_permissions : in
+  modules ||--o{ company_modules : "enabled as"
+  companies ||--o{ company_modules : enables
+  users ||--o{ user_sessions : opens
+  registered_devices ||--o{ user_sessions : "used by"
+  companies ||--o{ ledger_accounts : owns
+  companies ||--o{ financial_periods : has
+  companies ||--o{ journal_entries : books
+  journal_entries ||--|{ journal_lines : contains
+  ledger_accounts ||--o{ journal_lines : "posted to"
+  ledger_accounts ||--o| treasury_accounts : backs
+  companies ||--o{ expense_requests : raises
+  expense_requests ||--o{ expense_approvals : "decided by"
+  companies ||--o{ fund_transfers : "from/to"
+  users ||--o{ notifications : receives
+  users ||--o{ audit_logs : acts
+```
+
+## 3. Tables
+
+### 3.1 Organization (group-level and tenant structure)
+
+| Table | Key columns | Notes |
+|-------|-------------|-------|
+| `organizations` | id, uuid, name, legal_name, base_currency (default BDT), timezone (Asia/Dhaka), default_locale | One row now (the LSIT group); supports a future second group |
+| `business_types` | id, code (education, agency, driving, land, …), name_key, default_modules (JSON) | Group-level catalog; drives which modules a new company gets |
+| `companies` | id, uuid, organization_id, business_type_id, code (unique), name, name_bn, functional_currency, fiscal_year_start_month, status, is_group_treasury (bool) | `is_group_treasury` marks the central group fund entity (see ACCOUNTING_RULES §9) |
+| `branches` | id, company_id, code (unique per company), name, name_bn, address, phone, status | UNIQUE(company_id, id) |
+| `departments` | id, company_id, branch_id NULL, name, name_bn, parent_department_id NULL | FK (company_id, branch_id) → branches |
+
+### 3.2 Identity and access
+
+| Table | Key columns | Notes |
+|-------|-------------|-------|
+| `users` | id, uuid, organization_id, name, email (unique), password (hash), locale, is_active, two_factor_secret (encrypted), two_factor_confirmed_at, must_change_password, last_login_at | Staff only in Phase 01. Future portal accounts via separate account type/table (Unresolved) |
+| `roles` | id, organization_id, key (unique), name_key, is_system, description | Seeded system roles + custom roles |
+| `permissions` | id, key (unique, `module.resource.action`), module_key, name_key, is_sensitive | Catalog, seeded from code |
+| `role_permissions` | role_id, permission_id | PK(role_id, permission_id) |
+| `user_assignments` | id, user_id, role_id, scope_type (group/company/branch), company_id NULL, branch_id NULL, starts_at, ends_at NULL, granted_by | CHECK scope consistency; unique active (user, role, scope) |
+| `user_permission_overrides` | id, user_id, permission_id, effect (allow/deny), scope…, reason, expires_at | Rare, audited |
+| `modules` | id, key (unique), name_key, depends_on (JSON), is_core | Catalog: accounting, education, agency, … |
+| `company_modules` | company_id, module_id, is_enabled, enabled_at, config (JSON) | PK(company_id, module_id) |
+| `settings` | id, scope_type (organization/company/branch/user), scope_id, key, value (JSON), updated_by | UNIQUE(scope_type, scope_id, key); includes approval defaults, locale defaults |
+
+### 3.3 Staff, devices, sessions
+
+| Table | Key columns | Notes |
+|-------|-------------|-------|
+| `employees` | id, uuid, company_id, branch_id NULL, department_id NULL, user_id NULL UNIQUE, employee_no (unique per company), full_name, name_bn, designation, join_date, status, salary_structure_id NULL | **One company per employee**: company_id NOT NULL, single row per person; transfers recorded in an employment history table (Phase 09) |
+| `registered_devices` | id, company_id, name, device_type, identifier_hash, registered_by, registration_status (pending/approved/revoked), disclosed_to_user_at, last_seen_at | Only company-managed, disclosed devices. No covert data |
+| `user_sessions` | id (session id hash), user_id, device_id NULL, ip_address, user_agent, started_at, last_activity_at, revoked_at, revoked_by | Backs session history and revocation |
+| `login_history` | id, user_id NULL, email_attempted, outcome, ip_address, user_agent, occurred_at | Append-only |
+
+### 3.4 Audit and notifications
+
+| Table | Key columns | Notes |
+|-------|-------------|-------|
+| `audit_logs` | id, occurred_at, actor_user_id, company_id NULL, branch_id NULL, action, subject_type, subject_id, old_values (JSON, redacted), new_values (JSON, redacted), ip_address, request_id, prev_hash, row_hash | **Append-only**: DB trigger blocks UPDATE/DELETE; hash chain detects tampering |
+| `security_events` | id, occurred_at, user_id NULL, event_type, severity, ip_address, details (JSON) | Failed logins, 2FA changes, session revocation, permission changes, export/download of sensitive files |
+| `notifications` | id, user_id, company_id NULL, type, data (JSON), read_at, created_at | Delivered in-app; email later |
+
+### 3.5 Accounting foundation
+
+| Table | Key columns | Notes |
+|-------|-------------|-------|
+| `currencies` | code PK, name_key, minor_unit_digits, symbol | BDT = 2 |
+| `exchange_rates` | id, from_code, to_code, rate DECIMAL(18,8), rate_date, source | Dated, immutable once used |
+| `ledger_accounts` (chart of accounts) | id, company_id, code, name, name_bn, type (asset/liability/equity/revenue/expense), subtype, parent_id, normal_balance, is_postable, currency_code NULL, is_system, status | UNIQUE(company_id, code); UNIQUE(company_id, id) |
+| `treasury_accounts` | id, company_id, branch_id NULL, ledger_account_id, kind (cash/bank/mfs), name, currency_code, bank_name, account_ref_masked, status | Cash/bank/mobile-financial-service accounts; each backed by one ledger account. FK (company_id, ledger_account_id) |
+| `financial_periods` | id, company_id, fiscal_year, period_no, start_date, end_date, status (open/closed/locked), closed_by, closed_at | UNIQUE(company_id, fiscal_year, period_no); no overlaps |
+| `number_sequences` | company_id, scope_key (e.g. JV-2026), next_value | Row-locked to give gapless numbers |
+| `journal_entries` | id, uuid, company_id, branch_id NULL, entry_no (unique per company), entry_date, period_id, status (draft/posted/reversed), source_type, source_id, memo, currency_code, total_debit_minor, total_credit_minor, reverses_entry_id NULL, reversed_by_entry_id NULL, posted_by, posted_at | CHECK total_debit = total_credit when posted; UPDATE/DELETE of posted rows blocked by trigger |
+| `journal_lines` | id, journal_entry_id, company_id, line_no, ledger_account_id, branch_id NULL, debit_minor, credit_minor, currency_code, fx_rate, base_debit_minor, base_credit_minor, counterparty_company_id NULL, memo, dimension fields (department_id, project_ref) | CHECK (debit_minor = 0 XOR credit_minor = 0), both ≥ 0; composite FK (company_id, ledger_account_id) |
+| `approval_policies` | id, company_id NULL(group default), branch_id NULL, role_id NULL, per_transaction_limit_minor, daily_aggregate_limit_minor NULL, currency_code, approver_permission, priority, is_active | Default BDT 3,000 per transaction for managers; most specific policy wins |
+| `expense_requests` | id, uuid, company_id, branch_id, requested_by, category_id, payee, amount_minor, currency_code, description, expense_date, status (draft/submitted/approved/rejected/paid/cancelled), requires_approval, split_flag, journal_entry_id NULL | Separate from payment and posting |
+| `expense_approvals` | id, expense_request_id, step_no, approver_user_id, decision (approved/rejected), decided_at, comment, policy_id | Immutable history |
+| `expense_payments` | id, expense_request_id, treasury_account_id, paid_amount_minor, paid_at, paid_by, voucher_no, journal_entry_id | Actual payment record |
+| `fund_transfers` | id, uuid, from_company_id, from_treasury_account_id, to_company_id, to_treasury_account_id, amount_minor, currency_code, fx_rate NULL, kind (internal/inter_company/group_fund), status (draft/approved/posted/reversed), from_journal_entry_id, to_journal_entry_id, requested_by, approved_by, reason | CHECK from ≠ to; produces mirrored journals, never revenue/expense |
+| `files` | id, uuid, company_id, disk, path, original_name, mime, size, sha256, uploaded_by, attachable_type, attachable_id | Private storage index |
+
+Phase 02+ adds: invoices, receipts, budgets, fixed_assets, allocations, bank_reconciliations. Engine tables (students, courses, batches, leads, projects, land_cases, …) arrive in their phases.
+
+## 4. Integrity rules enforced in the database
+1. Composite FKs `(company_id, x_id)` for every tenant child → parent.
+2. CHECK constraints on journal lines, scope consistency in `user_assignments`, one-active-company per employee.
+3. Triggers: block UPDATE/DELETE on `audit_logs`, `security_events`, `login_history`, `expense_approvals`, posted `journal_entries` and their `journal_lines`.
+4. Unique indexes for codes, numbers and natural keys per company.
+5. Runtime DB user has no DROP/ALTER/TRUNCATE; migrations run with a separate privileged user.
+
+## 5. Indexing guidance
+- Every tenant table: index `(company_id, created_at)`; reporting tables add `(company_id, entry_date)`, `(company_id, ledger_account_id, entry_date)`.
+- Audit: `(company_id, occurred_at)`, `(subject_type, subject_id)`, `(actor_user_id, occurred_at)`.
+
+## 6. Open design questions
+See `DECISION_LOG.md`: group-treasury modelling, one-user-many-roles scope semantics, portal account storage, CoA template per business type, fiscal year definition.

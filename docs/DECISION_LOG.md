@@ -1,0 +1,67 @@
+# Decision Log
+
+Three sections: **Approved** (owner decided), **Proposed** (suggested, awaiting approval), **Unresolved** (open questions that need an answer). Never treat Proposed as Approved.
+Date format YYYY-MM-DD.
+
+## A. Approved decisions (owner, Master Prompt 001)
+
+| ID | Date | Decision |
+|----|------|----------|
+| A-01 | 2026-12-08 | Product name: LSIT Business OS; production domain https://lsitoffice.lsitagency.com/ |
+| A-02 | 2026-12-08 | Architecture direction: modular monolith |
+| A-03 | 2026-12-08 | Preferred stack: Laravel, React, TypeScript, Tailwind, shadcn/ui or equivalent, MySQL, Redis (where supported), Recharts, Git, VPS, Nginx or compatible. Final versions chosen after environment audit |
+| A-04 | 2026-12-08 | Six initial companies and their modules (see `MASTER_REQUIREMENTS.md`); education engine shared by Life Support IT and Mobile Point; agency engine shared by LSIT Agency and Women's Fight Agency |
+| A-05 | 2026-12-08 | Hierarchy Group → Company → Branch → Department → Manager → Employee; one company per employee |
+| A-06 | 2026-12-08 | Configurable permissions, not hardcoded roles; server-side authorization only |
+| A-07 | 2026-12-08 | Default currency BDT; exact money arithmetic; double entry; posted entries immutable (reversal/adjustment only) |
+| A-08 | 2026-12-08 | Default manager approval limit BDT 3,000; configurable by company, branch, role, policy; daily aggregate limits; split-transaction flagging |
+| A-09 | 2026-12-08 | Transparent monitoring only; covert surveillance prohibited |
+| A-10 | 2026-12-08 | Palette (#111C30, #365CCE, #F4F6FA, #101827, #168B62, #D97706, #DC5260); Inter + Hind Siliguri/Noto Sans Bengali; light and dark modes |
+| A-11 | 2026-12-08 | English + Bangla, Asia/Dhaka, timestamps stored consistently |
+| A-12 | 2026-12-08 | No historical data import without preview, validation, reconciliation and explicit authorization |
+| A-13 | 2026-12-08 | Roadmap Phases 00–13; only the authorized phase is built |
+| A-14 | 2026-12-08 | No default production passwords; no public registration for administrative accounts |
+
+## B. Proposed decisions (need owner approval)
+
+| ID | Proposal | Reason |
+|----|----------|--------|
+| P-01 | Laravel 13.x on PHP 8.3+ (fall back to Laravel 12 if production PHP is lower) | Latest stable seen; PHP 8.3 available in sandbox |
+| P-02 | **Inertia.js 3 + React 19** instead of a separate token-based SPA | Single session/CSRF auth model, server-side authorization on each page, smaller attack surface; React/TS/Tailwind/shadcn/Recharts unchanged. Trade-off: a future mobile app needs a separate API |
+| P-03 | Single database with `company_id` on every tenant table, global scope, composite FKs, isolation tests; no database-per-company | Consolidation and inter-company transfers; operational simplicity |
+| P-04 | Custom scoped RBAC (group/company/branch assignments) instead of spatie/laravel-permission | Spatie teams give one scope dimension; we need hierarchical scope |
+| P-05 | Fortify (headless) + TOTP 2FA mandatory for privileged roles; Argon2id hashing | Controlled auth without prebuilt registration flows |
+| P-06 | Integer minor units + currency code for money; `fx_rate DECIMAL(18,8)` | Exactness; no floats |
+| P-07 | DB triggers to block UPDATE/DELETE on posted journals and on audit/security tables, plus hash-chained audit logs | Defence in depth beyond app code |
+| P-08 | Group fund modelled as a company-like record (`is_group_treasury`) with its own ledger | Keeps ledger logic uniform |
+| P-09 | Staging at a separate subdomain with separate DB, basic-auth/IP-protected, sample data only | Safe rehearsal of migrations/imports |
+| P-10 | Self-hosted fonts; accessible text shades added beside the brand colours (brand colours fail AA for small text in several pairs — see `DESIGN_SYSTEM.md`) | Accessibility |
+| P-11 | Repository layout `modules/<Name>` with PSR-4 `Modules\` and architecture tests | Enforce module independence |
+| P-12 | Backup: nightly encrypted DB + file backups off-site, monthly restore tests | Recoverability |
+
+## C. Unresolved decisions / questions
+
+| ID | Question | Needed from | Blocks |
+|----|----------|-------------|--------|
+| U-01 | **Where will production run?** Real VPS with SSH/root, or shared/managed hosting (the owner's other sites use Hostinger-style hosting)? Is lsitoffice.lsitagency.com already pointed at a server, and is anything deployed there (e.g. WordPress)? | Owner | Phase 01 deployment, stack feasibility |
+| U-02 | Production versions: PHP (≥ 8.3?), MySQL vs MariaDB and version, Redis available?, Nginx or Apache, SSH/Composer/Node/cron/Supervisor available? | Owner / host panel | Final stack pinning |
+| U-03 | Git remote: where does the repository live (GitHub org/account, GitLab, self-hosted)? Who has access? | Owner | Phase 01 start |
+| U-04 | Should Super Admin see financial data by default, or only administrative functions (CEO grants finance access explicitly)? | Owner | Role matrix |
+| U-05 | Can a person hold roles in more than one company (e.g. accountant for two companies) given "one employee belongs to one company"? Proposal: employment is single-company, but user *access* assignments may span companies | Owner | Assignment model |
+| U-06 | Student/client portal accounts: same `users` table with account type, or separate tables? | Owner (low priority) | Portal phase |
+| U-07 | Expense accounting timing: post on approval (payable) or only on payment? | Owner / accountant | Phase 02 |
+| U-08 | Cash-flow statement method: direct or indirect (or both)? | Accountant | Phase 02 |
+| U-09 | Bangla font: Hind Siliguri or Noto Sans Bengali? Display Bangla digits by default? Lakh/crore grouping? | Owner | Phase 01 UI |
+| U-10 | Backup targets: acceptable data loss (RPO) and recovery time (RTO); off-site provider; retention periods | Owner | Backup design |
+| U-11 | Fiscal year start (July–June, or January–December) per company | Accountant | Periods |
+| U-12 | Chart-of-accounts templates per business type: provided by the accountant or drafted by us for review? | Accountant | Phase 02 |
+| U-13 | Legal/tax/record-retention requirements in Bangladesh (VAT/tax invoices, retention years, data protection) | Accountant / legal | Phase 02, security |
+| U-14 | Staging subdomain name and who may access it | Owner | Phase 01 |
+| U-15 | Language of in-app Bangla terminology for accounting terms (glossary review) | Owner / accountant | Phase 01–02 |
+| U-16 | Whether Driving Academy reuses the education engine for admissions/fees or has its own module | Owner | Phase 05/07 planning |
+| U-17 | Email/SMS provider for notifications and password-reset links | Owner | Phase 01 (email) / 12 |
+| U-19 | How far back must historical data be loaded, and may pre-cut-over history be stored as non-posting reference records instead of re-posted journals? | Owner / accountant | Phase 11 |
+| U-18 | Is there an existing WordPress/Novamira site that should link to or replace any part of this system? Treated as out of scope until stated | Owner | Scope |
+
+## D. Change history of this log
+- 2026-12-08: initial population in Phase 00.
