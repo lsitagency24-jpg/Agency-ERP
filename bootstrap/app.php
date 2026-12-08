@@ -45,7 +45,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 // sessions and logs live in a sibling folder "lsit-data" that deployments never touch.
 // Active only when that folder (with its own .env) exists, or LSIT_DATA_DIR is set; otherwise the app
 // behaves exactly as before (local development, tests, the current live layout).
-$lsitDataDir = getenv('LSIT_DATA_DIR') ?: dirname(__DIR__).'/lsit-data';
+$lsitDataDir = getenv('LSIT_DATA_DIR') ?: dirname(__DIR__, 2).'/lsit-data';
 if (is_file($lsitDataDir.'/.env')) {
     $app->useEnvironmentPath($lsitDataDir);
     $app->useStoragePath($lsitDataDir.'/storage');
