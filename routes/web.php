@@ -135,6 +135,8 @@ Route::prefix('api/v1')->group(function () {
         Route::middleware('permission:workforce.employee.view')->group(function () {
             Route::get('/employees', [WorkforceController::class, 'employeesIndex']);
             Route::get('/employees/{id}', [WorkforceController::class, 'employeesShow']);
+        });
+        Route::middleware('permission:workforce.employee.view,identity.user.create,workforce.employee.manage')->group(function () {
             Route::get('/departments', [WorkforceController::class, 'departmentsIndex']);
             Route::get('/designations', [WorkforceController::class, 'designationsIndex']);
         });
@@ -157,7 +159,7 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/designations/{id}/restore', [WorkforceController::class, 'designationsRestore']);
         });
 
-        Route::middleware('permission:access.role.view')->group(function () {
+        Route::middleware('permission:access.role.view,identity.user.create,identity.assignment.manage')->group(function () {
             Route::get('/roles', [RoleController::class, 'index']);
             Route::get('/roles/{id}', [RoleController::class, 'show']);
             Route::get('/permissions', [RoleController::class, 'permissions']);

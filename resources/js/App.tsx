@@ -16,6 +16,15 @@ import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
 import LoginPage from '@/pages/LoginPage';
 import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import SettingsPage from '@/pages/SettingsPage';
+import EmployeesPage from '@/pages/people/EmployeesPage';
+import ForcePasswordPage from '@/pages/people/ForcePasswordPage';
+import LookupPage from '@/pages/people/LookupPage';
+import ManagersPage from '@/pages/people/ManagersPage';
+import RolesPage from '@/pages/people/RolesPage';
+import SessionsPage from '@/pages/people/SessionsPage';
+import UserFormPage from '@/pages/people/UserFormPage';
+import UserProfilePage from '@/pages/people/UserProfilePage';
+import UsersPage from '@/pages/people/UsersPage';
 import { AppProvider, useApp } from '@/state/AppContext';
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -44,8 +53,9 @@ function GuestOnly({ children }: { children: ReactNode }) {
 }
 
 function RequireAuth() {
-    const { status } = useApp();
+    const { status, me } = useApp();
     if (status !== 'authed') return <Navigate to="/login" replace />;
+    if (me?.user.must_change_password) return <ForcePasswordPage />;
     return <AppShell />;
 }
 
@@ -84,6 +94,16 @@ export default function App() {
                             <Route path="/branches" element={<Allowed path="/branches"><BranchesPage /></Allowed>} />
                             <Route path="/business-types" element={<Allowed path="/business-types"><BusinessTypesPage /></Allowed>} />
                             <Route path="/modules" element={<Allowed path="/modules"><ModulesPage /></Allowed>} />
+                            <Route path="/users" element={<Allowed path="/users"><UsersPage /></Allowed>} />
+                            <Route path="/users/new" element={<Allowed path="/users"><UserFormPage /></Allowed>} />
+                            <Route path="/users/:id" element={<Allowed path="/users"><UserProfilePage /></Allowed>} />
+                            <Route path="/managers" element={<Allowed path="/managers"><ManagersPage /></Allowed>} />
+                            <Route path="/managers/:id" element={<Allowed path="/managers"><UserProfilePage manager /></Allowed>} />
+                            <Route path="/employees" element={<Allowed path="/employees"><EmployeesPage /></Allowed>} />
+                            <Route path="/departments" element={<Allowed path="/departments"><LookupPage kind="departments" /></Allowed>} />
+                            <Route path="/designations" element={<Allowed path="/designations"><LookupPage kind="designations" /></Allowed>} />
+                            <Route path="/roles" element={<Allowed path="/roles"><RolesPage /></Allowed>} />
+                            <Route path="/sessions" element={<Allowed path="/sessions"><SessionsPage /></Allowed>} />
                             <Route path="/settings" element={<Allowed path="/settings"><SettingsPage /></Allowed>} />
                             <Route path="/audit-logs" element={<Allowed path="/audit-logs"><AuditLogsPage /></Allowed>} />
                             <Route path="/account" element={<AccountPage />} />

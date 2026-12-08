@@ -8,6 +8,7 @@ import { useApp } from '@/state/AppContext';
 
 type Summary = {
     counts: { companies: number; branches: number; users: number | null };
+    people: { cards: Record<'total' | 'managers' | 'employees' | 'active' | 'suspended' | 'recently_active', number>; managers: { id: string; name: string; name_bn: string | null; status: string; roles: { id: string; scope: string; company: { name: string; name_bn: string | null } | null; branch: { name: string; name_bn: string | null } | null }[]; last_activity_at: string | null }[] | null } | null;
     directory: { id: string; code: string; name: string; name_bn: string | null; business_type: { name: string; name_bn: string | null } | null; status: string; branches_count: number }[];
     recent_activity: { id: number; action: string; actor: string | null; occurred_at: string }[] | null;
     setup: { key: string; state: 'ok' | 'attention' | 'not_configured'; detail: string | null }[] | null;
@@ -47,6 +48,31 @@ export default function DashboardPage({ variant }: { variant: 'ceo' | 'admin' | 
                                 </Card>
                             ))}
                     </div>
+
+                    {data.people && (
+                        <>
+                            <div className="grid grid-cols-2 gap-4 lg:grid-cols-6" data-testid="people-cards">
+                                {(['total', 'managers', 'employees', 'active', 'suspended', 'recently_active'] as const).map((k) => (
+                                    <Card key={k}>
+                                        <p className="text-xs text-muted">{t(`dash.people.${k}` as MessageKey)}</p>
+                                        <p className="tnum mt-1 text-2xl font-semibold">{formatNumber(data.people!.cards[k], locale)}</p>
+                                    </Card>
+                                ))}
+                            </div>
+                            {data.people.managers && (
+                                <Card title={t('dash.people.managersTitle')} subtitle={t('dash.people.recentHint')}>
+                                    {data.people.managers.length === 0 ? <EmptyState title={t('mgr.empty')} icon="user" /> : (
+                                        <DataTable caption={t('dash.people.managersTitle')} rows={data.people.managers} rowKey={(r) => r.id} pageSize={8} columns={[
+                                            { key: 'n', header: t('org.col.name'), render: (r) => (locale === 'bn' && r.name_bn ? r.name_bn : r.name) },
+                                            { key: 'c', header: t('user.company'), render: (r) => r.roles.map((x) => (x.branch ? localName(x.branch, locale) : x.company ? localName(x.company, locale) : '')).filter(Boolean).join(', ') || '—' },
+                                            { key: 's', header: t('org.col.status'), render: (r) => <StatusBadge tone={r.status === 'active' ? 'success' : 'warning'}>{t(`user.status.${r.status}` as MessageKey)}</StatusBadge> },
+                                            { key: 'a', header: t('dash.people.lastSeen'), render: (r) => (r.last_activity_at ? formatDateTime(r.last_activity_at, locale) : t('user.never')) },
+                                        ]} />
+                                    )}
+                                </Card>
+                            )}
+                        </>
+                    )}
 
                     <Card title={t('dash.finance.title')}>
                         <Notice tone="info">{t('dash.finance.body')}</Notice>

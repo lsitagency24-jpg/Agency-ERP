@@ -11,6 +11,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 
 const navIcon: Record<string, string> = {
     dashboard: 'dashboard', companies: 'building', branches: 'branch', business_types: 'layers', modules: 'layers', audit_logs: 'log', settings: 'settings',
+    managers: 'user', employees: 'user', departments: 'building', designations: 'layers', user_management: 'user', roles_permissions: 'shield', active_sessions: 'lock',
 };
 
 const crumbKey = (path: string): MessageKey | null => {
@@ -18,6 +19,8 @@ const crumbKey = (path: string): MessageKey | null => {
         '/ceo': 'nav.dashboard', '/admin': 'nav.dashboard', '/manager': 'nav.dashboard', '/employee': 'nav.dashboard',
         '/companies': 'nav.companies', '/branches': 'nav.branches', '/settings': 'nav.settings',
         '/audit-logs': 'nav.audit_logs', '/account': 'top.account',
+        '/users': 'nav.user_management', '/managers': 'nav.managers', '/employees': 'nav.employees', '/departments': 'nav.departments',
+        '/designations': 'nav.designations', '/roles': 'nav.roles_permissions', '/sessions': 'nav.active_sessions',
     };
     return map[path] ?? null;
 };

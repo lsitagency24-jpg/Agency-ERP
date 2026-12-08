@@ -1,4 +1,7 @@
+import { peopleEn } from './people';
+
 const en = {
+    ...peopleEn,
     'app.name': 'LSIT Business OS',
     'app.subtitle': 'Centralized Business Management Platform',
     'common.loading': 'Loading…',

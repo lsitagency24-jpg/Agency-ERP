@@ -7,7 +7,7 @@ export type BranchRef = { id: string; code: string; name: string; name_bn: strin
 export type CompanyRef = { id: string; code: string; name: string; name_bn: string | null; status: EntityStatus; has_logo: boolean; branches: BranchRef[] };
 
 export type Me = {
-    user: { id: string; name: string; email: string; username: string | null };
+    user: { id: string; name: string; email: string; username: string | null; status?: string; must_change_password?: boolean };
     roles: { key: string; name: string; name_bn: string | null }[];
     permissions: string[];
     home_path: string | null;
