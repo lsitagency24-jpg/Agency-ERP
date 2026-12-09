@@ -46,11 +46,11 @@ const ok = (n, p, note = '') => { if (!p) failed++; console.log((p ? 'PASS' : 'F
   ok('company filter narrows the panels', (await page.locator('[data-testid=company-panels] article').count()) === 1);
   await page.reload(); await ready();
   ok('filters persist after reload', (await page.locator('[data-testid=company-panels] article').count()) === 1);
-  await page.click('text=Clear filters'); await ready();
+  await page.click('summary:has-text("More filters")'); await page.click('text=Clear filters'); await ready();
   // header company selector drives the overview directly
   await page.locator('header select').first().selectOption({ index: 1 }); await ready();
   ok('header company change updates the overview', (await page.locator('[data-testid=company-panels] article').count()) === 1 && (await page.inputValue('[data-testid=company-select]')) !== '');
-  await page.screenshot({ path: `${SHOTS}/overview-desktop-light-en-hero.png`, fullPage: false });
+  await page.screenshot({ path: `${SHOTS}/overview-desktop-light-en-top.png`, fullPage: false });
   await page.click('text=Clear filters'); await ready();
   ok('clear filters resets header scope', (await page.locator('[data-testid=company-panels] article').count()) >= 2);
 

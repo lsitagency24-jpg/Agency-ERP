@@ -201,6 +201,10 @@ export default function OverviewSection() {
         ),
         financials: fin && (
             <div data-testid="fin-section">
+                <div className="ov-combined">
+                    <p className="ov-combined-title">{filters.company ? nm(options?.companies.find((c) => c.id === filters.company) ?? { name: '—', name_bn: null }) : t('ov.fin.combined')}</p>
+                    <p className="ov-combined-sub">{t(`ov.range.${filters.range}` as MessageKey)}{data?.meta.filters.from ? ` · ${data.meta.filters.from} → ${data.meta.filters.to}` : ''}</p>
+                </div>
                 <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
                     <AvailBadge a={fin.availability} />
                     <span className="text-muted">{t('ov.fin.included', { n: formatNumber(fin.included_companies.length, locale) })}</span>
@@ -336,69 +340,58 @@ export default function OverviewSection() {
 
     return (
         <section aria-label={t('ov.title')} className="space-y-5" data-testid="ceo-overview">
-            <div className="ov-hero" data-testid="filter-bar" role="search" aria-label={t('ov.f.range')}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="ov-hero-title">{t('ov.title')}</h2>
-                <div className="flex flex-wrap items-center gap-2 text-xs ov-hero-meta">
-                    {data && <span data-testid="last-updated">{t('ov.updated', { time: updated })}</span>}
-                    <span>· {t('ov.auto', { n: data?.meta.refresh_seconds ?? 60 })}</span>
-                    <Button variant="secondary" loading={loading} onClick={() => void load(true)}>{t('ov.refresh')}</Button>
-                    <Button variant="secondary" onClick={() => setCustomize((v) => !v)} aria-expanded={customize}>{t('ov.customize')}</Button>
-                    <Button variant="secondary" onClick={() => window.print()} title={t('ov.exportSoon')}>{t('ov.print')}</Button>
-                </div>
-            </div>
-
-            <div className="ov-filters">
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className="ov-field">{t('ov.f.range')}
+            <div className="ov-bar" data-testid="filter-bar" role="search" aria-label={t('ov.f.range')}>
+                <div className="ov-bar-row">
+                    <label className="ov-field ov-inline">{t('ov.f.range')}
                         <SelectInput value={filters.range} onChange={(e) => set({ range: e.target.value })} data-testid="range-select">
                             {(options?.ranges ?? ['today', 'yesterday', 'this_week', 'this_month', 'previous_month', 'this_year', 'all_time', 'custom']).map((r) => <option key={r} value={r}>{t(`ov.range.${r}` as MessageKey)}</option>)}
                         </SelectInput>
                     </label>
                     {filters.range === 'custom' && (
                         <>
-                            <label className="ov-field">{t('ov.f.from')}<DateInput value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
-                            <label className="ov-field">{t('ov.f.to')}<DateInput value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
+                            <label className="ov-field ov-inline">{t('ov.f.from')}<DateInput value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
+                            <label className="ov-field ov-inline">{t('ov.f.to')}<DateInput value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
                         </>
                     )}
-                    <label className="ov-field">{t('ov.f.company')}
+                    <label className="ov-field ov-inline">{t('ov.f.company')}
                         <SelectInput value={filters.company} onChange={(e) => set({ company: e.target.value, branch: '' })} data-testid="company-select">
                             <option value="">{t('ov.f.all')}</option>
                             {(options?.companies ?? []).map((c) => <option key={c.id} value={c.id}>{nm(c)}</option>)}
                         </SelectInput>
                     </label>
-                    <label className="ov-field">{t('ov.f.branch')}
+                    <label className="ov-field ov-inline">{t('ov.f.branch')}
                         <SelectInput value={filters.branch} onChange={(e) => set({ branch: e.target.value })}>
                             <option value="">{t('ov.f.all')}</option>
                             {branches.map((b) => <option key={b.id} value={b.id}>{nm(b)}</option>)}
                         </SelectInput>
                     </label>
-                    <label className="ov-field">{t('ov.f.type')}
-                        <SelectInput value={filters.business_type} onChange={(e) => set({ business_type: e.target.value })}>
-                            <option value="">{t('ov.f.all')}</option>
-                            {(options?.business_types ?? []).map((b) => <option key={b.code} value={b.code}>{nm(b)}</option>)}
-                        </SelectInput>
-                    </label>
-                    <label className="ov-field">{t('ov.f.manager')}
-                        <SelectInput value={filters.manager} onChange={(e) => set({ manager: e.target.value })}>
-                            <option value="">{t('ov.f.all')}</option>
-                            {(options?.managers ?? []).map((m) => <option key={m.id} value={m.id}>{nm(m)}</option>)}
-                        </SelectInput>
-                    </label>
-                    <label className="ov-field">{t('ov.f.category')}
-                        <SelectInput disabled aria-describedby="na-cat"><option>{t('ov.f.notApplicable')}</option></SelectInput>
-                    </label>
-                    <label className="ov-field">{t('ov.f.source')}
-                        <SelectInput disabled aria-describedby="na-src"><option>{t('ov.f.notApplicable')}</option></SelectInput>
-                    </label>
+                    <span className="ov-bar-spacer" />
+                    {data && <span className="ov-bar-meta" data-testid="last-updated">{t('ov.updated', { time: updated })}</span>}
+                    <Button variant="secondary" loading={loading} onClick={() => void load(true)}>{t('ov.refresh')}</Button>
+                    <Button variant="secondary" onClick={() => setCustomize((v) => !v)} aria-expanded={customize}>{t('ov.customize')}</Button>
+                    <Button variant="secondary" onClick={() => window.print()} title={t('ov.exportSoon')}>{t('ov.print')}</Button>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs ov-hero-meta">
-                    <details><summary className="cursor-pointer font-medium">{t('ov.basis')}</summary>
-                        <ul className="mt-1 list-disc space-y-0.5 pl-5"><li>{t('ov.basis.period')}</li><li>{t('ov.basis.balance')}</li><li>{t('ov.basis.backlog')}</li></ul>
-                    </details>
-                    <button type="button" className="ov-clear font-semibold underline underline-offset-2" onClick={() => { setFilters(emptyFilters); void setContext(null, null); }}>{t('ov.f.clear')}</button>
-                </div>
-            </div>
+                <details className="ov-more">
+                    <summary>{t('ov.f.more')} · {t('ov.basis')}</summary>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label className="ov-field">{t('ov.f.type')}
+                            <SelectInput value={filters.business_type} onChange={(e) => set({ business_type: e.target.value })}>
+                                <option value="">{t('ov.f.all')}</option>
+                                {(options?.business_types ?? []).map((b) => <option key={b.code} value={b.code}>{nm(b)}</option>)}
+                            </SelectInput>
+                        </label>
+                        <label className="ov-field">{t('ov.f.manager')}
+                            <SelectInput value={filters.manager} onChange={(e) => set({ manager: e.target.value })}>
+                                <option value="">{t('ov.f.all')}</option>
+                                {(options?.managers ?? []).map((m) => <option key={m.id} value={m.id}>{nm(m)}</option>)}
+                            </SelectInput>
+                        </label>
+                        <label className="ov-field">{t('ov.f.category')}<SelectInput disabled><option>{t('ov.f.notApplicable')}</option></SelectInput></label>
+                        <label className="ov-field">{t('ov.f.source')}<SelectInput disabled><option>{t('ov.f.notApplicable')}</option></SelectInput></label>
+                    </div>
+                    <ul className="mt-3 list-disc space-y-0.5 pl-5 text-xs text-muted"><li>{t('ov.basis.period')}</li><li>{t('ov.basis.balance')}</li><li>{t('ov.basis.backlog')}</li></ul>
+                    <button type="button" className="ov-clear mt-2 text-xs font-semibold text-link underline underline-offset-2" onClick={() => { setFilters(emptyFilters); void setContext(null, null); }}>{t('ov.f.clear')}</button>
+                </details>
             </div>
 
             {customize && prefs && (
