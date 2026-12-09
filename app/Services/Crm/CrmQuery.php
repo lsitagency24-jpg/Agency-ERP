@@ -263,6 +263,8 @@ class CrmQuery
             'enrolled' => (clone $base)->where('crm_leads.status', 'enrolled')->count(),
             'lost' => (clone $base)->where('crm_leads.status', 'lost')->count(),
             'archived' => (clone $base)->where('crm_leads.status', 'archived')->count(),
+            // Open leads nobody has talked to yet (no call, message or visit recorded).
+            'awaiting_first_contact' => $open()->whereNotExists(fn ($x) => $x->select(\Illuminate\Support\Facades\DB::raw(1))->from('crm_activities')->whereColumn('crm_activities.lead_id', 'crm_leads.id')->where('crm_activities.is_communication', true))->count(),
             'unassigned' => $open()->whereNull('crm_leads.assigned_user_id')->count(),
             'ready_for_admission' => (clone $base)->where('crm_leads.status', 'admission_pending')->count(),
             'followups_today' => $fu(fn ($x) => $x->where('crm_followups.status', 'scheduled')->whereBetween('crm_followups.due_at', [$s, $e]))->count(),

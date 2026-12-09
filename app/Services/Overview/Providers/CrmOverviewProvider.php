@@ -44,11 +44,9 @@ class CrmOverviewProvider extends SectorProvider
         }
         $period->where('crm_leads.created_at', '<=', CarbonImmutable::parse($f->to, 'Asia/Dhaka')->endOfDay()->utc());
         $p = $this->q->metrics($period);
-        $awaiting = (clone $base)->whereIn('crm_leads.status', CrmLead::OPEN)
-            ->whereNotExists(fn ($s) => $s->select(DB::raw(1))->from('crm_activities')->whereColumn('crm_activities.lead_id', 'crm_leads.id')->where('crm_activities.is_communication', true))->count();
 
         return ['total' => $p['total'], 'new' => $p['new'], 'today' => $now['today'], 'followups_today' => $now['followups_today'], 'followups_overdue' => $now['followups_overdue'],
-            'converted' => $p['enrolled'], 'lost' => $p['lost'], 'active' => $now['active'], 'conversion_rate' => $p['conversion_rate'], 'unassigned' => $now['unassigned'], 'awaiting_first_contact' => $awaiting];
+            'converted' => $p['enrolled'], 'lost' => $p['lost'], 'active' => $now['active'], 'conversion_rate' => $p['conversion_rate'], 'unassigned' => $now['unassigned'], 'awaiting_first_contact' => $now['awaiting_first_contact']];
     }
 
     public function metrics(Company $company, OverviewFilters $f): array
