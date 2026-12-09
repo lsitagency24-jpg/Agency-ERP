@@ -29,7 +29,7 @@ class CeoOverviewService
     private array $sectors = [];
 
     public function __construct(
-        private AccessService $access, private BookAccess $books,
+        private AccessService $access, private BookAccess $books, private \App\Services\SimpleAccounts\InvoiceService $billing,
         private AccountingOverviewProvider $accounting, private ManagerOverviewProvider $managers, private SimpleAccountsService $simple,
     ) {
         foreach (config('overview.sectors') as $key => $def) {
@@ -51,7 +51,7 @@ class CeoOverviewService
     /** Changes whenever accounting data or the company list changes, so cached figures are never stale for long. */
     private function fingerprint(): string
     {
-        return SimpleEntry::query()->max('updated_at').'|'.SimpleEntry::query()->count().'|'.SimpleEntry::query()->where('status', 'pending_approval')->count().'|'.SimpleEntry::query()->where('status', 'active')->count().'|'.SimplePayment::query()->max('id').'|'.JournalEntry::query()->max('id').'|'.JournalEntry::query()->max('updated_at').'|'.AccountingBook::query()->max('updated_at')
+        return SimpleEntry::query()->max('updated_at').'|'.SimpleEntry::query()->count().'|'.SimpleEntry::query()->where('status', 'pending_approval')->count().'|'.SimpleEntry::query()->where('status', 'active')->count().'|'.SimplePayment::query()->max('id').'|'.\App\Models\Invoice::query()->withoutGlobalScopes()->max('updated_at').'|'.\App\Models\Receipt::query()->withoutGlobalScopes()->max('id').'|'.JournalEntry::query()->max('id').'|'.JournalEntry::query()->max('updated_at').'|'.AccountingBook::query()->max('updated_at')
             .'|'.AccessService::runAsSystem(fn () => Company::query()->max('updated_at').'|'.Company::query()->count().'|'.Branch::query()->count());
     }
 
@@ -82,7 +82,7 @@ class CeoOverviewService
         }
         if ($this->wants($sections, 'financials') || $this->wants($sections, 'companies')) {
             $out['simple'] = $this->access->hasAnywhere('simple.entry.view')
-                ? ['availability' => 'available'] + $this->simple->summary($f, $f->category) + ['pending_requests' => $this->simple->pendingRequests()]
+                ? ['availability' => 'available'] + $this->simple->summary($f, $f->category) + ['pending_requests' => $this->simple->pendingRequests()] + $this->billing->overview()
                 : ['availability' => 'restricted', 'amounts' => null, 'by_company' => [], 'by_category' => []];
         }
         $financial = null;

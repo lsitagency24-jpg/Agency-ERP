@@ -30,6 +30,8 @@ class FinanceReports
         }
         $in = SimplePayment::query()->join('simple_entries', 'simple_entries.id', '=', 'simple_payments.simple_entry_id')->where('simple_entries.status', 'active')
             ->whereIn('simple_payments.account_id', $accounts->pluck('id'))->groupBy('simple_payments.account_id')->selectRaw('simple_payments.account_id a, SUM(simple_payments.amount_minor) s')->pluck('s', 'a');
+        // Customer advances: money already in the account but not yet applied to an invoice (so not income yet).
+        $adv = \App\Models\Receipt::query()->withoutGlobalScopes()->where('status', 'active')->whereIn('account_id', $accounts->pluck('id'))->groupBy('account_id')->selectRaw('account_id a, SUM(advance_minor) s')->pluck('s', 'a');
         $out = SimpleEntry::query()->where(['kind' => 'expense', 'status' => 'active'])->whereIn('account_id', $accounts->pluck('id'))->groupBy('account_id')->selectRaw('account_id a, SUM(amount_minor) s')->pluck('s', 'a');
         $cos = Company::query()->whereIn('id', $accounts->pluck('company_id'))->get()->keyBy('id');
         $brs = Branch::query()->whereIn('id', $accounts->pluck('branch_id')->filter())->get()->keyBy('id');
@@ -39,7 +41,7 @@ class FinanceReports
             'company' => ['id' => $cos[$a->company_id]->uuid, 'name' => $cos[$a->company_id]->name, 'name_bn' => $cos[$a->company_id]->name_bn],
             'branch' => $a->branch_id ? ['id' => $brs[$a->branch_id]->uuid, 'name' => $brs[$a->branch_id]->name, 'name_bn' => $brs[$a->branch_id]->name_bn] : null,
             'opening' => Money::format((int) $a->opening_minor),
-            'balance' => Money::format((int) $a->opening_minor + (int) ($in[$a->id] ?? 0) - (int) ($out[$a->id] ?? 0)),
+            'balance' => Money::format((int) $a->opening_minor + (int) ($in[$a->id] ?? 0) + (int) ($adv[$a->id] ?? 0) - (int) ($out[$a->id] ?? 0)),
         ])->values()->all();
     }
 
