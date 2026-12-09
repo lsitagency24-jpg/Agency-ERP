@@ -60,7 +60,7 @@
     "src": "node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CHM5fuFx.css",
+    "file": "assets/app-B04FJNBN.css",
     "name": "app",
     "names": [
       "app.css"
@@ -86,12 +86,12 @@
     ]
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-BUf8za78.js",
+    "file": "assets/main-C75hk1ov.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/app-CHM5fuFx.css"
+      "assets/app-B04FJNBN.css"
     ],
     "assets": [
       "assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
