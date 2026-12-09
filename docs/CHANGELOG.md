@@ -167,3 +167,6 @@ Changed: `AccessService` (status check, overrides, explicit deny), `AuthControll
 Not done by design: accounting, expense workflow, payroll, attendance, 2FA, email delivery, Phase 04.
 
 
+
+## Unreleased - company workspace tabs
+- CEO sidebar group "Company workspaces" lists every company whose workspace is ready; each link opens that company's own menu in a new browser tab (`?company=` picks the company; per-tab memory). Setup now promotes planned education modules and switches the workspace on for authorised companies. New sectors add their workspace the same way.

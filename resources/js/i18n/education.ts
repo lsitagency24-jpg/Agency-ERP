@@ -1,5 +1,5 @@
 export const educationEn = {
-    'nav.group.education_workspace': 'Education',
+    'nav.group.education_workspace': 'Company workspaces',
     'nav.edu_workspace': 'Education workspace',
     'nav.group.edu_dashboard': 'Dashboard',
     'nav.group.edu_crm': 'CRM and marketing',
@@ -153,7 +153,7 @@ export const educationEn = {
 } as const;
 
 export const educationBn = {
-    'nav.group.education_workspace': 'শিক্ষা',
+    'nav.group.education_workspace': 'কোম্পানির ওয়ার্কস্পেস',
     'nav.edu_workspace': 'শিক্ষা ওয়ার্কস্পেস',
     'nav.group.edu_dashboard': 'ড্যাশবোর্ড',
     'nav.group.edu_crm': 'সিআরএম ও মার্কেটিং',

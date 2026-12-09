@@ -33,9 +33,9 @@ const KEY = 'lsit.crm.company';
 export function useCrmScope() {
     const opts = useFetch<Opts>('/crm/options', []);
     const companies = opts.data?.data ?? [];
-    const [id, setId] = useState<string>(() => { try { return localStorage.getItem(KEY) ?? ''; } catch { return ''; } });
+    const [id, setId] = useState<string>(() => { try { return new URLSearchParams(window.location.search).get('company') ?? sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) ?? ''; } catch { return ''; } });
     const company = companies.find((c) => c.id === id) ?? companies[0] ?? null;
-    useEffect(() => { if (company) { try { localStorage.setItem(KEY, company.id); } catch { /* not remembered */ } } }, [company]);
+    useEffect(() => { if (company) { try { sessionStorage.setItem(KEY, company.id); localStorage.setItem(KEY, company.id); } catch { /* not remembered */ } } }, [company]);
     return { opts, meta: opts.data?.meta, companies, company, setCompany: setId, loading: opts.loading && !opts.data, error: opts.error && !opts.data, reload: opts.reload };
 }
 

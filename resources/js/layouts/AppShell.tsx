@@ -3,6 +3,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Menu, MenuItem } from '@/components/Menu';
 import { IconButton } from '@/components/ui';
 import { localName } from '@/lib/format';
+import { useFetch } from '@/lib/useFetch';
 import type { MessageKey } from '@/i18n';
 import { useApp } from '@/state/AppContext';
 import type { NavGroup } from '@/state/types';
@@ -50,7 +51,7 @@ const readClosed = (): string[] => {
 };
 
 function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobileOpen: boolean; onClose: () => void }) {
-    const { me, t } = useApp();
+    const { me, t, locale } = useApp();
     const [plannedOpen, setPlannedOpen] = useState(false);
     const [closed, setClosed] = useState<string[]>(readClosed);
     const { pathname } = useLocation();
@@ -58,6 +59,10 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
     const inWorkspace = pathname === '/education' || pathname.startsWith('/education/');
     const workspace = inWorkspace ? me?.workspaces?.education ?? [] : [];
     const useWs = workspace.length > 0;
+    // The CEO menu lists every company that has a ready workspace; each opens in its own browser tab.
+    const hasEdu = (me?.navigation ?? []).some((g) => g.items.some((i) => i.key === 'edu_workspace' && i.status === 'implemented'));
+    const eduCos = useFetch<{ data: { companies: { id: string; name: string; name_bn: string | null }[] } }>(hasEdu && !useWs ? '/education/options' : null, [hasEdu, useWs]);
+    const wsCompanies = eduCos.data?.data.companies ?? [];
     const groups: NavGroup[] = useWs ? workspace : me?.navigation ?? [];
 
     const planned = useWs ? [] : groups
@@ -123,7 +128,15 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
                                 </button>
                                 {collapsed && <div className="mx-3 mb-2 hidden border-t border-[var(--sidebar-border)] first:hidden lg:block" aria-hidden="true" />}
                                 <ul id={`nav-g-${g.group}`} className={`space-y-0.5 ${open ? '' : 'hidden'}`}>
-                                    {active.map((item) => {
+                                    {g.group === 'education_workspace' && !useWs && wsCompanies.map((c) => (
+                                        <li key={c.id}>
+                                            <a href={`/education?company=${c.id}`} target="_blank" rel="noopener" onClick={onClose} data-tip={c.name} data-testid="ws-company"
+                                                className={`nav-tip relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-[var(--sidebar-hover)] hover:text-white ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}>
+                                                <Icon name="briefcase" /><span className={`truncate ${labelHidden}`}>{locale === 'bn' && c.name_bn ? c.name_bn : c.name}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                    {active.filter(() => !(g.group === 'education_workspace' && !useWs && wsCompanies.length)).map((item) => {
                                         const text = t(`nav.${item.key}` as MessageKey);
                                         return (
                                             <li key={item.key}>
