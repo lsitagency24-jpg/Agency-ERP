@@ -376,6 +376,11 @@ return [
         ['group' => 'overview', 'items' => [
             ['key' => 'dashboard', 'path' => 'HOME', 'permission' => null, 'status' => 'implemented'],
         ]],
+        ['group' => 'organization', 'items' => [
+            ['key' => 'companies', 'path' => '/companies', 'permission' => 'organization.company.view', 'status' => 'implemented'],
+            ['key' => 'branches', 'path' => '/branches', 'permission' => 'organization.branch.view', 'status' => 'implemented'],
+            ['key' => 'business_types', 'path' => '/business-types', 'permission' => 'organization.business_type.view', 'status' => 'implemented'],
+        ]],
         ['group' => 'accounting', 'items' => [
             ['key' => 'simple_overview', 'path' => '/accounts', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
             ['key' => 'fin_income', 'path' => '/finance/income', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
@@ -413,11 +418,6 @@ return [
             ['key' => 'user_management', 'path' => '/users', 'permission' => 'identity.user.view', 'status' => 'implemented'],
             ['key' => 'roles_permissions', 'path' => '/roles', 'permission' => 'access.role.view', 'status' => 'implemented'],
             ['key' => 'active_sessions', 'path' => '/sessions', 'permission' => 'identity.session.view', 'status' => 'implemented'],
-        ]],
-        ['group' => 'organization', 'items' => [
-            ['key' => 'companies', 'path' => '/companies', 'permission' => 'organization.company.view', 'status' => 'implemented'],
-            ['key' => 'branches', 'path' => '/branches', 'permission' => 'organization.branch.view', 'status' => 'implemented'],
-            ['key' => 'business_types', 'path' => '/business-types', 'permission' => 'organization.business_type.view', 'status' => 'implemented'],
         ]],
         ['group' => 'operations', 'items' => [
             ['key' => 'students_courses', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],

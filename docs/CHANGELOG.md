@@ -5,6 +5,8 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Sidebar order: Organization (Companies, Branches, Business Types) now sits right under Dashboard. Only the menu order changed; items, links and permissions are the same.
+
 ### Sidebar colour retune: violet glass matching the dashboard, grouped sections, smoother motion (NOT deployed)
 - CSS only (`.sb-glass` in `app.css`): light = soft lavender glass, dark = deep indigo glass, violet accent; each open group sits in a soft panel; smooth hover, active and collapse transitions (off for reduced-motion).
 
