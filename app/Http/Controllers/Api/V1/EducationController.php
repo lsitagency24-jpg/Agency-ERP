@@ -54,6 +54,7 @@ class EducationController extends Controller
             }
             $out[] = ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn,
                 'can_manage_categories' => $this->access->can('education.category.manage', $c->id), 'can_manage_courses' => $this->access->can('education.course.manage', $c->id),
+                'can_manage_students' => $this->access->can('education.student.manage', $c->id) || $this->access->branchIds('education.student.manage') !== [],
                 'can_manage_batches' => $this->access->can('education.batch.manage', $c->id) || $this->access->branchIds('education.batch.manage') !== [],
                 'branches' => Branch::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('name')->get()->map(fn ($b) => ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn])->values(),
                 'categories' => CourseCategory::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get()->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn])->values(),

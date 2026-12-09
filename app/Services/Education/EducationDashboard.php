@@ -73,13 +73,14 @@ class EducationDashboard
         })->values();
 
         $planned = ['state' => 'planned'];
+        $students = fn () => \App\Models\Student::query()->where('company_id', $c->id)->when($branch, fn ($q) => $q->where('branch_id', $branch->id));
         $crm = $this->crmBlock($c, $branch);
 
         return [
             'company' => ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn],
             'branch' => $branch ? ['id' => $branch->uuid, 'name' => $branch->name, 'name_bn' => $branch->name_bn] : null,
             'cards' => [
-                'students_total' => $planned, 'admissions_today' => $planned,
+                'students_total' => ['state' => 'count', 'value' => $students()->where('status', 'active')->count()], 'admissions_today' => ['state' => 'count', 'value' => $students()->where('admission_date', $today)->count()],
                 'leads_total' => $crm ? ['state' => 'count', 'value' => $crm['metrics']['total']] : $planned, 'leads_today' => $crm ? ['state' => 'count', 'value' => $crm['metrics']['today']] : $planned,
                 'collection_total' => ['state' => 'ok', 'value' => $all['collected']],
                 'due_total' => ['state' => 'ok', 'value' => $all['dues']],
