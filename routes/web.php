@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
+use App\Http\Controllers\Api\V1\SimpleAccountsController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySettingsController;
 use App\Http\Controllers\Api\V1\ModuleController;
@@ -41,6 +42,15 @@ Route::prefix('api/v1')->group(function () {
             Route::get('/preferences', [CeoOverviewController::class, 'preferences']);
             Route::put('/preferences', [CeoOverviewController::class, 'savePreferences'])->middleware('throttle:30,1');
             Route::delete('/preferences', [CeoOverviewController::class, 'resetPreferences'])->middleware('throttle:30,1');
+        });
+        // Simple income / expense accounts (company-scoped by the models; writes re-check the exact company).
+        Route::prefix('simple-accounts')->middleware('permission:simple.entry.view')->group(function () {
+            Route::get('/summary', [SimpleAccountsController::class, 'summary'])->middleware('throttle:60,1');
+            Route::get('/options', [SimpleAccountsController::class, 'options']);
+            Route::get('/entries', [SimpleAccountsController::class, 'entries'])->middleware('throttle:60,1');
+            Route::post('/entries', [SimpleAccountsController::class, 'store'])->middleware('throttle:60,1');
+            Route::post('/entries/{uuid}/payments', [SimpleAccountsController::class, 'pay'])->middleware('throttle:60,1');
+            Route::post('/entries/{uuid}/void', [SimpleAccountsController::class, 'void'])->middleware('throttle:30,1');
         });
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->middleware('permission:dashboard.ceo.view,dashboard.admin.view,dashboard.manager.view,dashboard.employee.view');

@@ -12,6 +12,9 @@ use App\Services\Accounting\BookAccess;
 use App\Services\Overview\Providers\AccountingOverviewProvider;
 use App\Services\Overview\Providers\ManagerOverviewProvider;
 use App\Services\Overview\Providers\SectorProvider;
+use App\Services\SimpleAccounts\SimpleAccountsService;
+use App\Models\SimpleEntry;
+use App\Models\SimplePayment;
 use App\Support\Access\AccessService;
 use App\Support\Money;
 use Illuminate\Support\Facades\Cache;
@@ -27,7 +30,7 @@ class CeoOverviewService
 
     public function __construct(
         private AccessService $access, private BookAccess $books,
-        private AccountingOverviewProvider $accounting, private ManagerOverviewProvider $managers,
+        private AccountingOverviewProvider $accounting, private ManagerOverviewProvider $managers, private SimpleAccountsService $simple,
     ) {
         foreach (config('overview.sectors') as $key => $def) {
             $this->sectors[$key] = new SectorProvider($key, $def['module'], $def['metrics']);
@@ -48,7 +51,7 @@ class CeoOverviewService
     /** Changes whenever accounting data or the company list changes, so cached figures are never stale for long. */
     private function fingerprint(): string
     {
-        return JournalEntry::query()->max('id').'|'.JournalEntry::query()->max('updated_at').'|'.AccountingBook::query()->max('updated_at')
+        return SimpleEntry::query()->max('updated_at').'|'.SimpleEntry::query()->count().'|'.SimplePayment::query()->max('id').'|'.JournalEntry::query()->max('id').'|'.JournalEntry::query()->max('updated_at').'|'.AccountingBook::query()->max('updated_at')
             .'|'.AccessService::runAsSystem(fn () => Company::query()->max('updated_at').'|'.Company::query()->count().'|'.Branch::query()->count());
     }
 
@@ -76,6 +79,11 @@ class CeoOverviewService
         if ($this->wants($sections, 'leads') || $this->wants($sections, 'lead_sources')) {
             $out['leads'] = $this->leads($companies, $enabled);
             $out['lead_sources'] = $this->leadSources($out['leads']['availability']);
+        }
+        if ($this->wants($sections, 'financials') || $this->wants($sections, 'companies')) {
+            $out['simple'] = $this->access->hasAnywhere('simple.entry.view')
+                ? ['availability' => 'available'] + $this->simple->summary($f, $f->category)
+                : ['availability' => 'restricted', 'amounts' => null, 'by_company' => [], 'by_category' => []];
         }
         $financial = null;
         if ($this->wants($sections, 'financials') || $this->wants($sections, 'companies') || $this->wants($sections, 'branches')) {

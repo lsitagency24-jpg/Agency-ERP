@@ -232,3 +232,8 @@ html:lang(bn) .t-page, html:lang(bn) .t-kpi { letter-spacing: 0; }
 .ov-co-tiles dd { margin: 0.1rem 0 0; font-size: 0.9rem; color: var(--accent); }
 .ov-co-foot { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 1rem; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); }
 .ov-co-foot a { font-weight: 600; color: var(--accent); }
+
+/* Simple accounts */
+.sa-chip { padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: var(--surface-2); color: var(--fg, inherit); border: 1px solid var(--border); }
+.sa-chip:hover { border-color: var(--primary); }
+.sa-chip.is-on { background: #166534; color: #fff; border-color: #166534; }
