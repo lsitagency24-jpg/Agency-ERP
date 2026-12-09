@@ -5,6 +5,9 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### CEO dashboard glass look (LSIT-UI-001, visual only, NOT deployed)
+- Only `/ceo` changed: the page is wrapped in `.ceo-glass` (DashboardPage, CEO variant only) and styled by scoped CSS in `app.css` (pastel light background, frosted cards, soft shadows; dark glass variant). Sidebar, top bar, other pages, routes, API, database and logic untouched. Screenshots: `docs/screenshots/ceo-glass/`.
+
 ### Phase 05 — Smart Income, Expense & Transaction Management (v0.5.0, sandbox build, NOT deployed)
 - Built on the live Simple Accounts tables (owner decision A-P5-1). Additive migration `2026_12_15_000001`: `simple_categories`, `simple_accounts`, `simple_attachments`, `simple_recurring`, `simple_sequences`, `simple_status_history`; new columns on `simple_entries` and `simple_payments`.
 - Dynamic income/expense categories with one level of subcategories, English + Bangla names, archive instead of delete. Per-company editable starter categories and a "Cash in Hand" account are seeded by `lsit:setup`.

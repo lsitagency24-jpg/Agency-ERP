@@ -40,7 +40,7 @@ export default function DashboardPage({ variant }: { variant: 'ceo' | 'admin' | 
     const shortcuts = quick.filter((q) => !q.primary);
 
     return (
-        <>
+        <div className={variant === 'ceo' ? 'ceo-glass' : undefined}>
             <PageHeader
                 title={t(`dash.title.${variant}` as MessageKey)}
                 description={`${t('dash.subtitle')} ${t('dash.scope', { scope: company ? localName(company, locale) : t('dash.scopeAll') })}`}
@@ -204,6 +204,6 @@ export default function DashboardPage({ variant }: { variant: 'ceo' | 'admin' | 
                     )}
                 </div>
             )}
-        </>
+        </div>
     );
 }
