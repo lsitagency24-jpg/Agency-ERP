@@ -1,7 +1,7 @@
 import { DataTable } from '@/components/DataTable';
 import { EmptyState, ErrorState, Notice, Skeleton } from '@/components/States';
 import { Icon } from '@/components/Icons';
-import { Button, Card, DateInput, SectionHeading, SelectInput, StatusBadge } from '@/components/ui';
+import { Button, Card, DateInput, SelectInput, StatusBadge } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { formatDateTime, formatNumber, localName } from '@/lib/format';
 import { groupMoney } from '@/lib/money';
@@ -54,19 +54,26 @@ function Unavailable({ a, text }: { a: Avail; text: string }) {
     );
 }
 
-function Stat({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) {
+const TONES: Record<string, string> = { revenue: '#059669', expense: '#e11d48', profit: '#4f46e5', cash: '#0d9488', hold: '#d97706', lead: '#2563eb', neutral: '#64748b' };
+const FIN_TONE: Record<string, string> = { revenue: 'revenue', other_income: 'revenue', expenses: 'expense', net_profit: 'profit', receivables: 'lead', payables: 'hold', cash: 'cash', bank: 'cash', mfs: 'cash', customer_advances: 'hold', govt_fees: 'hold', client_funds: 'hold' };
+
+function Stat({ label, children, testId, tone = 'neutral' }: { label: string; children: React.ReactNode; testId?: string; tone?: string }) {
     return (
-        <div className="min-w-0 rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow)]">
-            <p className="text-sm font-medium text-muted">{label}</p>
+        <div className="ov-stat" style={{ ['--accent' as string]: TONES[tone] ?? TONES.neutral }}>
+            <p className="ov-stat-label">{label}</p>
             <p className="t-kpi tnum mt-2 break-words" data-testid={testId}>{children}</p>
         </div>
     );
 }
 
 export default function OverviewSection() {
-    const { t, locale, can, toast } = useApp();
+    const { t, locale, can, toast, me, setContext } = useApp();
     const nav = useNavigate();
-    const [filters, setFilters] = useState<FilterState>(loadFilters);
+    const [stored, setFilters] = useState<FilterState>(loadFilters);
+    // Company and branch follow the header selector (one shared scope), so changing either place updates both.
+    const ctxCompany = me?.context.company_id ?? '';
+    const ctxBranch = me?.context.branch_id ?? '';
+    const filters = useMemo<FilterState>(() => ({ ...stored, company: ctxCompany, branch: ctxBranch }), [stored, ctxCompany, ctxBranch]);
     const [options, setOptions] = useState<Options | null>(null);
     const [prefs, setPrefs] = useState<Prefs | null>(null);
     const [data, setData] = useState<Overview | null>(null);
@@ -92,16 +99,17 @@ export default function OverviewSection() {
                 // A stale or invalid filter (for example a removed branch) is cleared instead of failing the page.
                 setFilters(emptyFilters);
                 localStorage.removeItem(FKEY);
+                void setContext(null, null);
                 toast('info', t('ov.err.filter'));
             } else setError(err);
         } finally {
             inflight.current = false;
             setLoading(false);
         }
-    }, [t, toast]);
+    }, [t, toast, setContext]);
 
     useEffect(() => {
-        localStorage.setItem(FKEY, JSON.stringify(filters));
+        localStorage.setItem(FKEY, JSON.stringify({ ...filters, company: '', branch: '' }));
         void load();
     }, [filters, load, rev]);
 
@@ -125,7 +133,11 @@ export default function OverviewSection() {
         };
     }, [every, load]);
 
-    const set = (patch: Partial<FilterState>) => setFilters((f) => ({ ...f, ...patch }));
+    const set = (patch: Partial<FilterState>) => {
+        const { company, branch, ...rest } = patch;
+        if (Object.keys(rest).length) setFilters((f) => ({ ...f, ...rest }));
+        if (company !== undefined || branch !== undefined) void setContext((company ?? filters.company) || null, branch !== undefined ? branch || null : company !== undefined ? null : filters.branch || null);
+    };
     const branches = useMemo(() => (options?.branches ?? []).filter((b) => !filters.company || b.company === filters.company), [options, filters.company]);
     const nm = (x: { name: string; name_bn: string | null }) => localName(x, locale);
 
@@ -172,7 +184,7 @@ export default function OverviewSection() {
             <div>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-6" data-testid="lead-cards">
                     {Object.keys(data.leads.metrics).slice(0, detailed ? 11 : 6).map((k) => (
-                        <Stat key={k} label={t(`ov.lead.${k}` as MessageKey)}>{data.leads?.metrics[k] === null ? <span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span> : formatNumber(data.leads!.metrics[k] as number, locale)}</Stat>
+                        <Stat key={k} tone="lead" label={t(`ov.lead.${k}` as MessageKey)}>{data.leads?.metrics[k] === null ? <span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span> : formatNumber(data.leads!.metrics[k] as number, locale)}</Stat>
                     ))}
                 </div>
                 <div className="mt-3"><Unavailable a={data.leads.availability} text={t('ov.leads.none')} /></div>
@@ -200,9 +212,9 @@ export default function OverviewSection() {
                     <Unavailable a={fin.availability} text={fin.availability === 'restricted' ? t('ov.fin.restricted') : t('ov.fin.none')} />
                 ) : (
                     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        {finKeys.slice(0, detailed ? 12 : 8).map((k) => <Stat key={k} label={t(`ov.fin.${k}` as MessageKey)} testId={`fin-${k}`}><Money v={fin.amounts![k]} /></Stat>)}
-                        <Stat label={t('ov.fin.collection')}><span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span></Stat>
-                        <Stat label={t('ov.fin.treasury')}>
+                        {finKeys.slice(0, detailed ? 12 : 8).map((k) => <Stat key={k} tone={FIN_TONE[k]} label={t(`ov.fin.${k}` as MessageKey)} testId={`fin-${k}`}><Money v={fin.amounts![k]} /></Stat>)}
+                        <Stat tone="neutral" label={t('ov.fin.collection')}><span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span></Stat>
+                        <Stat tone="cash" label={t('ov.fin.treasury')}>
                             {fin.central_treasury.amounts ? <Money v={fin.central_treasury.amounts.cash_total} /> : <span className="text-base font-medium text-muted">{t(fin.central_treasury.availability === 'not_applicable' ? 'ov.a.not_applicable' : 'ov.a.not_configured')}</span>}
                         </Stat>
                     </div>
@@ -324,9 +336,10 @@ export default function OverviewSection() {
 
     return (
         <section aria-label={t('ov.title')} className="space-y-5" data-testid="ceo-overview">
+            <div className="ov-hero" data-testid="filter-bar" role="search" aria-label={t('ov.f.range')}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="t-h2">{t('ov.title')}</h2>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                <h2 className="ov-hero-title">{t('ov.title')}</h2>
+                <div className="flex flex-wrap items-center gap-2 text-xs ov-hero-meta">
                     {data && <span data-testid="last-updated">{t('ov.updated', { time: updated })}</span>}
                     <span>· {t('ov.auto', { n: data?.meta.refresh_seconds ?? 60 })}</span>
                     <Button variant="secondary" loading={loading} onClick={() => void load(true)}>{t('ov.refresh')}</Button>
@@ -335,56 +348,57 @@ export default function OverviewSection() {
                 </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow)]" role="search" aria-label={t('ov.f.range')} data-testid="filter-bar">
+            <div className="ov-filters">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label className="text-xs font-medium text-muted">{t('ov.f.range')}
+                    <label className="ov-field">{t('ov.f.range')}
                         <SelectInput value={filters.range} onChange={(e) => set({ range: e.target.value })} data-testid="range-select">
                             {(options?.ranges ?? ['today', 'yesterday', 'this_week', 'this_month', 'previous_month', 'this_year', 'all_time', 'custom']).map((r) => <option key={r} value={r}>{t(`ov.range.${r}` as MessageKey)}</option>)}
                         </SelectInput>
                     </label>
                     {filters.range === 'custom' && (
                         <>
-                            <label className="text-xs font-medium text-muted">{t('ov.f.from')}<DateInput value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
-                            <label className="text-xs font-medium text-muted">{t('ov.f.to')}<DateInput value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
+                            <label className="ov-field">{t('ov.f.from')}<DateInput value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} /></label>
+                            <label className="ov-field">{t('ov.f.to')}<DateInput value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
                         </>
                     )}
-                    <label className="text-xs font-medium text-muted">{t('ov.f.company')}
+                    <label className="ov-field">{t('ov.f.company')}
                         <SelectInput value={filters.company} onChange={(e) => set({ company: e.target.value, branch: '' })} data-testid="company-select">
                             <option value="">{t('ov.f.all')}</option>
                             {(options?.companies ?? []).map((c) => <option key={c.id} value={c.id}>{nm(c)}</option>)}
                         </SelectInput>
                     </label>
-                    <label className="text-xs font-medium text-muted">{t('ov.f.branch')}
+                    <label className="ov-field">{t('ov.f.branch')}
                         <SelectInput value={filters.branch} onChange={(e) => set({ branch: e.target.value })}>
                             <option value="">{t('ov.f.all')}</option>
                             {branches.map((b) => <option key={b.id} value={b.id}>{nm(b)}</option>)}
                         </SelectInput>
                     </label>
-                    <label className="text-xs font-medium text-muted">{t('ov.f.type')}
+                    <label className="ov-field">{t('ov.f.type')}
                         <SelectInput value={filters.business_type} onChange={(e) => set({ business_type: e.target.value })}>
                             <option value="">{t('ov.f.all')}</option>
                             {(options?.business_types ?? []).map((b) => <option key={b.code} value={b.code}>{nm(b)}</option>)}
                         </SelectInput>
                     </label>
-                    <label className="text-xs font-medium text-muted">{t('ov.f.manager')}
+                    <label className="ov-field">{t('ov.f.manager')}
                         <SelectInput value={filters.manager} onChange={(e) => set({ manager: e.target.value })}>
                             <option value="">{t('ov.f.all')}</option>
                             {(options?.managers ?? []).map((m) => <option key={m.id} value={m.id}>{nm(m)}</option>)}
                         </SelectInput>
                     </label>
-                    <label className="text-xs font-medium text-muted">{t('ov.f.category')}
+                    <label className="ov-field">{t('ov.f.category')}
                         <SelectInput disabled aria-describedby="na-cat"><option>{t('ov.f.notApplicable')}</option></SelectInput>
                     </label>
-                    <label className="text-xs font-medium text-muted">{t('ov.f.source')}
+                    <label className="ov-field">{t('ov.f.source')}
                         <SelectInput disabled aria-describedby="na-src"><option>{t('ov.f.notApplicable')}</option></SelectInput>
                     </label>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs ov-hero-meta">
                     <details><summary className="cursor-pointer font-medium">{t('ov.basis')}</summary>
                         <ul className="mt-1 list-disc space-y-0.5 pl-5"><li>{t('ov.basis.period')}</li><li>{t('ov.basis.balance')}</li><li>{t('ov.basis.backlog')}</li></ul>
                     </details>
-                    <button type="button" className="font-medium text-link hover:underline" onClick={() => setFilters(emptyFilters)}>{t('ov.f.clear')}</button>
+                    <button type="button" className="ov-clear font-semibold underline underline-offset-2" onClick={() => { setFilters(emptyFilters); void setContext(null, null); }}>{t('ov.f.clear')}</button>
                 </div>
+            </div>
             </div>
 
             {customize && prefs && (
@@ -414,8 +428,8 @@ export default function OverviewSection() {
             )}
             {error && data && <Notice tone="warning">{t('ov.err.title')}</Notice>}
             {data && visible.map((s) => body[s] ? (
-                <section key={s} aria-label={t(`ov.s.${s}` as MessageKey)} data-section={s}>
-                    <SectionHeading>{t(`ov.s.${s}` as MessageKey)}</SectionHeading>
+                <section key={s} aria-label={t(`ov.s.${s}` as MessageKey)} data-section={s} className="ov-section">
+                    <h3 className="ov-h">{t(`ov.s.${s}` as MessageKey)}</h3>
                     {body[s]}
                 </section>
             ) : null)}
