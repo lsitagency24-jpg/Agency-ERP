@@ -5,6 +5,10 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Sidebar glass look + automatic page refresh after a deploy (NOT deployed)
+- Sidebar restyled only visually (floating rounded glass panel, warm orange accent, light and dark, collapsed rail). Same menu items, links and behaviour. CSS block `.sb-glass` in `app.css`.
+- Stale-file fix: the page shell is sent with `Cache-Control: no-cache`, hashed build files are cached for a year (`public/.htaccess`), `theme-init.js` carries a build id, and the page checks `/api/v1/build` when the tab is focused (and every 5 minutes) and reloads itself after a new deploy (waits while a dialog is open). Test: `BuildSyncTest`.
+
 ### Phase 06 step 1 — Customers, invoices, customer payments, receivables (v0.6.0-step1, sandbox, NOT deployed)
 - Owner decisions: built on Simple Accounts (A-P6-1), delivered in three steps. This is step 1 only. Supplier bills, credit notes, refunds, fund transfers, treasury and owner investment/withdrawal are NOT built yet.
 - Additive migration `2026_12_16_000001`: `financial_parties`, `invoices`, `invoice_items`, `receipts`, `receipt_allocations`.

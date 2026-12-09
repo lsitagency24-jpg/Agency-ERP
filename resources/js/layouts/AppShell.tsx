@@ -67,7 +67,7 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
             {mobileOpen && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={onClose} aria-hidden="true" />}
             <aside
                 id="sidebar"
-                className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-navy text-sidebar-fg transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:transition-[width] ${
+                className={`sb-glass fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-navy text-sidebar-fg transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:transition-[width] ${
                     mobileOpen ? 'translate-x-0' : '-translate-x-full'
                 } ${collapsed ? 'sidebar-collapsed lg:w-[72px]' : 'lg:w-[248px]'}`}
             >
@@ -119,8 +119,8 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
                                                 >
                                                     {({ isActive }) => (
                                                         <>
-                                                            {isActive && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[#818cf8]" aria-hidden="true" />}
-                                                            <Icon name={navIcon[item.key] ?? 'info'} className={isActive ? 'text-[#a5b4fc]' : ''} />
+                                                            {isActive && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--sb-accent)]" aria-hidden="true" />}
+                                                            <Icon name={navIcon[item.key] ?? 'info'} className={isActive ? 'text-[var(--sb-accent)]' : ''} />
                                                             <span className={`truncate ${labelHidden}`}>{text}</span>
                                                         </>
                                                     )}

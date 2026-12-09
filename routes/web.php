@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Route;
 // REST API. It runs inside the web middleware group on purpose: secure session
 // cookie + CSRF protection (no tokens stored in the browser).
 Route::prefix('api/v1')->group(function () {
+    // Public and cheap: lets an open page notice that a newer build was deployed.
+    Route::get('/build', fn () => response()->json(['build' => \App\Support\BuildId::get()]));
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
     Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
