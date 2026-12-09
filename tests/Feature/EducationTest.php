@@ -46,11 +46,13 @@ class EducationTest extends TestCase
             'start_date' => '2026-02-01', 'expected_end_date' => '2026-05-01', 'class_days' => ['sat', 'mon'], 'class_time_start' => '10:00', 'class_time_end' => '12:00', 'capacity' => '30']);
     }
 
-    public function test_initial_categories_exist_only_for_the_institute_and_are_editable(): void
+    public function test_initial_categories_exist_only_for_authorised_education_companies_and_are_editable(): void
     {
         $names = collect($this->getJson(self::API.'/categories?company='.$this->co())->assertOk()->json('data'))->pluck('name')->sort()->values()->all();
         $this->assertSame(['Digital Marketing', 'Graphics Design', 'Microsoft Office', 'Other Courses'], $names);
-        $this->assertSame(0, CourseCategory::withoutGlobalScopes()->where('company_id', $this->company('MOBILE-POINT')->id)->count());
+        $mp = CourseCategory::withoutGlobalScopes()->where('company_id', $this->company('MOBILE-POINT')->id)->pluck('name')->sort()->values()->all();
+        $this->assertSame(['Mobile Servicing', 'Other Courses', 'Practical Training', 'Software and Flashing'], $mp);
+        $this->assertSame(0, CourseCategory::withoutGlobalScopes()->where('company_id', $this->company('LSIT-AGENCY')->id)->count());
         $id = $this->cat('Graphics Design');
         $this->putJson(self::API."/categories/$id", ['name' => 'Graphic Design', 'name_bn' => 'গ্রাফিক ডিজাইন'])->assertOk()->assertJsonPath('data.name', 'Graphic Design');
         $this->postJson(self::API.'/categories', ['company' => $this->co(), 'name' => 'Graphic Design'])->assertStatus(409)->assertJsonPath('code', 'duplicate');

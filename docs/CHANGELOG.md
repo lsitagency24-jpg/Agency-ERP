@@ -5,6 +5,11 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Mobile Point education workspace authorised and seeded (NOT deployed)
+- Owner authorised Mobile Point as the second education company (same engine as Life Support IT). Four editable starter categories are seeded for it (Mobile Servicing, Practical Training, Software and Flashing, Other Courses) by the idempotent `lsit:setup`.
+- No new tables, no code-path change. Dashboard, courses, batches and CEO overview already work per company. Admission, students, attendance, exams and certificates stay planned for both companies.
+- Test: `EducationTest` category test now covers Mobile Point and checks other companies get none.
+
 ### Sidebar: Deep Navy + Royal Purple, readability upgrade (CSS only, NOT deployed)
 - Only `resources/css/app.css` changed (`.sb-glass`). No backend, API, route, permission, menu or script change.
 - Solid navy (#111827 with a subtle gradient), no blur or transparency; group panels #1C2538; active item #6945D8 with white text; text #F1F5F9; headings #A5B4D3; icons #C4B5FD; hover #293449; borders #344158; planned items #9CA9BE with a Planned badge.

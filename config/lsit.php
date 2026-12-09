@@ -165,9 +165,10 @@ return [
     ],
 
     // Editable starting course categories, seeded only for the listed company codes and only while the company has none.
-    // Mobile Point is deliberately absent: the owner must authorise its education workspace first.
+    // Mobile Point was authorised by the owner on 2026-12-10 (same education engine as Life Support IT).
     'education_templates' => [
-        'categories' => ['LSIT-IT' => ['Microsoft Office' => 'মাইক্রোসফট অফিস', 'Graphics Design' => 'গ্রাফিক্স ডিজাইন', 'Digital Marketing' => 'ডিজিটাল মার্কেটিং', 'Other Courses' => 'অন্যান্য কোর্স']],
+        'categories' => ['LSIT-IT' => ['Microsoft Office' => 'মাইক্রোসফট অফিস', 'Graphics Design' => 'গ্রাফিক্স ডিজাইন', 'Digital Marketing' => 'ডিজিটাল মার্কেটিং', 'Other Courses' => 'অন্যান্য কোর্স'],
+            'MOBILE-POINT' => ['Mobile Servicing' => 'মোবাইল সার্ভিসিং', 'Practical Training' => 'ব্যবহারিক প্রশিক্ষণ', 'Software and Flashing' => 'সফটওয়্যার ও ফ্ল্যাশিং', 'Other Courses' => 'অন্যান্য কোর্স']],
     ],
 
     // Default module templates per business type (editable in the app; this only seeds empty templates).

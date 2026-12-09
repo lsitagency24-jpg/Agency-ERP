@@ -139,7 +139,7 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P10A-2: the workspace is an extra sidebar mode, not a replacement. The global sidebar gains one entry; `/education/*` shows the company menu. Planned items are disabled and never linkable.
 - A-P10A-3: dashboard collection and due are company-wide (Simple Accounts) until admission links invoices to courses; the page says so.
 - A-P10A-4: course fee changes never alter past invoices; later admission phases must keep their own fee snapshot.
-- A-P10A-5 (Unresolved, owner): Mobile Point already has the education modules switched on from its template; its workspace works as soon as a user there holds education permissions. Confirm whether to switch it off until you authorise it.
+- A-P10A-5 (Resolved 2026-12-10, owner asked for the matching sector to be made ready: Mobile Point is authorised and gets its own starter categories). Original note: Mobile Point already has the education modules switched on from its template; its workspace works as soon as a user there holds education permissions. Confirm whether to switch it off until you authorise it.
 - A-P10A-6: Phase 10A was started before Phase 06 steps 2-3 and Phase 07-09 by the owner's instruction. Phase 06 step 2 backend sits on branch `phase-06-step2` (unmerged, unfinished).
 
 ## Org hierarchy architecture (owner prompt LSIT-ORG-001) - permanent requirement
