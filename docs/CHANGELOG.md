@@ -5,7 +5,10 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
-### Sidebar glass look + automatic page refresh after a deploy (NOT deployed)
+### Sidebar colour retune: violet glass matching the dashboard, grouped sections, smoother motion (NOT deployed)
+- CSS only (`.sb-glass` in `app.css`): light = soft lavender glass, dark = deep indigo glass, violet accent; each open group sits in a soft panel; smooth hover, active and collapse transitions (off for reduced-motion).
+
+### Sidebar glass look + automatic page refresh after a deploy (live)
 - Sidebar restyled only visually (floating rounded glass panel, warm orange accent, light and dark, collapsed rail). Same menu items, links and behaviour. CSS block `.sb-glass` in `app.css`.
 - Stale-file fix: the page shell is sent with `Cache-Control: no-cache`, hashed build files are cached for a year (`public/.htaccess`), `theme-init.js` carries a build id, and the page checks `/api/v1/build` when the tab is focused (and every 5 minutes) and reloads itself after a new deploy (waits while a dialog is open). Test: `BuildSyncTest`.
 

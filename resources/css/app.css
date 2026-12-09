@@ -353,40 +353,48 @@ main:has(> .ceo-glass), main:has(.ceo-glass) {
 
 /* ---------- Sidebar: floating glass panel (visual only; markup, menu and behaviour unchanged) ---------- */
 .sb-glass {
-    --sb-accent: #f08a24;
-    --sb-strong: #fff7f0;
-    --sidebar-fg: rgb(255 237 224 / 0.78);
-    --sidebar-muted: rgb(255 226 206 / 0.5);
-    --sidebar-hover: rgb(255 255 255 / 0.09);
-    --sidebar-border: rgb(255 255 255 / 0.1);
-    background: linear-gradient(160deg, rgb(74 24 16 / 0.96), rgb(38 12 10 / 0.97) 60%, rgb(30 10 12 / 0.98));
-    border: 1px solid rgb(255 255 255 / 0.1);
-    box-shadow: 0 18px 40px rgb(30 8 4 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --sb-accent: #7c6cf0;
+    --sb-strong: #f4f1ff;
+    --sidebar-fg: rgb(226 222 250 / 0.8);
+    --sidebar-muted: rgb(200 194 240 / 0.55);
+    --sidebar-hover: rgb(255 255 255 / 0.08);
+    --sidebar-border: rgb(255 255 255 / 0.08);
+    background: linear-gradient(170deg, rgb(44 38 98 / 0.97), rgb(26 24 66 / 0.98) 55%, rgb(20 19 52 / 0.99));
+    border: 1px solid rgb(255 255 255 / 0.09);
+    box-shadow: 0 20px 44px rgb(16 12 48 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.08);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     border-radius: 0 24px 24px 0;
 }
 [data-theme='light'] .sb-glass, :root:not([data-theme='dark']) .sb-glass {
-    --sb-strong: #4a2412;
-    --sidebar-fg: rgb(92 52 34 / 0.85);
-    --sidebar-muted: rgb(110 68 48 / 0.6);
-    --sidebar-hover: rgb(255 255 255 / 0.45);
-    --sidebar-border: rgb(120 70 40 / 0.14);
-    background: linear-gradient(160deg, rgb(244 214 194 / 0.95), rgb(236 196 176 / 0.95));
-    border-color: rgb(255 255 255 / 0.6);
-    box-shadow: 0 18px 40px rgb(150 80 40 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.7);
+    --sb-accent: #5b4bdb;
+    --sb-strong: #241b5c;
+    --sidebar-fg: rgb(52 44 110 / 0.82);
+    --sidebar-muted: rgb(82 72 150 / 0.6);
+    --sidebar-hover: rgb(255 255 255 / 0.62);
+    --sidebar-border: rgb(90 76 190 / 0.12);
+    background: linear-gradient(170deg, rgb(246 243 255 / 0.96), rgb(233 228 252 / 0.95) 60%, rgb(224 232 252 / 0.95));
+    border-color: rgb(255 255 255 / 0.8);
+    box-shadow: 0 18px 40px rgb(88 72 190 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.9);
 }
 .sb-glass .text-white { color: var(--sb-strong); }
 .sb-glass .hover\:text-white:hover { color: var(--sb-strong); }
-.sb-glass .bg-primary { background: linear-gradient(135deg, #f59e3a, #e2761c); box-shadow: 0 4px 12px rgb(226 118 28 / 0.4); border-radius: 50%; }
-.sb-glass > div:first-child { border-bottom: 0; }
-.sb-glass nav a { border-radius: 14px; height: 2.6rem; }
-.sb-glass nav a[aria-current='page'] { background: var(--sidebar-hover); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.sb-glass .bg-primary { background: linear-gradient(135deg, #8b7cf6, #5b4bdb); box-shadow: 0 4px 12px rgb(91 75 219 / 0.4); border-radius: 50%; }
+.sb-glass > div:first-child { border-bottom: 0; padding-top: 6px; }
+.sb-glass nav { padding: 6px 10px 14px; scroll-behavior: smooth; }
+.sb-glass nav > div { margin-bottom: 6px; padding: 4px; border-radius: 18px; transition: background-color .25s ease; }
+.sb-glass nav > div:has(ul:not(.hidden)) { background: rgb(255 255 255 / 0.07); }
+[data-theme='light'] .sb-glass nav > div:has(ul:not(.hidden)) { background: rgb(255 255 255 / 0.4); }
+.sb-glass nav > div > button { border-radius: 12px; transition: background-color .2s ease, color .2s ease; }
+.sb-glass nav > div > button svg { transition: transform .25s ease; }
+.sb-glass nav a { border-radius: 14px; height: 2.6rem; transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.sb-glass nav a:hover { transform: translateX(2px); }
+.sb-glass nav a[aria-current='page'] { background: var(--sidebar-hover); box-shadow: 0 2px 8px rgb(60 40 160 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.12); }
 .sb-glass nav a[aria-current='page'] > span.absolute { left: 4px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; }
-.sb-glass nav button { border-radius: 12px; }
-.sb-glass nav > div + div { margin-top: 0.25rem; }
 .sb-glass nav::-webkit-scrollbar { width: 6px; }
-.sb-glass nav::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.18); border-radius: 6px; }
+.sb-glass nav::-webkit-scrollbar-thumb { background: rgb(120 110 200 / 0.3); border-radius: 6px; }
+.sb-glass { transition: width .25s ease, transform .25s ease; }
+@media (prefers-reduced-motion: reduce) { .sb-glass, .sb-glass * { transition: none !important; } }
 @media (min-width: 1024px) {
     .sb-glass { margin: 12px 0 12px 12px; height: calc(100vh - 24px); top: 12px; border-radius: 26px; }
 }
