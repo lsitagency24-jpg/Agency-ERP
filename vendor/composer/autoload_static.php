@@ -611,6 +611,7 @@ class ComposerStaticInitcda2add6397422fb1a2eb5b9207f1575
         'App\\Services\\UserAccess' => __DIR__ . '/../..' . '/app/Services/UserAccess.php',
         'App\\Services\\UserService' => __DIR__ . '/../..' . '/app/Services/UserService.php',
         'App\\Support\\Access\\AccessService' => __DIR__ . '/../..' . '/app/Support/Access/AccessService.php',
+        'App\\Support\\BuildId' => __DIR__ . '/../..' . '/app/Support/BuildId.php',
         'App\\Support\\Money' => __DIR__ . '/../..' . '/app/Support/Money.php',
         'App\\Support\\PeoplePresenter' => __DIR__ . '/../..' . '/app/Support/PeoplePresenter.php',
         'App\\Support\\Presenter' => __DIR__ . '/../..' . '/app/Support/Presenter.php',

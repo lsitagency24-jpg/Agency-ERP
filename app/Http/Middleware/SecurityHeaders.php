@@ -29,6 +29,9 @@ class SecurityHeaders
         }
         if ($request->is('api/*')) {
             $response->headers->set('Cache-Control', 'no-store, private');
+        } elseif (str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
+            // The page shell must always be re-checked so it points at the newest hashed CSS/JS files.
+            $response->headers->set('Cache-Control', 'no-cache, must-revalidate, max-age=0');
         }
 
         return $response;

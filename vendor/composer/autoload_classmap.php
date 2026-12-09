@@ -127,6 +127,7 @@ return array(
     'App\\Services\\UserAccess' => $baseDir . '/app/Services/UserAccess.php',
     'App\\Services\\UserService' => $baseDir . '/app/Services/UserService.php',
     'App\\Support\\Access\\AccessService' => $baseDir . '/app/Support/Access/AccessService.php',
+    'App\\Support\\BuildId' => $baseDir . '/app/Support/BuildId.php',
     'App\\Support\\Money' => $baseDir . '/app/Support/Money.php',
     'App\\Support\\PeoplePresenter' => $baseDir . '/app/Support/PeoplePresenter.php',
     'App\\Support\\Presenter' => $baseDir . '/app/Support/Presenter.php',
