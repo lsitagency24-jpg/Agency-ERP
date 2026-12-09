@@ -31,6 +31,20 @@ class SetupAndAuditTest extends TestCase
         $this->assertSame(0, User::query()->count());
     }
 
+    public function test_setup_promotes_planned_education_modules_and_switches_workspace_on_for_authorised_companies(): void
+    {
+        $this->seedWorld();
+        // Simulate a live database created before Phase 10A: registry rows still planned, company rows missing.
+        \Illuminate\Support\Facades\DB::table('modules')->whereIn('key', ['education', 'courses', 'batches'])->update(['status' => 'planned']);
+        $ids = \Illuminate\Support\Facades\DB::table('modules')->whereIn('key', ['education', 'courses', 'batches'])->pluck('id');
+        \Illuminate\Support\Facades\DB::table('company_modules')->whereIn('module_id', $ids)->delete();
+        $this->seedWorld();
+        $co = Company::withoutGlobalScopes()->where('code', 'LSIT-IT')->first();
+        $this->assertTrue(app(\App\Services\Education\EducationService::class)->workspaceEnabled($co));
+        $off = Company::withoutGlobalScopes()->where('code', 'DRIVING')->first();
+        $this->assertFalse(app(\App\Services\Education\EducationService::class)->workspaceEnabled($off));
+    }
+
     public function test_expense_threshold_default_is_bdt_3000_in_settings(): void
     {
         $this->seedWorld();

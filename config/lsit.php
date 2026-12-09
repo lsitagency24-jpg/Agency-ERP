@@ -165,6 +165,9 @@ return [
         ],
     ],
 
+    // Companies whose education workspace (education, courses, batches) is switched on by lsit:setup, once.
+    'education_authorised_companies' => ['LSIT-IT', 'MOBILE-POINT'],
+
     // Companies where the Education CRM (Phase 10B) is authorised by the owner. Applied once by lsit:setup; later toggles are never overridden.
     'crm_authorised_companies' => ['LSIT-IT'],
 

@@ -99,6 +99,11 @@ class SetupService
                     $module->family = $family;
                     $module->save();
                 }
+                // A module the code now ships as implemented is promoted once; it is never demoted here.
+                if ($status === 'implemented' && $module->status === 'planned') {
+                    $module->status = 'implemented';
+                    $module->save();
+                }
                 $created['modules'] += (int) $module->wasRecentlyCreated;
                 $moduleModels[$key] = $module;
             }
@@ -168,6 +173,17 @@ class SetupService
                     ['value' => $value]
                 );
                 $created['settings'] += (int) $setting->wasRecentlyCreated;
+            }
+
+            // Education workspace modules: switched on once for the owner-authorised companies (later toggles are respected).
+            foreach ((array) $cfg['education_authorised_companies'] as $code) {
+                $co = Company::query()->where('code', $code)->first();
+                foreach (['education', 'courses', 'batches'] as $mk) {
+                    $mod = $moduleModels[$mk] ?? null;
+                    if ($co && $mod && $mod->status === 'implemented') {
+                        $created['company_modules'] += (int) CompanyModule::withoutGlobalScopes()->firstOrCreate(['company_id' => $co->id, 'module_id' => $mod->id], ['is_enabled' => true, 'enabled_at' => now()])->wasRecentlyCreated;
+                    }
+                }
             }
 
             // Phase 10B: the Education CRM is switched on only for the owner-authorised companies, once (later toggles are respected).
