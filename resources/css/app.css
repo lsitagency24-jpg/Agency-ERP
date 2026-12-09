@@ -409,5 +409,6 @@ main:has(> .ceo-glass), main:has(.ceo-glass) {
 .kpi-card { position: relative; overflow: hidden; min-height: 0; padding: 0.3rem 0.65rem; border: 1px solid var(--border); border-top: 2px solid var(--tone); border-radius: 0.75rem; background: var(--surface); }
 .kpi-card::after { content: ''; position: absolute; right: -8px; top: -8px; width: 30px; height: 30px; border-radius: 9999px; background: var(--tone-soft); }
 /* every summary card has the same width, whatever the row holds */
-.kpi-grid { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.kpi-grid { display: grid; gap: 0.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .kpi-grid > button { display: block; }
