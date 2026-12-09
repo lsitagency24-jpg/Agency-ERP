@@ -195,43 +195,27 @@ html:lang(bn) .t-page, html:lang(bn) .t-kpi { letter-spacing: 0; }
 }
 @media (hover: none) { .nav-tip::after { display: none !important; } }
 
-/* ---------- CEO overview colour system (Phase 04A polish) ---------- */
-:root {
-    --ov-hero-from: #1e1b4b;
-    --ov-hero-via: #312e81;
-    --ov-hero-to: #1d4ed8;
-    --ov-panel: #f5f7ff;
-}
-[data-theme='dark'] {
-    --ov-hero-from: #0f172a;
-    --ov-hero-via: #1e1b4b;
-    --ov-hero-to: #1e3a8a;
-    --ov-panel: #0f172a;
-}
-.ov-hero {
-    border-radius: 1rem;
-    padding: 1.25rem;
-    color: #fff;
-    background: linear-gradient(120deg, var(--ov-hero-from), var(--ov-hero-via) 55%, var(--ov-hero-to));
-    box-shadow: 0 10px 30px rgb(30 27 75 / 0.25);
-}
-.ov-hero-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
-.ov-hero-meta { color: rgb(224 231 255 / 0.85); }
-.ov-hero .ov-hero-meta button:not(:disabled) { color: inherit; }
-.ov-hero button { background: rgb(255 255 255 / 0.12); color: #fff; border: 1px solid rgb(255 255 255 / 0.28); }
-.ov-hero button:hover:not(:disabled) { background: rgb(255 255 255 / 0.22); }
-.ov-filters { margin-top: 1rem; padding: 1rem; border-radius: 0.75rem; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.22); backdrop-filter: blur(4px); }
-.ov-field { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; color: rgb(224 231 255 / 0.95); }
-.ov-field select, .ov-field input { margin-top: 0.25rem; background: var(--surface); color: var(--fg, inherit); border: 1.5px solid rgb(255 255 255 / 0.55); border-radius: 0.5rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.15); }
-.ov-field select:disabled { opacity: 0.7; }
-.ov-section { padding: 1rem; border-radius: 1rem; background: var(--ov-panel); border: 1px solid var(--border); }
-.ov-h { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; font-size: 1rem; font-weight: 700; }
-.ov-h::before { content: ''; width: 5px; height: 1.1em; border-radius: 3px; background: linear-gradient(180deg, #6366f1, #2563eb); }
-.ov-stat { position: relative; min-width: 0; overflow: hidden; border-radius: 0.85rem; padding: 1rem 1rem 1rem 1.15rem; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
-.ov-stat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); }
-.ov-stat::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
-.ov-stat-label { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
-.ov-hero .ov-clear, .ov-hero .ov-clear:hover:not(:disabled) { background: transparent; border: 0; padding: 0; }
+/* ---------- CEO overview (compact, reference-style) ---------- */
+.ov-bar { border-radius: 0.9rem; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.ov-bar-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem; }
+.ov-bar-spacer { flex: 1 1 0; }
+.ov-bar-meta { font-size: 0.72rem; color: var(--muted); align-self: center; }
+.ov-field { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.ov-inline { min-width: 9.5rem; }
+.ov-field select, .ov-field input { margin-top: 0.2rem; }
+.ov-more { margin-top: 0.6rem; font-size: 0.78rem; color: var(--muted); }
+.ov-more summary { cursor: pointer; font-weight: 600; }
+.ov-section { padding: 0; }
+.ov-h { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.95rem; font-weight: 700; }
+.ov-h::before { content: ''; width: 3px; height: 1.05em; background: #dc2626; }
+.ov-stat { position: relative; min-width: 0; overflow: hidden; border-radius: 0.75rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--accent); box-shadow: var(--shadow); }
+.ov-stat::after { content: ''; position: absolute; top: -18px; right: -18px; width: 70px; height: 70px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none; }
+.ov-stat-label { order: 2; font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.ov-stat { display: flex; flex-direction: column; }
+.ov-stat .t-kpi { order: 1; margin-top: 0; font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+.ov-combined { margin-bottom: 0.75rem; padding: 1rem 1.25rem; border-radius: 0.8rem; color: #fff; background: linear-gradient(135deg, #14532d, #166534 60%, #15803d); }
+.ov-combined-title { font-size: 1.05rem; font-weight: 700; }
+.ov-combined-sub { margin-top: 0.15rem; font-size: 0.75rem; opacity: 0.85; }
 
 /* Company panels: clean tinted cards (accent per company) */
 .ov-co { border-radius: 0.9rem; overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
