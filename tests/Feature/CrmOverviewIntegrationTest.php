@@ -75,6 +75,17 @@ class CrmOverviewIntegrationTest extends TestCase
         $this->assertSame(1, $this->ov()['leads']['metrics']['awaiting_first_contact']);
     }
 
+    public function test_crm_overview_shows_leads_not_contacted_yet_and_matches_the_ceo_figure(): void
+    {
+        $id = $this->lead('01744444444', 'WhatsApp');
+        $this->lead('01755555555', 'Phone Call');
+        $u = '/api/v1/crm/overview?company='.$this->company('LSIT-IT')->uuid;
+        $this->assertSame(2, $this->getJson($u)->assertOk()->json('data.awaiting_first_contact'));
+        $this->postJson('/api/v1/crm/leads/'.$id.'/activities', ['type' => 'call', 'text' => 'Talked'])->assertCreated();
+        $this->assertSame(1, $this->getJson($u)->json('data.awaiting_first_contact'));
+        $this->assertSame(1, $this->ov()['leads']['metrics']['awaiting_first_contact']);
+    }
+
     public function test_crm_overview_lists_every_active_source_including_zero_lead_ones(): void
     {
         $this->lead('01733333333', 'Facebook / Instagram');

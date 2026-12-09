@@ -14,7 +14,7 @@ const qsOf = (o: Record<string, string | undefined>) => new URLSearchParams(Obje
 
 type Metrics = {
     total: number; new: number; today: number; active: number; hot: number; warm: number; cool: number; enrolled: number; lost: number; unassigned: number; ready_for_admission: number;
-    followups_today: number; followups_upcoming: number; followups_overdue: number; followups_overdue_leads: number; followups_completed: number; pipeline: Record<string, number>; conversion_rate: number | null;
+    followups_today: number; followups_upcoming: number; followups_overdue: number; followups_overdue_leads: number; followups_completed: number; pipeline: Record<string, number>; conversion_rate: number | null; awaiting_first_contact: number;
 };
 type Ov = { data: Metrics; sources: (Src & { leads: number })[] };
 
@@ -84,13 +84,6 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
                     <Kpi tone="warning" label={t('crm.kpi.active')} value={m.active} testId="kpi-active" />
                 </div>
             </Section>
-            <Section title={t('crm.ov.priority')}>
-                <div className="kpi-grid">
-                    <Kpi tone="danger" label={t('crm.kpi.hot')} value={m.hot} testId="kpi-hot" />
-                    <Kpi tone="warning" label={t('crm.kpi.warm')} value={m.warm} testId="kpi-warm" />
-                    <Kpi tone="info" label={t('crm.kpi.cool')} value={m.cool} testId="kpi-cool" />
-                </div>
-            </Section>
             <Section title={t('crm.ov.followups')}>
                 <div className="kpi-grid">
                     <Kpi tone="warning" label={t('crm.kpi.fuToday')} value={m.followups_today} to="/education/crm?tab=followups&view=today" testId="kpi-fu-today" />
@@ -100,6 +93,14 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
                 </div>
             </Section>
             <p className="text-xs text-muted">{t('crm.ov.note')}</p>
+            <Section title={t('crm.ov.priority')}>
+                <div className="kpi-grid">
+                    <Kpi tone="danger" label={t('crm.kpi.hot')} value={m.hot} testId="kpi-hot" />
+                    <Kpi tone="warning" label={t('crm.kpi.warm')} value={m.warm} testId="kpi-warm" />
+                    <Kpi tone="info" label={t('crm.kpi.cool')} value={m.cool} testId="kpi-cool" />
+                    <Kpi tone="primary" label={t('crm.kpi.awaiting')} value={m.awaiting_first_contact} to={L('all')} testId="kpi-awaiting" />
+                </div>
+            </Section>
             <Section title={t('crm.ov.sources')} testId="crm-sources-chart">
                 {ov.data!.sources.length === 0 ? <Card><p className="text-sm text-muted">{t('crm.none')}</p></Card> : (
                     <div className="kpi-grid">{ov.data!.sources.map((s) => (
