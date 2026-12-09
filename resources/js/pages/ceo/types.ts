@@ -26,4 +26,4 @@ export type Options = {
 export type Prefs = { sections: string[]; hidden: string[]; range: string; company: string | null; density: 'compact' | 'detailed'; collapsed: string[] };
 export type FilterState = { range: string; from: string; to: string; company: string; branch: string; business_type: string; manager: string };
 export const emptyFilters: FilterState = { range: 'this_month', from: '', to: '', company: '', branch: '', business_type: '', manager: '' };
-export const ACCENTS = ['#2563eb', '#0d9488', '#7c3aed', '#d97706', '#db2777', '#0891b2'];
+export const ACCENTS = ['#15803d', '#be123c', '#4d7c0f', '#b45309', '#9a3412', '#0f766e'];

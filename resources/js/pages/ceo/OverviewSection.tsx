@@ -226,27 +226,27 @@ export default function OverviewSection() {
             data.companies.length === 0 ? <EmptyState title={t('ov.co.empty')} icon="building" /> : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="company-panels">
                     {data.companies.map((c, i) => (
-                        <article key={c.id} className="overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow)]" style={{ borderTop: `4px solid ${ACCENTS[i % ACCENTS.length]}` }}>
-                            <header className="flex items-center gap-3 px-4 pt-3">
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white" style={{ background: ACCENTS[i % ACCENTS.length] }} aria-hidden="true">{Array.from(nm(c))[0]?.toUpperCase()}</span>
-                                <div className="min-w-0 flex-1"><h3 className="truncate text-sm font-semibold">{nm(c)}</h3><p className="truncate text-xs text-muted">{c.business_type ? nm(c.business_type) : '—'} · {c.code}</p></div>
+                        <article key={c.id} className="ov-co" style={{ ['--accent' as string]: ACCENTS[i % ACCENTS.length] }}>
+                            <header className="ov-co-head">
+                                <span className="ov-co-dot" aria-hidden="true" />
+                                <h3 className="min-w-0 flex-1 truncate">{nm(c)}</h3>
                                 <AvailBadge a={c.financial.availability} />
                             </header>
-                            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-3 text-sm">
-                                <div><dt className="text-xs text-muted">{t('ov.fin.revenue')}</dt><dd><Money v={c.financial.amounts?.revenue} strong /></dd></div>
-                                <div><dt className="text-xs text-muted">{t('ov.fin.net_profit')}</dt><dd><Money v={c.financial.amounts?.net_profit} strong /></dd></div>
-                                <div><dt className="text-xs text-muted">{t('ov.fin.expenses')}</dt><dd><Money v={c.financial.amounts?.expenses} /></dd></div>
-                                <div><dt className="text-xs text-muted">{t('ov.fin.cash_total')}</dt><dd><Money v={c.financial.amounts?.cash_total} /></dd></div>
-                                {detailed && <div><dt className="text-xs text-muted">{t('ov.fin.receivables')}</dt><dd><Money v={c.financial.amounts?.receivables} /></dd></div>}
-                                {detailed && <div><dt className="text-xs text-muted">{t('ov.fin.payables')}</dt><dd><Money v={c.financial.amounts?.payables} /></dd></div>}
-                                <div><dt className="text-xs text-muted">{t('ov.co.branches')}</dt><dd className="tnum">{formatNumber(c.branches_count, locale)}</dd></div>
-                                <div><dt className="text-xs text-muted">{t('ov.co.managers')}</dt><dd className="tnum">{c.managers.count === null ? <span className="text-muted">{t('ov.a.restricted')}</span> : formatNumber(c.managers.count, locale)}</dd></div>
-                                <div><dt className="text-xs text-muted">{t('ov.co.leads')}</dt><dd className="text-muted">{t('ov.a.not_implemented')}</dd></div>
-                                <div><dt className="text-xs text-muted">{t('ov.co.daily')}</dt><dd className="text-muted">{t('ov.a.not_implemented')}</dd></div>
+                            <ul className="ov-co-rows">
+                                <li><span>{t('ov.co.branches')}</span><b>{formatNumber(c.branches_count, locale)}</b></li>
+                                <li><span>{t('ov.co.managers')}</span><b>{c.managers.count === null ? t('ov.a.restricted') : formatNumber(c.managers.count, locale)}</b></li>
+                                <li><span>{t('ov.co.leads')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>
+                                {detailed && <li><span>{t('ov.co.daily')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>}
+                            </ul>
+                            <dl className="ov-co-tiles">
+                                <div><dt>{t('ov.fin.revenue')}</dt><dd><Money v={c.financial.amounts?.revenue} strong /></dd></div>
+                                <div><dt>{t('ov.fin.expenses')}</dt><dd><Money v={c.financial.amounts?.expenses} strong /></dd></div>
+                                <div><dt>{t('ov.fin.net_profit')}</dt><dd><Money v={c.financial.amounts?.net_profit} strong /></dd></div>
+                                <div><dt>{t('ov.fin.receivables')}</dt><dd><Money v={c.financial.amounts?.receivables} strong /></dd></div>
                             </dl>
-                            <footer className="flex items-center justify-between border-t border-border px-4 py-2.5 text-xs">
-                                <span className="text-muted">{t('ov.co.sectorNa')}</span>
-                                <Link to={c.drilldown.to} className="font-medium text-link hover:underline">{t('ov.co.view')}</Link>
+                            <footer className="ov-co-foot">
+                                <span>{c.business_type ? nm(c.business_type) : '—'}</span>
+                                <Link to={c.drilldown.to}>{t('ov.co.view')}</Link>
                             </footer>
                         </article>
                     ))}

@@ -232,3 +232,19 @@ html:lang(bn) .t-page, html:lang(bn) .t-kpi { letter-spacing: 0; }
 .ov-stat::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
 .ov-stat-label { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
 .ov-hero .ov-clear, .ov-hero .ov-clear:hover:not(:disabled) { background: transparent; border: 0; padding: 0; }
+
+/* Company panels: clean tinted cards (accent per company) */
+.ov-co { border-radius: 0.9rem; overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.ov-co-head { display: flex; align-items: center; gap: 0.55rem; padding: 0.7rem 1rem; font-size: 0.9rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.ov-co-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.ov-co-rows { list-style: none; margin: 0; padding: 0.4rem 1rem; }
+.ov-co-rows li { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0; font-size: 0.82rem; border-bottom: 1px solid var(--border); }
+.ov-co-rows li:last-child { border-bottom: 0; }
+.ov-co-rows b { min-width: 1.6rem; padding: 0.05rem 0.55rem; text-align: center; font-weight: 700; border-radius: 999px; background: var(--surface-2); }
+.ov-co-na { font-weight: 500 !important; font-size: 0.72rem; color: var(--muted); }
+.ov-co-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; padding: 0.25rem 1rem 0.9rem; }
+.ov-co-tiles > div { border-radius: 0.6rem; padding: 0.5rem 0.65rem; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.ov-co-tiles dt { font-size: 0.7rem; color: var(--muted); }
+.ov-co-tiles dd { margin: 0.1rem 0 0; font-size: 0.9rem; color: var(--accent); }
+.ov-co-foot { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 1rem; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); }
+.ov-co-foot a { font-weight: 600; color: var(--accent); }
