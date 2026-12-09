@@ -63,6 +63,9 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
     const hasEdu = (me?.navigation ?? []).some((g) => g.items.some((i) => i.key === 'edu_workspace' && i.status === 'implemented'));
     const eduCos = useFetch<{ data: { companies: { id: string; name: string; name_bn: string | null }[] } }>(hasEdu && !useWs ? '/education/options' : null, [hasEdu, useWs]);
     const wsCompanies = eduCos.data?.data.companies ?? [];
+    const allCos = useFetch<{ data: { id: string; name: string; name_bn: string | null }[] }>(hasEdu && !useWs ? '/companies' : null, [hasEdu, useWs]);
+    const readyIds = new Set(wsCompanies.map((c) => c.id));
+    const waitingCos = (allCos.data?.data ?? []).filter((c) => !readyIds.has(c.id));
     const groups: NavGroup[] = useWs ? workspace : me?.navigation ?? [];
 
     const planned = useWs ? [] : groups
@@ -134,6 +137,12 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
                                                 className={`nav-tip relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-[var(--sidebar-hover)] hover:text-white ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}>
                                                 <Icon name="briefcase" /><span className={`truncate ${labelHidden}`}>{locale === 'bn' && c.name_bn ? c.name_bn : c.name}</span>
                                             </a>
+                                        </li>
+                                    ))}
+                                    {g.group === 'education_workspace' && !useWs && waitingCos.map((c) => (
+                                        <li key={c.id} aria-disabled="true" title={t('edu.plannedHint')} data-testid="ws-planned" className={`flex h-9 items-center gap-3 px-3 text-sm text-sidebar-muted opacity-70 ${collapsed ? 'lg:hidden' : ''}`}>
+                                            <Icon name="clock" size={16} /><span className="truncate">{locale === 'bn' && c.name_bn ? c.name_bn : c.name}</span>
+                                            <span className="ml-auto shrink-0 rounded bg-[var(--sidebar-hover)] px-1.5 py-0.5 text-[10px]">{t('edu.planned')}</span>
                                         </li>
                                     ))}
                                     {active.filter(() => !(g.group === 'education_workspace' && !useWs && wsCompanies.length)).map((item) => {

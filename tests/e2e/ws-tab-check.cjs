@@ -10,6 +10,7 @@ let failed = 0; const ok = (n, p) => { if (!p) failed++; console.log((p ? 'PASS'
   await page.click('button[type=submit]'); await page.waitForURL('**/ceo'); await page.waitForLoadState('networkidle'); await page.waitForTimeout(500);
   const links = await page.$$('[data-testid=ws-company]');
   ok('CEO sidebar lists company workspace links', links.length >= 1);
+  ok('other companies listed as Planned', (await page.$$('[data-testid=ws-planned]')).length >= 1);
   ok('opens in a new tab', (await links[0].getAttribute('target')) === '_blank');
   const [tab] = await Promise.all([ctx.waitForEvent('page'), links[0].click()]);
   await tab.waitForSelector('[data-testid=edu-dashboard]'); await tab.waitForLoadState('networkidle');
