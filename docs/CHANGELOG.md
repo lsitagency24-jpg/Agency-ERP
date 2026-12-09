@@ -170,3 +170,4 @@ Not done by design: accounting, expense workflow, payroll, attendance, 2FA, emai
 
 ## Unreleased - company workspace tabs
 - CEO sidebar group "Company workspaces" lists every company whose workspace is ready; each link opens that company's own menu in a new browser tab (`?company=` picks the company; per-tab memory). Setup now promotes planned education modules and switches the workspace on for authorised companies. New sectors add their workspace the same way.
+- CRM overview: period filter (all, today, week from Saturday, month, year), serial lead list, same-width compact cards; unassigned, conversion and admission-outcome cards removed. Migration `2026_12_22_000001` archives the Website, TikTok, YouTube and Google lead sources of Life Support IT on the owner's instruction (restorable on the Lead sources tab). Same-time leads now keep entry order.
