@@ -41,6 +41,11 @@ export default function DashboardPage({ variant }: { variant: 'ceo' | 'admin' | 
 
     return (
         <div className={variant === 'ceo' ? 'ceo-glass' : undefined}>
+            {variant === 'ceo' && (
+                <p className="ceo-greet" data-testid="ceo-greeting">
+                    {t(new Date().getHours() < 12 ? 'ov.greet.morning' : new Date().getHours() < 18 ? 'ov.greet.afternoon' : 'ov.greet.evening')}{me?.user.name ? `, ${me.user.name}` : ''}!
+                </p>
+            )}
             <PageHeader
                 title={t(`dash.title.${variant}` as MessageKey)}
                 description={`${t('dash.subtitle')} ${t('dash.scope', { scope: company ? localName(company, locale) : t('dash.scopeAll') })}`}

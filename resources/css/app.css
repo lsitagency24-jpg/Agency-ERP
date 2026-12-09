@@ -308,3 +308,45 @@ main:has(> .ceo-glass), main:has(.ceo-glass) {
 :root[data-theme='dark'] .ceo-glass .ov-co-foot a,
 :root[data-theme='dark'] .ceo-glass .ov-stat .t-kpi { color: color-mix(in srgb, var(--accent) 45%, #ffffff); }
 :root[data-theme='dark'] .ceo-glass .ov-co-foot button { color: color-mix(in srgb, var(--accent) 45%, #ffffff) !important; }
+
+/* ---------- CEO dashboard layout (reference layout; scoped, visual only) ---------- */
+.ceo-greet { margin: 0 0 0.15rem; font-size: 1.05rem; font-weight: 600; color: var(--ceo-accent); }
+.ceo-glass [data-testid='ceo-overview'] { display: flex; flex-direction: column; gap: 1.25rem; }
+.ceo-glass [data-testid='ceo-overview'] > * { margin: 0 !important; order: 9; }
+.ceo-glass [data-testid='ceo-overview'] > .ov-bar { order: 0; }
+.ceo-glass [data-section='financials'] { order: 1; }
+.ceo-glass [data-section='lead_sources'] { order: 2; }
+.ceo-glass [data-section='leads'] { order: 3; }
+.ceo-glass [data-section='companies'] { order: 4; }
+.ceo-glass .ov-combined-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.9rem; margin: 0 0 0.75rem; padding: 0.7rem 1.1rem; }
+.ceo-glass .ov-combined-strip .ov-combined-sub { margin: 0; }
+.ceo-glass .ov-panel { background: var(--glass-bg); border: 1px solid var(--glass-line); border-radius: var(--radius-card); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); padding: 1.1rem 1.25rem; min-width: 0; }
+.ceo-glass .ov-panel-h { margin: 0; font-size: 1rem; font-weight: 650; color: var(--fg); }
+.ceo-glass .ov-panel-sub { margin: 0.1rem 0 0.9rem; font-size: 0.78rem; color: var(--muted); }
+.ov-perf-bars { display: flex; align-items: stretch; gap: 0.6rem; height: 200px; padding: 0 0.25rem 0.1rem; border-bottom: 1px dashed var(--border); margin-bottom: 0.5rem; }
+.ov-perf-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.ov-perf-pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.ov-bar-inc, .ov-bar-exp { display: inline-block; width: 46%; max-width: 26px; border-radius: 7px 7px 3px 3px; }
+.ov-bar-inc { background: linear-gradient(180deg, #8c79e2, #6555bd); }
+.ov-bar-exp { background: #cfc9e9; }
+:root[data-theme='dark'] .ov-bar-exp { background: rgb(169 154 244 / 0.35); }
+.ov-perf-lbl { margin-top: 0.35rem; font-size: 0.68rem; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-perf-legend { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0 0; font-size: 0.74rem; color: var(--muted); }
+.ov-perf-legend i { width: 10px; height: 10px; max-width: none; border-radius: 3px; margin-left: 0.6rem; }
+.ov-perf-legend i:first-child { margin-left: 0; }
+.ov-perf-empty { margin: 1.5rem 0; text-align: center; font-size: 0.85rem; color: var(--muted); }
+.ov-gauge { text-align: center; }
+.ov-gauge svg { width: 100%; max-width: 230px; height: auto; }
+.ov-tick { stroke: rgb(120 102 204 / 0.22); }
+:root[data-theme='dark'] .ov-tick { stroke: rgb(255 255 255 / 0.16); }
+.ov-gauge-val { margin: -3.2rem 0 0; font-size: 1.7rem; font-weight: 700; color: var(--fg); }
+.ov-gauge-sub { margin: 0; font-size: 0.78rem; color: var(--muted); }
+.ov-gauge-na { margin: 0.35rem auto 0; width: fit-content; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.72rem; background: var(--surface-2); color: var(--muted); }
+.ov-gauge-total { margin: 1rem 0 0; font-size: 0.82rem; color: var(--muted); }
+.ov-src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.7rem; list-style: none; margin: 0; padding: 0; }
+.ov-src { padding: 0.75rem 0.9rem; border-radius: 16px; background: var(--glass-bg); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
+.ov-src b { display: block; font-size: 1.25rem; font-weight: 700; color: var(--ceo-accent); }
+.ov-src span { font-size: 0.74rem; color: var(--muted); }
+.ceo-glass .ov-co-rows { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; padding: 0.55rem 1rem 0; }
+.ceo-glass .ov-co-rows li { border: 0; padding: 0.1rem 0; gap: 0.4rem; }
+.ceo-glass .ov-co-tiles { padding-top: 0.75rem; }

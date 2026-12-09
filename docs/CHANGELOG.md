@@ -5,6 +5,11 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### CEO dashboard layout from the new reference (UI only, NOT deployed)
+- `/ceo` now reads: greeting, filters, financial KPI row, Financial Performance chart (income vs expenses per company, real figures) beside a Lead Conversion gauge, lead-source tiles, lead cards, company cards. Order is done in CSS only, so the saved section order and the Customize feature keep working.
+- Honest placeholders: the lead module does not exist, so the conversion gauge and lead-source tiles show "Not implemented" and a dash, never invented numbers. No monthly series exists in the API, so the chart is per company, not per month.
+- Changed: `OverviewSection.tsx`, `DashboardPage.tsx` (greeting), `i18n/overview.ts`, scoped CSS. Sidebar, routes, API, database untouched.
+
 ### CEO dashboard glass look (LSIT-UI-001, visual only, NOT deployed)
 - Only `/ceo` changed: the page is wrapped in `.ceo-glass` (DashboardPage, CEO variant only) and styled by scoped CSS in `app.css` (pastel light background, frosted cards, soft shadows; dark glass variant). Sidebar, top bar, other pages, routes, API, database and logic untouched. Screenshots: `docs/screenshots/ceo-glass/`.
 

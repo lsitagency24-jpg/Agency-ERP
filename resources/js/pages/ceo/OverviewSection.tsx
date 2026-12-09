@@ -65,6 +65,41 @@ function Stat({ label, children, testId, tone = 'neutral' }: { label: string; ch
     );
 }
 
+function PerfChart({ rows, labels }: { rows: { id: string; name: string; income: number; expense: number }[]; labels: { income: string; expense: string; empty: string } }) {
+    const max = Math.max(0, ...rows.flatMap((r) => [r.income, r.expense]));
+    if (rows.length === 0 || max <= 0) return <p className="ov-perf-empty">{labels.empty}</p>;
+    return (
+        <div data-testid="perf-chart">
+            <div className="ov-perf-bars" role="img" aria-label={rows.map((r) => `${r.name}: ${labels.income} ${r.income}, ${labels.expense} ${r.expense}`).join('; ')}>
+                {rows.map((r) => (
+                    <div key={r.id} className="ov-perf-col" title={`${r.name}\n${labels.income}: ${r.income.toLocaleString()}\n${labels.expense}: ${r.expense.toLocaleString()}`}>
+                        <div className="ov-perf-pair">
+                            <span className="ov-bar-inc" style={{ height: `${Math.max(2, (r.income / max) * 100)}%` }} />
+                            <span className="ov-bar-exp" style={{ height: `${Math.max(2, (r.expense / max) * 100)}%` }} />
+                        </div>
+                        <span className="ov-perf-lbl">{r.name}</span>
+                    </div>
+                ))}
+            </div>
+            <p className="ov-perf-legend"><i className="ov-bar-inc" />{labels.income}<i className="ov-bar-exp" />{labels.expense}</p>
+        </div>
+    );
+}
+
+function Gauge({ title, rate, total, na }: { title: string; rate: string; total: string; na: string }) {
+    return (
+        <div className="ov-gauge" data-testid="lead-conversion">
+            <svg viewBox="0 0 200 110" aria-hidden="true">
+                {Array.from({ length: 17 }, (_, i) => <line key={i} x1="100" y1="12" x2="100" y2="26" strokeWidth="7" strokeLinecap="round" className="ov-tick" transform={`rotate(${-120 + i * 15} 100 100)`} />)}
+            </svg>
+            <p className="ov-gauge-val">—</p>
+            <p className="ov-gauge-sub">{rate}</p>
+            <p className="ov-gauge-na">{na}</p>
+            <p className="ov-gauge-total">{title}: {total}</p>
+        </div>
+    );
+}
+
 export default function OverviewSection() {
     const { t, locale, can, toast, me, setContext } = useApp();
     const nav = useNavigate();
@@ -193,32 +228,47 @@ export default function OverviewSection() {
             </div>
         ),
         lead_sources: data?.lead_sources && (
-            <Card>
-                <Unavailable a={data.lead_sources.availability} text={t('ov.src.none')} />
-                <p className="mt-3 text-xs font-medium text-muted">{t('ov.src.defaults')}</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                    {data.lead_sources.registry_defaults.map((k) => <li key={k}><StatusBadge tone="neutral">{t(`ov.src.${k}` as MessageKey)}</StatusBadge></li>)}
+            <div>
+                <ul className="ov-src-grid" data-testid="lead-source-tiles">
+                    {data.lead_sources.registry_defaults.map((k) => (
+                        <li key={k} className="ov-src"><b>—</b><span>{t(`ov.src.${k}` as MessageKey)}</span></li>
+                    ))}
                 </ul>
-            </Card>
+                <div className="mt-3"><Unavailable a={data.lead_sources.availability} text={t('ov.src.none')} /></div>
+            </div>
         ),
         financials: data?.simple && (
             <div data-testid="fin-section">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                    <div className="ov-combined !mb-0 flex flex-col justify-center">
-                        <p className="ov-combined-title">{filters.company ? nm(options?.companies.find((c) => c.id === filters.company) ?? { name: '—', name_bn: null }) : t('ov.fin.combined')}</p>
-                        <p className="ov-combined-sub">{t(`ov.range.${filters.range}` as MessageKey)}{data.meta.filters.from ? ` · ${data.meta.filters.from} → ${data.meta.filters.to}` : ''}</p>
-                    </div>
-                    {data.simple.amounts === null ? (
-                        <div className="sm:col-span-2 lg:col-span-4"><Unavailable a={data.simple.availability} text={t('ov.fin.restricted')} /></div>
-                    ) : (
-                        <>
-                            <Stat tone="revenue" label={t('sa.income')} testId="fin-income"><Money v={data.simple.amounts.collected} /></Stat>
-                            <Stat tone="expense" label={t('sa.expense')} testId="fin-expense"><Money v={data.simple.amounts.expenses} /></Stat>
-                            <Stat tone="profit" label={t('sa.profit')} testId="fin-profit"><Money v={data.simple.amounts.profit} /></Stat>
-                            <Stat tone="hold" label={t('sa.dues')} testId="fin-dues"><Money v={data.simple.amounts.dues} /></Stat>
-                        </>
-                    )}
+                <div className="ov-combined ov-combined-strip">
+                    <p className="ov-combined-title">{filters.company ? nm(options?.companies.find((c) => c.id === filters.company) ?? { name: '—', name_bn: null }) : t('ov.fin.combined')}</p>
+                    <p className="ov-combined-sub">{t(`ov.range.${filters.range}` as MessageKey)}{data.meta.filters.from ? ` · ${data.meta.filters.from} → ${data.meta.filters.to}` : ''}</p>
                 </div>
+                {data.simple.amounts === null ? (
+                    <Unavailable a={data.simple.availability} text={t('ov.fin.restricted')} />
+                ) : (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <Stat tone="revenue" label={t('sa.income')} testId="fin-income"><Money v={data.simple.amounts.collected} /></Stat>
+                        <Stat tone="expense" label={t('sa.expense')} testId="fin-expense"><Money v={data.simple.amounts.expenses} /></Stat>
+                        <Stat tone="profit" label={t('sa.profit')} testId="fin-profit"><Money v={data.simple.amounts.profit} /></Stat>
+                        <Stat tone="hold" label={t('sa.dues')} testId="fin-dues"><Money v={data.simple.amounts.dues} /></Stat>
+                    </div>
+                )}
+                {data.simple.amounts && (
+                    <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                        <div className="ov-panel lg:col-span-2">
+                            <h4 className="ov-panel-h">{t('ov.perf.title')}</h4>
+                            <p className="ov-panel-sub">{t('ov.perf.sub')}</p>
+                            <PerfChart
+                                labels={{ income: t('ov.perf.income'), expense: t('ov.perf.expense'), empty: t('ov.perf.empty') }}
+                                rows={(data.companies ?? []).map((c) => ({ id: c.id, name: nm(c), income: Number(simpleOf(c.id)?.collected ?? 0), expense: Number(simpleOf(c.id)?.expenses ?? 0) }))}
+                            />
+                        </div>
+                        <div className="ov-panel">
+                            <h4 className="ov-panel-h">{t('ov.conv.title')}</h4>
+                            <Gauge title={t('ov.conv.total')} rate={t('ov.conv.rate')} total="—" na={t('ov.a.not_implemented')} />
+                        </div>
+                    </div>
+                )}
                 {data.simple.amounts && (data.simple.pending_requests || data.simple.amounts.held) && (
                     <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" data-testid="fin-extra">
                         {data.simple.pending_requests && <span data-testid="fin-pending">{t('fin.dash.pending')}: <strong>{data.simple.pending_requests.count}</strong> (<Money v={data.simple.pending_requests.total} />){data.simple.pending_requests.count > 0 && canSimple && <button type="button" className="ml-2 text-link hover:underline" onClick={() => go('/finance/expenses')}>{t('fin.expenses.title')}</button>}</span>}
