@@ -82,10 +82,10 @@ return [
         'migration' => ['Import and Export', 'ইমপোর্ট ও এক্সপোর্ট', false, 'planned', 16, 'common'],
         'devices' => ['Office Devices', 'অফিস ডিভাইস', false, 'planned', 18, 'common'],
         // Education
-        'education' => ['Education Management', 'শিক্ষা ব্যবস্থাপনা', false, 'planned', 10, 'education'],
+        'education' => ['Education Management', 'শিক্ষা ব্যবস্থাপনা', false, 'implemented', 10, 'education'],
         'students' => ['Students', 'শিক্ষার্থী', false, 'planned', 10, 'education'],
-        'courses' => ['Courses', 'কোর্স', false, 'planned', 10, 'education'],
-        'batches' => ['Batches', 'ব্যাচ', false, 'planned', 10, 'education'],
+        'courses' => ['Courses', 'কোর্স', false, 'implemented', 10, 'education'],
+        'batches' => ['Batches', 'ব্যাচ', false, 'implemented', 10, 'education'],
         'admissions' => ['Admissions', 'ভর্তি', false, 'planned', 10, 'education'],
         'student_attendance' => ['Student Attendance', 'শিক্ষার্থী উপস্থিতি', false, 'planned', 10, 'education'],
         'course_fees' => ['Course Fees', 'কোর্স ফি', false, 'planned', 10, 'education'],
@@ -118,6 +118,56 @@ return [
         'land_documents' => ['Documents', 'নথিপত্র', false, 'planned', 13, 'land'],
         'application_tracking' => ['Application Tracking', 'আবেদন ট্র্যাকিং', false, 'planned', 13, 'land'],
         'delivery_tracking' => ['Delivery Tracking', 'ডেলিভারি ট্র্যাকিং', false, 'planned', 13, 'land'],
+    ],
+
+    // Company workspace menus (Phase 10A). Shown instead of the global sidebar while the user is inside /education.
+    // Items marked planned are listed disabled; nothing planned is ever linkable.
+    'workspaces' => [
+        'education' => [
+            ['group' => 'edu_dashboard', 'items' => [
+                ['key' => 'edu_dashboard', 'path' => '/education', 'permission' => 'education.dashboard.view', 'status' => 'implemented', 'module' => 'education'],
+            ]],
+            ['group' => 'edu_crm', 'items' => [
+                ['key' => 'edu_visitors', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
+                ['key' => 'edu_marketing', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
+            ]],
+            ['group' => 'edu_students', 'items' => [
+                ['key' => 'edu_admission', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
+                ['key' => 'edu_students', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
+                ['key' => 'edu_courses', 'path' => '/education/courses', 'permission' => 'education.course.view', 'status' => 'implemented', 'module' => 'courses'],
+                ['key' => 'edu_batches', 'path' => '/education/batches', 'permission' => 'education.batch.view', 'status' => 'implemented', 'module' => 'batches'],
+                ['key' => 'edu_categories', 'path' => '/education/categories', 'permission' => 'education.category.view', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_attendance', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
+                ['key' => 'edu_exams', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
+                ['key' => 'edu_certificates', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
+            ]],
+            ['group' => 'edu_finance', 'items' => [
+                ['key' => 'edu_payments', 'path' => '/finance/payments', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
+                ['key' => 'edu_accounts', 'path' => '/finance/accounts', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
+                ['key' => 'edu_expense', 'path' => '/finance/expenses', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
+            ]],
+            ['group' => 'edu_office', 'items' => [
+                ['key' => 'edu_staff', 'path' => '/employees', 'permission' => 'workforce.employee.view', 'status' => 'implemented'],
+                ['key' => 'edu_complaints', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => null],
+                ['key' => 'edu_tasks', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
+                ['key' => 'edu_assets', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
+                ['key' => 'edu_routine', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
+            ]],
+            ['group' => 'edu_planning', 'items' => [
+                ['key' => 'edu_it_plans', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => null],
+            ]],
+            ['group' => 'edu_system', 'items' => [
+                ['key' => 'edu_reports', 'path' => '/finance/reports', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
+                ['key' => 'edu_activity', 'path' => '/audit-logs', 'permission' => 'system.audit.view', 'status' => 'implemented'],
+                ['key' => 'edu_users', 'path' => '/users', 'permission' => 'identity.user.view', 'status' => 'implemented'],
+            ]],
+        ],
+    ],
+
+    // Editable starting course categories, seeded only for the listed company codes and only while the company has none.
+    // Mobile Point is deliberately absent: the owner must authorise its education workspace first.
+    'education_templates' => [
+        'categories' => ['LSIT-IT' => ['Microsoft Office' => 'মাইক্রোসফট অফিস', 'Graphics Design' => 'গ্রাফিক্স ডিজাইন', 'Digital Marketing' => 'ডিজিটাল মার্কেটিং', 'Other Courses' => 'অন্যান্য কোর্স']],
     ],
 
     // Default module templates per business type (editable in the app; this only seeds empty templates).
@@ -220,6 +270,13 @@ return [
         'finance.party.manage' => ['accounting', 'Manage customers and suppliers (financial parties)', true],
         'finance.invoice.manage' => ['accounting', 'Create, edit, issue and cancel invoices', true],
         'finance.payment.record' => ['accounting', 'Record customer payments and apply advances', true],
+        'education.dashboard.view' => ['education', 'View the education workspace dashboard', false],
+        'education.category.view' => ['education', 'View course categories', false],
+        'education.category.manage' => ['education', 'Create, edit and archive course categories', false],
+        'education.course.view' => ['education', 'View courses', false],
+        'education.course.manage' => ['education', 'Create, edit and archive courses', true],
+        'education.batch.view' => ['education', 'View class batches', false],
+        'education.batch.manage' => ['education', 'Create, edit and archive class batches', false],
         // Planned permissions: listed so the matrix is complete, but they cannot be granted until their module exists.
         'accounting.record.view' => ['accounting', 'View financial records', true, 'planned'],
         'accounting.income.record' => ['accounting', 'Record income', true, 'planned'],
@@ -264,6 +321,7 @@ return [
             'accounting.period.manage', 'accounting.period.close', 'accounting.period.reopen', 'accounting.journal.view', 'accounting.journal.draft', 'accounting.journal.post', 'accounting.journal.reverse', 'accounting.journal.control_post',
             'accounting.ledger.view', 'accounting.trial_balance.view', 'accounting.statement.view',
             'simple.entry.view', 'simple.entry.record', 'simple.entry.void', 'simple.category.manage', 'simple.account.manage', 'simple.entry.approve', 'simple.recurring.manage',
+            'education.dashboard.view', 'education.category.view', 'education.category.manage', 'education.course.view', 'education.course.manage', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
         ]],
         'super_admin' => ['Super Admin', 'সুপার অ্যাডমিন', [
@@ -283,6 +341,7 @@ return [
             'accounting.chart.view', 'accounting.chart.manage', 'accounting.book.manage', 'accounting.financial_account.manage', 'accounting.cashbank.view', 'accounting.opening.manage',
             'accounting.period.manage', 'accounting.journal.view', 'accounting.journal.draft', 'accounting.ledger.view', 'accounting.trial_balance.view', 'accounting.statement.view',
             'simple.entry.view', 'simple.entry.record', 'simple.entry.void', 'simple.category.manage', 'simple.account.manage', 'simple.entry.approve', 'simple.recurring.manage',
+            'education.dashboard.view', 'education.category.view', 'education.category.manage', 'education.course.view', 'education.course.manage', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
         ]],
         'company_manager' => ['Company Manager', 'কোম্পানি ম্যানেজার', [
@@ -290,11 +349,13 @@ return [
             'organization.company_module.view', 'organization.company_settings.view', 'organization.activity.view',
             'workforce.manager.view', 'workforce.employee.view',
             'simple.entry.view', 'simple.entry.record', 'simple.entry.void', 'simple.category.manage', 'simple.account.manage', 'simple.recurring.manage',
+            'education.dashboard.view', 'education.category.view', 'education.category.manage', 'education.course.view', 'education.course.manage', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
         ]],
         'branch_manager' => ['Branch Manager', 'শাখা ম্যানেজার', [
             'dashboard.manager.view', 'organization.company.view', 'organization.branch.view',
             'simple.entry.view', 'simple.entry.record',
+            'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
         ]],
         'accountant' => ['Accountant', 'হিসাবরক্ষক', [
@@ -380,6 +441,9 @@ return [
             ['key' => 'companies', 'path' => '/companies', 'permission' => 'organization.company.view', 'status' => 'implemented'],
             ['key' => 'branches', 'path' => '/branches', 'permission' => 'organization.branch.view', 'status' => 'implemented'],
             ['key' => 'business_types', 'path' => '/business-types', 'permission' => 'organization.business_type.view', 'status' => 'implemented'],
+        ]],
+        ['group' => 'education_workspace', 'items' => [
+            ['key' => 'edu_workspace', 'path' => '/education', 'permission' => 'education.dashboard.view', 'status' => 'implemented', 'module' => 'education'],
         ]],
         ['group' => 'accounting', 'items' => [
             ['key' => 'simple_overview', 'path' => '/accounts', 'permission' => 'simple.entry.view', 'status' => 'implemented'],

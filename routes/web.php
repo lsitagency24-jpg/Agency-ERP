@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
 use App\Http\Controllers\Api\V1\CompanyController;
@@ -55,6 +56,25 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/entries', [SimpleAccountsController::class, 'store'])->middleware('throttle:60,1');
             Route::post('/entries/{uuid}/payments', [SimpleAccountsController::class, 'pay'])->middleware('throttle:60,1');
             Route::post('/entries/{uuid}/void', [SimpleAccountsController::class, 'void'])->middleware('throttle:30,1');
+        });
+        // Phase 10A education workspace (company module `education` must be on; services re-check per company/branch).
+        Route::prefix('education')->middleware('permission:education.dashboard.view')->group(function () {
+            Route::get('/options', [EducationController::class, 'options']);
+            Route::get('/dashboard', [EducationController::class, 'dashboard'])->middleware('throttle:60,1');
+            Route::get('/categories', [EducationController::class, 'categories'])->middleware('permission:education.category.view');
+            Route::post('/categories', [EducationController::class, 'categoryStore'])->middleware(['permission:education.category.manage', 'throttle:30,1']);
+            Route::put('/categories/{uuid}', [EducationController::class, 'categoryUpdate'])->middleware(['permission:education.category.manage', 'throttle:30,1']);
+            Route::post('/categories/{uuid}/{to}', [EducationController::class, 'categoryStatus'])->where('to', 'archive|restore')->middleware(['permission:education.category.manage', 'throttle:30,1']);
+            Route::get('/courses', [EducationController::class, 'courses'])->middleware('permission:education.course.view');
+            Route::get('/courses/{uuid}', [EducationController::class, 'courseShow'])->middleware('permission:education.course.view');
+            Route::post('/courses', [EducationController::class, 'courseStore'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            Route::put('/courses/{uuid}', [EducationController::class, 'courseUpdate'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            Route::post('/courses/{uuid}/{to}', [EducationController::class, 'courseStatus'])->where('to', 'archive|restore')->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            Route::get('/batches', [EducationController::class, 'batches'])->middleware('permission:education.batch.view');
+            Route::get('/batches/{uuid}', [EducationController::class, 'batchShow'])->middleware('permission:education.batch.view');
+            Route::post('/batches', [EducationController::class, 'batchStore'])->middleware(['permission:education.batch.manage', 'throttle:30,1']);
+            Route::put('/batches/{uuid}', [EducationController::class, 'batchUpdate'])->middleware(['permission:education.batch.manage', 'throttle:30,1']);
+            Route::post('/batches/{uuid}/{to}', [EducationController::class, 'batchStatus'])->where('to', 'archive|restore')->middleware(['permission:education.batch.manage', 'throttle:30,1']);
         });
         // Phase 05 income / expense management.
         Route::prefix('finance')->middleware('permission:simple.entry.view')->group(function () {

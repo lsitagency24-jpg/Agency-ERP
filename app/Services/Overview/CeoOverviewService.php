@@ -11,6 +11,7 @@ use App\Models\Module;
 use App\Services\Accounting\BookAccess;
 use App\Services\Overview\Providers\AccountingOverviewProvider;
 use App\Services\Overview\Providers\ManagerOverviewProvider;
+use App\Services\Overview\Providers\EducationOverviewProvider;
 use App\Services\Overview\Providers\SectorProvider;
 use App\Services\SimpleAccounts\SimpleAccountsService;
 use App\Models\SimpleEntry;
@@ -33,7 +34,7 @@ class CeoOverviewService
         private AccountingOverviewProvider $accounting, private ManagerOverviewProvider $managers, private SimpleAccountsService $simple,
     ) {
         foreach (config('overview.sectors') as $key => $def) {
-            $this->sectors[$key] = new SectorProvider($key, $def['module'], $def['metrics']);
+            $this->sectors[$key] = $key === 'education' ? new EducationOverviewProvider($key, $def['module'], $def['metrics']) : new SectorProvider($key, $def['module'], $def['metrics']);
         }
         $this->sectors['leads'] = new SectorProvider('leads', 'crm', array_map(fn ($m) => $m, config('overview.lead_metrics')));
     }
@@ -235,7 +236,7 @@ class CeoOverviewService
         $branchCounts = Branch::query()->where('status', '!=', 'archived')->whereIn('company_id', $companies->pluck('id'))
             ->when($f->branch, fn ($q) => $q->whereKey($f->branch->id))->selectRaw('company_id, COUNT(*) n')->groupBy('company_id')->pluck('n', 'company_id');
 
-        return $companies->map(function (Company $c) use ($enabled, $financial, $mgrCounts, $branchCounts) {
+        return $companies->map(function (Company $c) use ($enabled, $financial, $mgrCounts, $branchCounts, $f) {
             $mods = $enabled[$c->id] ?? [];
             $r = $financial[$c->uuid] ?? null;
             $providers = [];
@@ -252,11 +253,24 @@ class CeoOverviewService
                 'financial' => ['availability' => $r['availability'] ?? 'not_configured', 'reason' => $r['reason'] ?? null, 'amounts' => $this->fmt($r['amounts'] ?? null), 'book' => $r['book'] ?? null],
                 'managers' => $mgrCounts === null ? ['availability' => 'restricted', 'count' => null] : ['availability' => 'available', 'count' => (int) ($mgrCounts[$c->id] ?? 0)],
                 'providers' => $providers,
+                'education' => $this->educationBlock($c, $mods, $f),
                 'leads' => ['availability' => 'not_implemented'],
                 'daily_report' => ['availability' => 'not_implemented'],
                 'drilldown' => ['to' => '/companies/'.$c->uuid],
             ];
         })->values()->all();
+    }
+
+    /** Real education figures for a company with the education module on; null otherwise (never a made-up zero). */
+    private function educationBlock(Company $c, array $mods, OverviewFilters $f): ?array
+    {
+        $p = $this->sectors['education'] ?? null;
+        if (! $p instanceof EducationOverviewProvider || ! in_array($p->requiredModule(), $mods, true)) {
+            return null;
+        }
+
+        return ['availability' => $p->availability($c), 'metrics' => $p->metrics($c, $f), 'categories' => $p->categories($c),
+            'unavailable' => ['students_total', 'admissions_new', 'fees_outstanding', 'attendance_rate', 'certificates'], 'drilldown' => ['to' => '/education']];
     }
 
     private function categories($companies, array $enabled): array

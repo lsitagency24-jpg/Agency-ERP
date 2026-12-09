@@ -152,6 +152,7 @@ class MeController extends Controller
                 ])->values(),
             ])->values(),
             'navigation' => $this->navigation->build(),
+            'workspaces' => ['education' => $this->navigation->workspace('education')],
         ];
     }
 }
