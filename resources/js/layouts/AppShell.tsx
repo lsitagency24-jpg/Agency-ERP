@@ -29,6 +29,16 @@ const crumbKey = (path: string): MessageKey | null => {
     return map[path] ?? null;
 };
 
+/** Manual sync: drops any browser-side copies of the app files and reloads the newest version. */
+async function syncNow(): Promise<void> {
+    try {
+        if ('caches' in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+    } catch {
+        /* nothing cached by the app itself; the reload below still fetches fresh files */
+    }
+    window.location.reload();
+}
+
 const GROUPS_KEY = 'lsit.nav.closedGroups';
 const readClosed = (): string[] => {
     try {
@@ -301,6 +311,9 @@ function Topbar({ collapsed, onToggleMobile, onToggleCollapse }: { collapsed: bo
                     </div>
                 </div>
                 <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
+                    <IconButton data-testid="sync-button" label={t('top.sync')} title={t('top.sync')} onClick={() => void syncNow()}>
+                        <Icon name="restore" />
+                    </IconButton>
                     <IconButton data-testid="theme-toggle" label={theme === 'dark' ? t('top.themeLight') : t('top.themeDark')} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
                         <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
                     </IconButton>

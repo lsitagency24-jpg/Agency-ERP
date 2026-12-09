@@ -169,6 +169,7 @@ const bn: Record<MessageKey, string> = {
     'top.branch': 'শাখা',
     'top.allCompanies': 'সব কোম্পানি',
     'top.allBranches': 'সব শাখা',
+    'top.sync': 'সিঙ্ক (সর্বশেষ সংস্করণ আনুন)',
     'top.account': 'আমার অ্যাকাউন্ট',
     'top.profileMenu': 'অ্যাকাউন্ট মেনু',
     'top.switched': 'কাজের ক্ষেত্র বদলানো হয়েছে',

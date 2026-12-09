@@ -168,6 +168,7 @@ const en = {
     'top.branch': 'Branch',
     'top.allCompanies': 'All companies',
     'top.allBranches': 'All branches',
+    'top.sync': 'Sync (load the latest version)',
     'top.account': 'My account',
     'top.profileMenu': 'Account menu',
     'top.switched': 'Working context updated',
