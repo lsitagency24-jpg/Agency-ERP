@@ -126,4 +126,12 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P4A-3: cash and bank balances are derived from account subtypes (cash, bank, mfs), not only financial-account rows. Cash collection is NOT shown (needs the income/payments module).
 - A-P4A-4: dashboard is aggregation only; no CEO-owned tables. Category and lead-source filters are accepted but marked not applied until their modules exist.
 - A-P4A-5 (mandatory rule): every future sector module must pass "CEO Overview Integration" (register its provider and metrics, availability states, tests) before it is accepted.
+
+## Simple Accounts decisions (owner, 2026-12-09)
+- A-SA-1 (Approved): the Phase 04 ledger is hidden from the sidebar, not deleted; its routes and tests remain.
+- A-SA-2 (Approved): the manager/accountant of each company enters income and expenses.
+- A-SA-3: collected = payments received in the period; expenses = entries in the period; profit = collected - expenses; dues = billed up to end date - paid up to end date. Expenses count as paid in full.
+- A-SA-4: entries are voided with a reason (5+ characters), never deleted. Simple figures are not double-entry and are not audited as a ledger.
+- A-SA-5 (Proposed): each sector will later get its own cash management on top of this.
+
 - Unresolved (needs owner): whether each company is a separate legal entity (`legal_entity_status` stays `unconfirmed`); inter-book transfer accounting; fiscal-year dates per company (user supplies them).

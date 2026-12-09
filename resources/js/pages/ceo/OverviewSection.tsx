@@ -9,7 +9,7 @@ import { en, type MessageKey } from '@/i18n';
 import { useApp } from '@/state/AppContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ACCENTS, emptyFilters, type Amounts, type Avail, type FilterState, type Options, type Overview, type Prefs } from './types';
+import { ACCENTS, emptyFilters, type Avail, type FilterState, type Options, type Overview, type Prefs } from './types';
 
 const FKEY = 'lsit.ceo.filters';
 const BOOK_KEY = 'lsit.acc.book';
@@ -55,7 +55,6 @@ function Unavailable({ a, text }: { a: Avail; text: string }) {
 }
 
 const TONES: Record<string, string> = { revenue: '#059669', expense: '#e11d48', profit: '#4f46e5', cash: '#0d9488', hold: '#d97706', lead: '#2563eb', neutral: '#64748b' };
-const FIN_TONE: Record<string, string> = { revenue: 'revenue', other_income: 'revenue', expenses: 'expense', net_profit: 'profit', receivables: 'lead', payables: 'hold', cash: 'cash', bank: 'cash', mfs: 'cash', customer_advances: 'hold', govt_fees: 'hold', client_funds: 'hold' };
 
 function Stat({ label, children, testId, tone = 'neutral' }: { label: string; children: React.ReactNode; testId?: string; tone?: string }) {
     return (
@@ -173,11 +172,14 @@ export default function OverviewSection() {
         if (book) localStorage.setItem(BOOK_KEY, book);
         nav(to);
     };
-    const canFin = can('accounting.statement.view');
+    const canSimple = can('simple.entry.view');
+    const simpleOf = (id: string) => data?.simple?.by_company.find((x) => x.id === id)?.amounts;
+    const openSector = (id: string) => {
+        try { localStorage.setItem('lsit.sa.filters', JSON.stringify({ range: filters.range === 'custom' ? 'all_time' : filters.range, company: id })); } catch { /* ignore */ }
+        nav('/accounts');
+    };
 
     const updated = data ? formatDateTime(data.meta.generated_at, locale) : '';
-    const fin = data?.financials;
-    const finKeys: (keyof Amounts)[] = ['revenue', 'other_income', 'expenses', 'net_profit', 'receivables', 'payables', 'cash', 'bank', 'mfs', 'customer_advances', 'govt_fees', 'client_funds'];
 
     const body: Record<string, React.ReactNode> = {
         leads: data?.leads && (
@@ -199,31 +201,28 @@ export default function OverviewSection() {
                 </ul>
             </Card>
         ),
-        financials: fin && (
+        financials: data?.simple && (
             <div data-testid="fin-section">
-                <div className="ov-combined">
-                    <p className="ov-combined-title">{filters.company ? nm(options?.companies.find((c) => c.id === filters.company) ?? { name: '—', name_bn: null }) : t('ov.fin.combined')}</p>
-                    <p className="ov-combined-sub">{t(`ov.range.${filters.range}` as MessageKey)}{data?.meta.filters.from ? ` · ${data.meta.filters.from} → ${data.meta.filters.to}` : ''}</p>
-                </div>
-                <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-                    <AvailBadge a={fin.availability} />
-                    <span className="text-muted">{t('ov.fin.included', { n: formatNumber(fin.included_companies.length, locale) })}</span>
-                    {fin.excluded_companies.length > 0 && <span className="text-muted">{t('ov.fin.excluded', { n: formatNumber(fin.excluded_companies.length, locale) })}</span>}
-                    {canFin && <Button variant="secondary" onClick={() => go('/accounting/reports')}>{t('ov.fin.open')}</Button>}
-                </div>
-                {fin.availability === 'partially_available' && <div className="mb-3"><Notice tone="warning">{t('ov.fin.partial')}</Notice></div>}
-                {fin.amounts === null ? (
-                    <Unavailable a={fin.availability} text={fin.availability === 'restricted' ? t('ov.fin.restricted') : t('ov.fin.none')} />
-                ) : (
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        {finKeys.slice(0, detailed ? 12 : 8).map((k) => <Stat key={k} tone={FIN_TONE[k]} label={t(`ov.fin.${k}` as MessageKey)} testId={`fin-${k}`}><Money v={fin.amounts![k]} /></Stat>)}
-                        <Stat tone="neutral" label={t('ov.fin.collection')}><span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span></Stat>
-                        <Stat tone="cash" label={t('ov.fin.treasury')}>
-                            {fin.central_treasury.amounts ? <Money v={fin.central_treasury.amounts.cash_total} /> : <span className="text-base font-medium text-muted">{t(fin.central_treasury.availability === 'not_applicable' ? 'ov.a.not_applicable' : 'ov.a.not_configured')}</span>}
-                        </Stat>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <div className="ov-combined !mb-0 flex flex-col justify-center">
+                        <p className="ov-combined-title">{filters.company ? nm(options?.companies.find((c) => c.id === filters.company) ?? { name: '—', name_bn: null }) : t('ov.fin.combined')}</p>
+                        <p className="ov-combined-sub">{t(`ov.range.${filters.range}` as MessageKey)}{data.meta.filters.from ? ` · ${data.meta.filters.from} → ${data.meta.filters.to}` : ''}</p>
                     </div>
-                )}
-                <p className="mt-3 text-xs text-muted">{t('ov.fin.collectionNa')} {t('ov.fin.consolidation')}</p>
+                    {data.simple.amounts === null ? (
+                        <div className="sm:col-span-2 lg:col-span-4"><Unavailable a={data.simple.availability} text={t('ov.fin.restricted')} /></div>
+                    ) : (
+                        <>
+                            <Stat tone="revenue" label={t('sa.income')} testId="fin-income"><Money v={data.simple.amounts.collected} /></Stat>
+                            <Stat tone="expense" label={t('sa.expense')} testId="fin-expense"><Money v={data.simple.amounts.expenses} /></Stat>
+                            <Stat tone="profit" label={t('sa.profit')} testId="fin-profit"><Money v={data.simple.amounts.profit} /></Stat>
+                            <Stat tone="hold" label={t('sa.dues')} testId="fin-dues"><Money v={data.simple.amounts.dues} /></Stat>
+                        </>
+                    )}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
+                    <span>{t('sa.basis')}</span>
+                    {canSimple && <Button variant="secondary" onClick={() => go('/accounts')}>{t('ov.fin.open')}</Button>}
+                </div>
             </div>
         ),
         companies: data?.companies && (
@@ -234,7 +233,6 @@ export default function OverviewSection() {
                             <header className="ov-co-head">
                                 <span className="ov-co-dot" aria-hidden="true" />
                                 <h3 className="min-w-0 flex-1 truncate">{nm(c)}</h3>
-                                <AvailBadge a={c.financial.availability} />
                             </header>
                             <ul className="ov-co-rows">
                                 <li><span>{t('ov.co.branches')}</span><b>{formatNumber(c.branches_count, locale)}</b></li>
@@ -243,14 +241,14 @@ export default function OverviewSection() {
                                 {detailed && <li><span>{t('ov.co.daily')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>}
                             </ul>
                             <dl className="ov-co-tiles">
-                                <div><dt>{t('ov.fin.revenue')}</dt><dd><Money v={c.financial.amounts?.revenue} strong /></dd></div>
-                                <div><dt>{t('ov.fin.expenses')}</dt><dd><Money v={c.financial.amounts?.expenses} strong /></dd></div>
-                                <div><dt>{t('ov.fin.net_profit')}</dt><dd><Money v={c.financial.amounts?.net_profit} strong /></dd></div>
-                                <div><dt>{t('ov.fin.receivables')}</dt><dd><Money v={c.financial.amounts?.receivables} strong /></dd></div>
+                                <div><dt>{t('sa.income')}</dt><dd><Money v={simpleOf(c.id)?.collected} strong /></dd></div>
+                                <div><dt>{t('sa.expense')}</dt><dd><Money v={simpleOf(c.id)?.expenses} strong /></dd></div>
+                                <div><dt>{t('sa.profit')}</dt><dd><Money v={simpleOf(c.id)?.profit} strong /></dd></div>
+                                <div><dt>{t('sa.dues')}</dt><dd><Money v={simpleOf(c.id)?.dues} strong /></dd></div>
                             </dl>
                             <footer className="ov-co-foot">
                                 <span>{c.business_type ? nm(c.business_type) : '—'}</span>
-                                <Link to={c.drilldown.to}>{t('ov.co.view')}</Link>
+                                {canSimple ? <button type="button" onClick={() => openSector(c.id)} className="font-semibold" style={{ color: 'var(--accent)' }}>{t('ov.co.view')}</button> : <Link to={c.drilldown.to}>{t('ov.co.view')}</Link>}
                             </footer>
                         </article>
                     ))}
@@ -300,9 +298,9 @@ export default function OverviewSection() {
         ),
         alerts: data?.alerts && (
             <Card flush>
-                {data.alerts.items.length === 0 ? <EmptyState title={t('ov.al.empty')} icon="check" /> : (
+                {data.alerts.items.filter((a) => !['draft_journals', 'books_not_initialized', 'no_open_period'].includes(a.key)).length === 0 ? <EmptyState title={t('ov.al.empty')} icon="check" /> : (
                     <ul className="divide-y divide-border" data-testid="alert-list">
-                        {data.alerts.items.map((a, i) => (
+                        {data.alerts.items.filter((a) => !['draft_journals', 'books_not_initialized', 'no_open_period'].includes(a.key)).map((a, i) => (
                             <li key={`${a.key}-${a.company}-${i}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                                 <span className="min-w-0"><span className="font-medium">{hasKey(`ov.al.${a.key}`) ? t(`ov.al.${a.key}` as MessageKey) : a.key}</span>{a.count > 1 && <span className="tnum"> ({formatNumber(a.count, locale)})</span>}{a.company_name && <span className="text-muted"> · {a.company_name}</span>}</span>
                                 <Button variant="secondary" onClick={() => go(a.to, a.book)}>{t('ov.al.open')}</Button>

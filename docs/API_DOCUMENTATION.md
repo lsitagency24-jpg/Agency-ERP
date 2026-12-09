@@ -81,3 +81,13 @@ Permission: `dashboard.ceo.view` or `dashboard.admin.view` (CEO, Super Admin; ma
 | GET `/ceo/overview/filters` | Options limited to what the user may see. |
 | GET/PUT/DELETE `/ceo/overview/preferences` | Per-user layout (sections order, hidden, range, company, density, collapsed). |
 Availability states: `available`, `no_records`, `not_configured`, `not_implemented`, `partially_available`, `restricted`, `error`. Money is returned as decimal strings.
+
+## Simple Accounts (`/api/v1/simple-accounts`, permission `simple.entry.view`)
+| Endpoint | Notes |
+|---|---|
+| GET `/summary` | Query: `range`, `from`, `to`, `company`, `branch`, `category`. Returns billed, collected, expenses, profit, dues, by_company, by_category. Money as decimal strings. |
+| GET `/options` | Companies (can_record, branch_required), branches, categories. |
+| GET `/entries` | Paginated (25), filters as above plus `kind`, `status`. |
+| POST `/entries` | Needs `simple.entry.record`. Income may include a received amount. Errors: invalid_amount, future_date, branch_required, ... |
+| POST `/entries/{id}/payments` | Receive a payment on an income entry (over_due refused). |
+| POST `/entries/{id}/void` | Needs `simple.entry.void`; `reason` 5+ characters. |

@@ -94,6 +94,10 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
 
 
+## Simple Accounts (sandbox, not deployed)
+- Implemented: income/expense entries, partial payments, void, per-sector summary, by-work-type table, CEO overview integration, EN+BN UI.
+- Not implemented: per-sector cash management, invoices, approvals, daily closing, exports (shown as Planned).
+
 ## Phase 04A - CEO overview (sandbox, not deployed)
 - Implemented: aggregation API, filters, preferences, ledger-based financial overview, company/branch/manager panels, alerts, EN+BN UI, auto refresh. 
 - Not implemented (shown as such, never zero): leads, lead sources, categories, cash collection, daily closing, attendance, expense approvals, inter-company elimination, export formats.

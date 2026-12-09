@@ -5,6 +5,12 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Simple Accounts (v0.4.2, sandbox build, NOT deployed)
+- New simple income/expense system for each company: `simple_entries` and `simple_payments` (additive migration `2026_12_14_000001`). Per-sector results by clicking a sector chip: collected income, expenses, profit, dues, "all work combined" card and a by-work-type table.
+- API `/api/v1/simple-accounts/*` (summary, options, entries, create, pay, void). New permissions `simple.entry.view|record|void`. Entries are cancelled with a reason, never deleted; future dates are refused.
+- The CEO overview financial section now reads these simple figures. The Phase 04 double-entry ledger is kept (backend, routes, tests) but hidden from the sidebar.
+- Tests: 9 new PHPUnit tests, browser check `tests/e2e/simple-accounts-check.cjs` (26 checks); `phase04a-check.cjs` hide-section step now waits for the save.
+
 ### Sidebar order
 - Sidebar sections reordered: Dashboard, Accounting, Management Tracking, Company Assets, Total Customer, Complaints, User and Roles, then Organization, Operations, HR, Reporting, System. Company Assets, Total Customer and Complaints are planned (no module yet) and show only under "Planned modules".
 

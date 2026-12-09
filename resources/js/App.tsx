@@ -28,6 +28,8 @@ import UsersPage from '@/pages/people/UsersPage';
 import { AppProvider, useApp } from '@/state/AppContext';
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import AccountsOverviewPage from '@/pages/accounts/OverviewPage';
+import AccountsEntriesPage from '@/pages/accounts/EntriesPage';
 import AccountingOverviewPage from '@/pages/accounting/OverviewPage';
 import BooksPage from '@/pages/accounting/BooksPage';
 import ChartPage from '@/pages/accounting/ChartPage';
@@ -117,6 +119,8 @@ export default function App() {
                             <Route path="/roles" element={<Allowed path="/roles"><RolesPage /></Allowed>} />
                             <Route path="/sessions" element={<Allowed path="/sessions"><SessionsPage /></Allowed>} />
                             <Route path="/settings" element={<Allowed path="/settings"><SettingsPage /></Allowed>} />
+                            <Route path="/accounts" element={<Allowed path="/accounts"><AccountsOverviewPage /></Allowed>} />
+                            <Route path="/accounts/entries" element={<Allowed path="/accounts/entries"><AccountsEntriesPage /></Allowed>} />
                             <Route path="/accounting" element={<Allowed path="/accounting"><AccountingOverviewPage /></Allowed>} />
                             <Route path="/accounting/books" element={<Allowed path="/accounting"><BooksPage /></Allowed>} />
                             <Route path="/accounting/accounts" element={<Allowed path="/accounting/accounts"><ChartPage /></Allowed>} />

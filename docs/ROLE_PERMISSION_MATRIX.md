@@ -116,3 +116,6 @@ Eighteen keys: `accounting.chart.view|manage`, `book.manage`, `financial_account
 - CEO: all. Super Admin: view, configure and draft only (cannot post, reverse, authorize, close or reopen). Accountant: view, draft, post, opening.manage and reports. Managers and employees: none.
 - A company book needs the permission at group or company scope; the group treasury book needs group scope. Posting to a control account manually needs `accounting.journal.control_post` (CEO).
 - Roles keep their previous planned `accounting.*` keys untouched; they stay `planned` and cannot be granted.
+
+## Simple Accounts permissions (implemented)
+`simple.entry.view`, `simple.entry.record`, `simple.entry.void` (module accounting). Granted to CEO/Super Admin, company and branch managers and accountants through `lsit:setup`.

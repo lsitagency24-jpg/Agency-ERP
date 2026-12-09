@@ -30,7 +30,7 @@ const ok = (n, p, note = '') => { if (!p) failed++; console.log((p ? 'PASS' : 'F
   ok('overview and filter bar render', (await page.locator('[data-testid=filter-bar]').count()) === 1);
   ok('all sections in order', await page.evaluate(() => { const s = [...document.querySelectorAll('[data-section]')].map((e) => e.dataset.section); return s.join() === 'leads,lead_sources,financials,companies,categories,branches,managers,alerts,details'; }));
   ok('lead module shows not implemented, never zero', /Lead module not configured/.test(main) && !/Total leads\s*0/.test(main));
-  ok('cash collected is not shown as a number', /Not available\. Actual collections/.test(main));
+  ok('financial section shows the simple basis note', /Income is counted when the money is received/.test(main));
   ok('companies panels appear', (await page.locator('[data-testid=company-panels] article').count()) >= 1);
   await page.screenshot({ path: `${SHOTS}/overview-desktop-light-en.png`, fullPage: true });
 
@@ -61,9 +61,11 @@ const ok = (n, p, note = '') => { if (!p) failed++; console.log((p ? 'PASS' : 'F
 
   // preferences
   await page.getByRole('button', { name: 'Customize' }).click();
-  await page.getByRole('button', { name: /Hide section/ }).first().click(); await ready();
+  const putDone = page.waitForResponse((r) => /ceo\/overview\/preferences/.test(r.url()) && r.request().method() === 'PUT');
+  await page.getByRole('button', { name: /Hide section/ }).first().click();
+  await putDone; await page.waitForTimeout(1500); await ready();
   ok('hide a section persists', (await page.locator('[data-section=leads]').count()) === 0);
-  await page.reload(); await ready();
+  await page.reload(); await ready(); await page.waitForTimeout(1500);
   ok('layout survives reload', (await page.locator('[data-section=leads]').count()) === 0);
   await page.getByRole('button', { name: 'Customize' }).click();
   await page.getByRole('button', { name: 'Reset layout' }).click(); await page.waitForTimeout(500);

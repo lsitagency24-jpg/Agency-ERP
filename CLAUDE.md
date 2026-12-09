@@ -110,3 +110,7 @@ Do not treat Proposed or Planned items as built or as final.
 ## Phase 04A conventions (implemented)
 - The CEO overview is aggregation only (`App\Services\Overview`); never add manual CEO tables. Figures come from the Phase 04 ledger and module providers; missing modules answer `not_implemented`, never zero.
 - **CEO Overview Integration is a mandatory acceptance requirement for every future sector module** (register a provider and its metrics in `config/overview.php`, expose availability states, add tests, show data on `/ceo` automatically).
+
+## Simple Accounts conventions (implemented)
+- Day-to-day accounts use `App\Services\SimpleAccounts` (entries + payments, minor units, void not delete). The Phase 04 ledger stays but is hidden from the sidebar; do not delete it.
+- The CEO overview financial section reads simple figures; new sector modules still register providers per Phase 04A.
