@@ -1,0 +1,29 @@
+export type Avail = 'available' | 'no_records' | 'not_configured' | 'not_implemented' | 'partially_available' | 'restricted' | 'error' | 'not_applicable';
+export type Amounts = Record<'revenue' | 'other_income' | 'expenses' | 'net_profit' | 'receivables' | 'payables' | 'customer_advances' | 'govt_fees' | 'client_funds' | 'cash' | 'bank' | 'mfs' | 'other' | 'cash_total', string>;
+export type Fin = { availability: Avail; reason?: string | null; amounts: Amounts | null; book?: string | null };
+type Nm = { name: string; name_bn: string | null };
+export type Metric = [kind: string, definition: string];
+export type Overview = {
+    meta: { generated_at: string; refresh_seconds: number; company_count: number; filters: { range: string; from: string | null; to: string | null; applied?: Record<string, boolean> } };
+    catalog: Record<string, Record<string, Metric>>;
+    leads?: { availability: Avail; metrics: Record<string, number | null> };
+    lead_sources?: { availability: Avail; registry_defaults: string[] };
+    financials?: {
+        availability: Avail; included_companies: string[]; excluded_companies: { company: string; availability: Avail; reason: string | null }[]; amounts: Amounts | null;
+        central_treasury: { availability: Avail; amounts: Amounts | null; book?: string };
+        not_available: { cash_collection: { availability: Avail } }; drilldown: { to: string };
+    };
+    companies?: (Nm & { id: string; code: string; status: string; business_type: (Nm & { code: string }) | null; branches_count: number; financial: Fin; managers: { availability: Avail; count: number | null }; providers: { key: string; availability: Avail }[]; drilldown: { to: string } })[];
+    categories?: { availability: Avail };
+    branches?: { availability: Avail; rows: (Nm & { id: string; code: string; company: Nm & { id: string }; managers: (string | Nm)[] | null; financial: Fin })[] };
+    managers?: { availability: Avail; rows: (Nm & { id: string; status: string; scope?: string | null; last_activity_at?: string | null; roles?: { company?: Nm | null; branch?: Nm | null }[] })[] };
+    alerts?: { items: { key: string; count: number; severity: string; company?: string; company_name?: string; book?: string; to: string }[]; not_implemented: { key: string; module: string }[] };
+};
+export type Options = {
+    ranges: string[]; companies: (Nm & { id: string; business_type: string | null })[]; branches: (Nm & { id: string; company: string })[];
+    business_types: (Nm & { code: string })[]; managers: (Nm & { id: string })[];
+};
+export type Prefs = { sections: string[]; hidden: string[]; range: string; company: string | null; density: 'compact' | 'detailed'; collapsed: string[] };
+export type FilterState = { range: string; from: string; to: string; company: string; branch: string; business_type: string; manager: string };
+export const emptyFilters: FilterState = { range: 'this_month', from: '', to: '', company: '', branch: '', business_type: '', manager: '' };
+export const ACCENTS = ['#2563eb', '#0d9488', '#7c3aed', '#d97706', '#db2777', '#0891b2'];

@@ -71,3 +71,13 @@ All routes need the permission shown; books outside the caller's scope answer 40
 | GET `/ledger`, `/trial-balance` | `accounting.ledger.view`, `accounting.trial_balance.view` |
 | GET `/reports/profit-loss|balance-sheet|account-balances` | `accounting.statement.view` |
 Every request needs `book={uuid}`. Errors use `{code, message}`; common codes: `unbalanced`, `period_closed`, `module_disabled`, `unsafe_identifier`, `foreign_currency_planned`, `circular_hierarchy`.
+
+
+## CEO overview (Phase 04A)
+Permission: `dashboard.ceo.view` or `dashboard.admin.view` (CEO, Super Admin; managers and accountants get 403).
+| Endpoint | Notes |
+|---|---|
+| GET `/ceo/overview` | Query: `range` (today, yesterday, this_week, this_month, previous_month, this_year, all_time, custom), `from`, `to`, `company`, `branch`, `business_type`, `manager`, `category`, `source`, `sections`, `refresh=1`. Invalid filters answer 422 (`invalid_range`, `invalid_company`, `invalid_branch`, `invalid_business_type`, `invalid_manager`). Cached 30 s per user and filters. |
+| GET `/ceo/overview/filters` | Options limited to what the user may see. |
+| GET/PUT/DELETE `/ceo/overview/preferences` | Per-user layout (sections order, hidden, range, company, density, collapsed). |
+Availability states: `available`, `no_records`, `not_configured`, `not_implemented`, `partially_available`, `restricted`, `error`. Money is returned as decimal strings.

@@ -1,10 +1,12 @@
 import type { MessageKey } from './en';
 import { accBn } from './accounting';
+import { ovBn } from './overview';
 import { peopleBn } from './people';
 
 const bn: Record<MessageKey, string> = {
     ...peopleBn,
     ...accBn,
+    ...ovBn,
     'app.name': 'এলএসআইটি বিজনেস ওএস',
     'app.subtitle': 'কেন্দ্রীভূত ব্যবসা ব্যবস্থাপনা প্ল্যাটফর্ম',
     'common.loading': 'লোড হচ্ছে…',

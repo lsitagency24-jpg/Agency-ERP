@@ -19,6 +19,7 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 03 (users, managers, employees, roles & permissions): built and tested (v0.3.0); live since the 2026-12-09 Git cutover (`deploy` branch, Hostinger auto-deploy). See `docs/PHASE_03_COMPLETION_REPORT.md`, `docs/KNOWN_ISSUES.md` K-30.
 - Phase 03.1 (enterprise UI/UX & global design system): built and tested in the sandbox on branch `phase-03-1-ui`, **not deployed**, awaiting owner review. All UI work must follow `docs/DESIGN_SYSTEM.md`.
 - Phase 04 (central accounting & double-entry financial engine): built and tested in the sandbox on branch `phase-04-accounting` (v0.4.0), **not deployed**, awaiting owner review. See `docs/PHASE_04_COMPLETION_REPORT.md`.
+- Phase 04A (CEO business intelligence & full company overview): built and tested in the sandbox on branch `phase-04a-ceo-overview` (v0.4.1), **not deployed**. See `docs/CEO_FULL_OVERVIEW_COMPLETION_REPORT.md`.
 - Phase 05 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
@@ -105,3 +106,7 @@ Do not treat Proposed or Planned items as built or as final.
 - Accounting lives in `App\Services\Accounting`. Posted journals are immutable; fix with reversal. Never add UPDATE/DELETE routes for journals, never store a balance column, never use floats for money (API money is decimal strings).
 - Other modules post only through `AccountingPoster` (needs source_module, source_id, idempotency_key; no `manual`). Book access goes through `BookAccess` (404 outside scope).
 - Run `php artisan lsit:accounting-verify` and `lsit:audit-verify` after any change touching the ledger. Do not post test journals on production.
+
+## Phase 04A conventions (implemented)
+- The CEO overview is aggregation only (`App\Services\Overview`); never add manual CEO tables. Figures come from the Phase 04 ledger and module providers; missing modules answer `not_implemented`, never zero.
+- **CEO Overview Integration is a mandatory acceptance requirement for every future sector module** (register a provider and its metrics in `config/overview.php`, expose availability states, add tests, show data on `/ceo` automatically).

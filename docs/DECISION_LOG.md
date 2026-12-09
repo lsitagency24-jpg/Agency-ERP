@@ -121,4 +121,9 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P4-7: foreign-currency posting is refused (`foreign_currency_planned`); only the book's base currency (BDT) is posted.
 - A-P4-8: consolidated group reporting is marked unavailable until inter-company elimination exists.
 - A-P4-9: financial audit reuses the append-only hash-chained `AuditLogger` with `accounting.*` actions.
+- A-P4A-1 (Proposed): the week starts on Saturday (`config/overview.php` `week_starts_on`). Owner to confirm.
+- A-P4A-2: consolidation = sum of company books (`sum_of_company_books`); inter-company elimination is reported as `not_built`. Central treasury (group book) is shown only on the unfiltered group view.
+- A-P4A-3: cash and bank balances are derived from account subtypes (cash, bank, mfs), not only financial-account rows. Cash collection is NOT shown (needs the income/payments module).
+- A-P4A-4: dashboard is aggregation only; no CEO-owned tables. Category and lead-source filters are accepted but marked not applied until their modules exist.
+- A-P4A-5 (mandatory rule): every future sector module must pass "CEO Overview Integration" (register its provider and metrics, availability states, tests) before it is accepted.
 - Unresolved (needs owner): whether each company is a separate legal entity (`legal_entity_status` stays `unconfirmed`); inter-book transfer accounting; fiscal-year dates per company (user supplies them).

@@ -34,6 +34,12 @@ final class Money
         return $minor;
     }
 
+    /** Reads a value produced by format(), including negative balances ("-12.50"). */
+    public static function parseSigned(string $value): int
+    {
+        return str_starts_with($value, '-') ? -self::parse(substr($value, 1)) : self::parse($value);
+    }
+
     /** 123456 -> "1234.56". Handles negative values (for balances). */
     public static function format(int $minor): string
     {

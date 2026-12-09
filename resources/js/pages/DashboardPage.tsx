@@ -7,6 +7,7 @@ import { useFetch } from '@/lib/useFetch';
 import { en, type MessageKey } from '@/i18n';
 import { useApp } from '@/state/AppContext';
 import { Link } from 'react-router-dom';
+import OverviewSection from './ceo/OverviewSection';
 
 type Summary = {
     counts: { companies: number; branches: number; users: number | null };
@@ -55,6 +56,7 @@ export default function DashboardPage({ variant }: { variant: 'ceo' | 'admin' | 
                     {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 !rounded-xl" />)}
                 </div>
             )}
+            {(variant === 'ceo' || variant === 'admin') && <div className="mb-8"><OverviewSection /></div>}
             {error && <Card><ErrorState onRetry={reload} /></Card>}
             {data && (
                 <div className="space-y-6">

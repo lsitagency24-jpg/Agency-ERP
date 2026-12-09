@@ -90,3 +90,7 @@ Code reviewed · migrations versioned and reversible where safe · automated tes
 - **07** driving: schedules, vehicles, fuel, maintenance, license tracking.
 - **08** land: services, files, applications, government fees, delivery tracking.
 - **09** HR/payroll with accounting posting. **10** tasks, assets, inventory. **11** import center and historical load. **12** automation, notifications, reports, backups hardening. **13** full testing, security review, production go-live.
+
+
+## Phase 04A - CEO overview (built in sandbox, awaiting owner approval to deploy)
+Every future sector module must include "CEO Overview Integration" (provider, metrics, availability states, tests) as a mandatory acceptance requirement.

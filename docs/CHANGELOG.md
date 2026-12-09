@@ -5,6 +5,13 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 04A — CEO business intelligence and full company overview (v0.4.1, sandbox build, NOT deployed)
+- New read-only aggregation layer for `/ceo` (and Super Admin): `GET /api/v1/ceo/overview`, `/ceo/overview/filters`, `/ceo/overview/preferences` (GET/PUT/DELETE). No new business tables; one additive migration `2026_12_13_000001` adds nullable `user_preferences.dashboard_layout`.
+- Financials come only from the Phase 04 ledger (revenue != collection, owner investment and internal transfers are not revenue, unconfirmed books -> not_configured / partially_available, no invented consolidated profit).
+- Leads, lead sources, categories, daily closing, attendance and most alert types show "not implemented" (never zero). Sector provider contracts (education, agency, driving, land) declare metrics in `config/overview.php`.
+- Global filters (7 presets + custom, company, branch, business type, manager), Asia/Dhaka dates, 60 s auto refresh (focus, pause when hidden, no overlapping requests), per-user layout preferences with reset, company panels with accent colors, branch and manager tables, alerts with drill-downs. English + Bangla (`i18n/overview.ts`).
+- Tests: 18 new PHPUnit tests (159 total), browser check `tests/e2e/phase04a-check.cjs` (19 checks), screenshots in `docs/screenshots/phase04a/`.
+
 ### Phase 04 — Central accounting and double-entry financial engine (v0.4.0, sandbox build, NOT deployed)
 - Added migration `2026_12_12_000001_phase04_accounting` (additive only): `accounting_books`, `chart_of_accounts`, `fiscal_years`, `financial_periods`, `journal_sequences`, `journal_entries`, `journal_lines`, `financial_accounts`, `opening_balance_batches`, `opening_balance_items`. Marks the `accounting` module as implemented.
 - One book per company plus one group treasury book; branch is a dimension. Chart-of-accounts templates (common, education, agency, driving, land). Cash/bank/MFS financial accounts with balances derived from the ledger (no stored balance).

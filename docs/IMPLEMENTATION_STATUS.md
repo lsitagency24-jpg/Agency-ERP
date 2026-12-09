@@ -92,3 +92,8 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 
 ## Phase 03.2 — Safe delete (sandbox; not deployed)
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
+
+
+## Phase 04A - CEO overview (sandbox, not deployed)
+- Implemented: aggregation API, filters, preferences, ledger-based financial overview, company/branch/manager panels, alerts, EN+BN UI, auto refresh. 
+- Not implemented (shown as such, never zero): leads, lead sources, categories, cash collection, daily closing, attendance, expense approvals, inter-company elimination, export formats.
