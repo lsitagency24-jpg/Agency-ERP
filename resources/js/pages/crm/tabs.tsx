@@ -77,7 +77,7 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
                 <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t('crm.ov.mine')}</label>
             </div>
             <Section title={t('crm.ov.summary')}>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="kpi-grid">
                     <Kpi tone="success" label={t('crm.kpi.total')} value={m.total} to={L('all')} testId="kpi-total" />
                     <Kpi tone="danger" label={t('crm.kpi.new')} value={m.new} to={L('new')} testId="kpi-new" />
                     <Kpi tone="info" label={t('crm.kpi.today')} value={m.today} testId="kpi-today" />
@@ -85,14 +85,14 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
                 </div>
             </Section>
             <Section title={t('crm.ov.priority')}>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="kpi-grid">
                     <Kpi tone="danger" label={t('crm.kpi.hot')} value={m.hot} testId="kpi-hot" />
                     <Kpi tone="warning" label={t('crm.kpi.warm')} value={m.warm} testId="kpi-warm" />
                     <Kpi tone="info" label={t('crm.kpi.cool')} value={m.cool} testId="kpi-cool" />
                 </div>
             </Section>
             <Section title={t('crm.ov.followups')}>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="kpi-grid">
                     <Kpi tone="warning" label={t('crm.kpi.fuToday')} value={m.followups_today} to="/education/crm?tab=followups&view=today" testId="kpi-fu-today" />
                     <Kpi tone="info" label={t('crm.kpi.fuUpcoming')} value={m.followups_upcoming} to="/education/crm?tab=followups&view=upcoming" testId="kpi-fu-upcoming" />
                     <Kpi tone="danger" label={t('crm.kpi.fuOverdue')} value={m.followups_overdue} to="/education/crm?tab=followups&view=overdue" testId="kpi-fu-overdue" />
@@ -102,7 +102,7 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
             <p className="text-xs text-muted">{t('crm.ov.note')}</p>
             <Section title={t('crm.ov.sources')} testId="crm-sources-chart">
                 {ov.data!.sources.length === 0 ? <Card><p className="text-sm text-muted">{t('crm.none')}</p></Card> : (
-                    <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{ov.data!.sources.map((s) => (
+                    <div className="kpi-grid">{ov.data!.sources.map((s) => (
                         <button key={s.id} type="button" className="text-left" onClick={() => go('leads', { source: s.id })}>
                             <Kpi label={nm(s, locale)} value={s.leads} testId={`src-${s.id}`} color={s.color ?? '#4f46e5'} />
                         </button>))}
