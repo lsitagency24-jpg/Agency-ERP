@@ -200,11 +200,11 @@ class BranchAndRegistryTest extends TestCase
         foreach (['common', 'education', 'agency', 'driving', 'land', 'system'] as $family) {
             $this->assertTrue($rows->contains('family', $family), $family);
         }
-        foreach (['students', 'batches', 'leads', 'quotations', 'vehicles', 'license_tracking', 'case_management', 'deed_records', 'payroll', 'daily_closing'] as $k) {
+        foreach (['students', 'admissions', 'leads', 'quotations', 'vehicles', 'license_tracking', 'case_management', 'deed_records', 'payroll', 'daily_closing'] as $k) {
             $this->assertSame('planned', $rows->firstWhere('key', $k)['status'], $k);
         }
-        // Phase 04: the accounting module is real now; every other non-core module is still planned.
-        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting', 'finance'], $rows->where('status', 'implemented')->pluck('key')->all());
+        // Phase 04: accounting is real; Phase 10A adds education, courses, batches. Every other non-core module is still planned.
+        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting', 'finance', 'education', 'courses', 'batches'], $rows->where('status', 'implemented')->pluck('key')->all());
         $this->assertSame('implemented', $rows->firstWhere('key', 'finance')['status']);
     }
 

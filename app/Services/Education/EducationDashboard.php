@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Services\Education;
+
+use App\Models\Branch;
+use App\Models\ClassBatch;
+use App\Models\Company;
+use App\Models\Course;
+use App\Models\CourseCategory;
+use App\Models\Invoice;
+use App\Services\Overview\OverviewFilters;
+use App\Services\SimpleAccounts\InvoiceService;
+use App\Services\SimpleAccounts\SimpleAccountsService;
+use Carbon\CarbonImmutable;
+
+/**
+ * Education workspace dashboard. Every number is a database query. Modules that are not built yet (students, admissions,
+ * leads, follow-ups) return state "planned" and never a zero. Money figures come from the shared Simple Accounts
+ * and billing services; they are company-wide until student admission links invoices to courses.
+ */
+class EducationDashboard
+{
+    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing) {}
+
+    private function f(Company $c, ?Branch $b, string $range, ?string $from, string $to): OverviewFilters
+    {
+        $today = CarbonImmutable::now('Asia/Dhaka')->toDateString();
+
+        return new OverviewFilters($range, $from, $to, $today, $c, $b, null, null, null, null);
+    }
+
+    public function build(Company $c, ?Branch $branch): array
+    {
+        $now = CarbonImmutable::now('Asia/Dhaka');
+        $today = $now->toDateString();
+        $all = $this->simple->summary($this->f($c, $branch, 'all_time', null, $today))['amounts'];
+        $batches = fn () => ClassBatch::query()->where('company_id', $c->id)->when($branch, fn ($q) => $q->where('branch_id', $branch->id));
+
+        $months = [];
+        for ($i = 11; $i >= 0; $i--) {
+            $m = $now->startOfMonth()->subMonths($i);
+            $a = $this->simple->summary($this->f($c, $branch, 'custom', $m->toDateString(), $m->endOfMonth()->toDateString()))['amounts'];
+            $months[] = ['month' => $m->format('Y-m'), 'collected' => $a['collected'], 'expenses' => $a['expenses']];
+        }
+
+        $recv = $this->billing->receivables(['company' => $c->uuid] + ($branch ? ['branch' => $branch->uuid] : []));
+        $upcoming = collect($recv['invoices'] ?? [])->filter(fn ($i) => ($i['due_date'] ?? null) && $i['due_date'] >= $today)->sortBy('due_date')->take(8)->values();
+
+        $classes = $batches()->where('status', 'running')->get()->map(fn ($b) => $this->presentClass($b))->values();
+
+        $branches = Branch::query()->where('company_id', $c->id)->where('status', 'active')->when($branch, fn ($q) => $q->whereKey($branch->id))->orderBy('name')->get()->map(function ($b) use ($c) {
+            $a = $this->simple->summary($this->f($c, $b, 'all_time', null, CarbonImmutable::now('Asia/Dhaka')->toDateString()))['amounts'];
+
+            return ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn,
+                'batches_running' => ClassBatch::query()->where('branch_id', $b->id)->where('status', 'running')->count(),
+                'batches_planned' => ClassBatch::query()->where('branch_id', $b->id)->where('status', 'planned')->count(),
+                'collected' => $a['collected'], 'dues' => $a['dues']];
+        })->values();
+
+        $planned = ['state' => 'planned'];
+
+        return [
+            'company' => ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn],
+            'branch' => $branch ? ['id' => $branch->uuid, 'name' => $branch->name, 'name_bn' => $branch->name_bn] : null,
+            'cards' => [
+                'students_total' => $planned, 'admissions_today' => $planned, 'leads_total' => $planned, 'leads_today' => $planned,
+                'collection_total' => ['state' => 'ok', 'value' => $all['collected']],
+                'due_total' => ['state' => 'ok', 'value' => $all['dues']],
+            ],
+            'education' => [
+                'courses_active' => Course::query()->where('company_id', $c->id)->where('status', 'active')->count(),
+                'categories_active' => CourseCategory::query()->where('company_id', $c->id)->where('status', 'active')->count(),
+                'batches_running' => $batches()->where('status', 'running')->count(),
+                'batches_planned' => $batches()->where('status', 'planned')->count(),
+                'batches_upcoming' => $batches()->where('status', 'planned')->where('start_date', '>', $today)->count(),
+            ],
+            'twelve_months' => $months,
+            'upcoming_payments' => $upcoming,
+            'upcoming_classes' => $classes,
+            'lead_pipeline' => $planned,
+            'todays_work' => $planned,
+            'branches' => $branches,
+            'money_scope' => 'company_wide',
+        ];
+    }
+
+    /** Running batch that meets today, with its time (real schedule data only). */
+    private function presentClass(ClassBatch $b): array
+    {
+        $course = Course::query()->find($b->course_id);
+        $dow = strtolower(substr(CarbonImmutable::now('Asia/Dhaka')->format('D'), 0, 3));
+
+        return ['batch' => $b->name, 'code' => $b->code, 'course' => $course?->name, 'course_bn' => $course?->name_bn, 'branch' => Branch::query()->find($b->branch_id)?->name,
+            'days' => $b->class_days ? explode(',', $b->class_days) : [], 'time_start' => $b->class_time_start, 'time_end' => $b->class_time_end,
+            'today' => $b->class_days ? in_array($dow, explode(',', $b->class_days), true) : false];
+    }
+}

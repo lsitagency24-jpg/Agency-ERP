@@ -28,11 +28,26 @@ class NavigationBuilder
     /** @return array<int, array{group:string, items:array<int,array<string,mixed>>}> */
     public function build(): array
     {
+        return $this->groups(config('lsit.navigation'));
+    }
+
+    /** Company workspace menu (e.g. 'education'): same rules, own structure. Empty when the user cannot enter it. */
+    public function workspace(string $key): array
+    {
+        $groups = $this->groups(config("lsit.workspaces.$key", []));
+        $first = config("lsit.workspaces.$key.0.items.0.key");
+        $entry = collect($groups)->flatMap(fn ($g) => $g['items'])->contains(fn ($i) => $i['key'] === $first && $i['status'] === 'implemented');
+
+        return $entry ? $groups : [];
+    }
+
+    private function groups(array $config): array
+    {
         $home = $this->access->homePath();
         $enabled = $this->enabledModuleKeys();
         $groups = [];
 
-        foreach (config('lsit.navigation') as $group) {
+        foreach ($config as $group) {
             $items = [];
             foreach ($group['items'] as $item) {
                 if ($item['status'] === 'planned') {
@@ -43,7 +58,7 @@ class NavigationBuilder
                 $permitted = $item['permission'] === null
                     ? $home !== null
                     : $this->access->hasAnywhere($item['permission']);
-                $module = self::ITEM_MODULE[$item['key']] ?? null;
+                $module = $item['module'] ?? self::ITEM_MODULE[$item['key']] ?? null;
                 if (! $permitted || ($module && ! in_array($module, $enabled, true))) {
                     continue;
                 }
