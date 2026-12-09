@@ -34,6 +34,11 @@ import TransactionsPage from '@/pages/finance/TransactionsPage';
 import { AccountsPage as FinAccountsPage, CategoriesPage, RecurringPage } from '@/pages/finance/ManagePages';
 import FinReportsPage from '@/pages/finance/ReportsPage';
 import FinDocumentPage from '@/pages/finance/DocumentPage';
+import PartiesPage from '@/pages/billing/PartiesPage';
+import InvoicesPage from '@/pages/billing/InvoicesPage';
+import PaymentsPage from '@/pages/billing/PaymentsPage';
+import ReceivablesPage from '@/pages/billing/ReceivablesPage';
+import { InvoicePrintPage, ReceiptPrintPage } from '@/pages/billing/DocsPages';
 import AccountingOverviewPage from '@/pages/accounting/OverviewPage';
 import BooksPage from '@/pages/accounting/BooksPage';
 import ChartPage from '@/pages/accounting/ChartPage';
@@ -132,6 +137,12 @@ export default function App() {
                             <Route path="/finance/accounts" element={<Allowed path="/finance/accounts"><FinAccountsPage /></Allowed>} />
                             <Route path="/finance/recurring" element={<Allowed path="/finance/recurring"><RecurringPage /></Allowed>} />
                             <Route path="/finance/reports" element={<Allowed path="/finance/reports"><FinReportsPage /></Allowed>} />
+                            <Route path="/finance/parties" element={<Allowed path="/finance/parties"><PartiesPage /></Allowed>} />
+                            <Route path="/finance/invoices" element={<Allowed path="/finance/invoices"><InvoicesPage /></Allowed>} />
+                            <Route path="/finance/invoices/:id/print" element={<Allowed path="/finance/invoices"><InvoicePrintPage /></Allowed>} />
+                            <Route path="/finance/payments" element={<Allowed path="/finance/payments"><PaymentsPage /></Allowed>} />
+                            <Route path="/finance/payments/:id/receipt" element={<Allowed path="/finance/payments"><ReceiptPrintPage /></Allowed>} />
+                            <Route path="/finance/receivables" element={<Allowed path="/finance/receivables"><ReceivablesPage /></Allowed>} />
                             <Route path="/finance/document/:id" element={<Allowed path="/finance/transactions"><FinDocumentPage /></Allowed>} />
                             <Route path="/accounts/entries" element={<Allowed path="/accounts/entries"><AccountsEntriesPage /></Allowed>} />
                             <Route path="/accounting" element={<Allowed path="/accounting"><AccountingOverviewPage /></Allowed>} />

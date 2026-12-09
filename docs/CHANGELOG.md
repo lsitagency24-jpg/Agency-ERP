@@ -5,6 +5,16 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 06 step 1 — Customers, invoices, customer payments, receivables (v0.6.0-step1, sandbox, NOT deployed)
+- Owner decisions: built on Simple Accounts (A-P6-1), delivered in three steps. This is step 1 only. Supplier bills, credit notes, refunds, fund transfers, treasury and owner investment/withdrawal are NOT built yet.
+- Additive migration `2026_12_16_000001`: `financial_parties`, `invoices`, `invoice_items`, `receipts`, `receipt_allocations`.
+- An issued invoice creates one earned income entry in `simple_entries` (through `FinanceService::record`); customer payments are normal `simple_payments`. No second ledger, no journals.
+- Money is integer minor units; quantity is stored in hundredths; line totals round half-up; tax is 0 because no tax rules exist.
+- Payments can be shared across several invoices; any unshared part is a customer advance only when the user confirms it (`keep_advance`). Advances are not income until applied to an invoice.
+- API: `/api/v1/finance/{billing/options,parties,invoices,payments,receivables}`; pages `/finance/parties|invoices|payments|receivables`, printable invoice and money receipt; CEO overview shows receivables and customer advances.
+- New permissions: `finance.party.manage`, `finance.invoice.manage`, `finance.payment.record`.
+- Tests: `tests/Feature/BillingTest.php` (14 tests), `tests/e2e/billing-check.cjs`.
+
 ### CEO dashboard layout from the new reference (UI only, NOT deployed)
 - `/ceo` now reads: greeting, filters, financial KPI row, Financial Performance chart (income vs expenses per company, real figures) beside a Lead Conversion gauge, lead-source tiles, lead cards, company cards. Order is done in CSS only, so the saved section order and the Customize feature keep working.
 - Honest placeholders: the lead module does not exist, so the conversion gauge and lead-source tiles show "Not implemented" and a dash, never invented numbers. No monthly series exists in the API, so the chart is per company, not per month.

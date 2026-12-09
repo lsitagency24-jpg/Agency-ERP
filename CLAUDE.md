@@ -20,8 +20,9 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 03.1 (enterprise UI/UX & global design system): built and tested in the sandbox on branch `phase-03-1-ui`, **not deployed**, awaiting owner review. All UI work must follow `docs/DESIGN_SYSTEM.md`.
 - Phase 04 (central accounting & double-entry financial engine): built and tested in the sandbox on branch `phase-04-accounting` (v0.4.0), **not deployed**, awaiting owner review. See `docs/PHASE_04_COMPLETION_REPORT.md`.
 - Phase 04A (CEO business intelligence & full company overview): built and tested in the sandbox on branch `phase-04a-ceo-overview` (v0.4.1), **not deployed**. See `docs/CEO_FULL_OVERVIEW_COMPLETION_REPORT.md`.
-- Phase 05 (smart income, expense & transaction management): built and tested in the sandbox on branch `phase-05-simple-finance` (v0.5.0), **not deployed**, built on Simple Accounts. See `docs/PHASE_05_COMPLETION_REPORT.md`.
-- Phase 06 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- Phase 05 (smart income, expense & transaction management): v0.5.0, **live** (pushed on the owner's "live push"), built on Simple Accounts. See `docs/PHASE_05_COMPLETION_REPORT.md`.
+- Phase 06 (invoices, payments, dues, treasury): owner-approved, delivered in three steps on Simple Accounts. Step 1 (customers, invoices, payments, receivables) built in the sandbox on branch `phase-06-invoices`, **not deployed**. Steps 2 and 3 not started.
+- Phase 06 steps 2–3 and Phase 07 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
@@ -115,6 +116,10 @@ Do not treat Proposed or Planned items as built or as final.
 ## Simple Accounts conventions (implemented)
 - Day-to-day accounts use `App\Services\SimpleAccounts` (entries + payments, minor units, void not delete). The Phase 04 ledger stays but is hidden from the sidebar; do not delete it.
 - The CEO overview financial section reads simple figures; new sector modules still register providers per Phase 04A.
+
+## Phase 06 conventions (step 1 implemented)
+- Billing lives in `App\Services\SimpleAccounts\InvoiceService`. An issued invoice is ONE earned `simple_entries` row created through `FinanceService::record`; customer payments are `SimpleAccountsService::addPayment`. Never add a second ledger or post journals.
+- Invoice math is integer-only (qty in hundredths, half-up rounding). Never edit an issued invoice; cancel only drafts. Unshared payment amounts need an explicit advance confirmation.
 
 ## Phase 05 conventions (implemented)
 - Finance lives in `App\Services\SimpleAccounts\FinanceService` (single create path `record()`), `FinanceReports`, `FinanceDefaults`. Never create `simple_entries` outside `record()`; never edit a recorded entry (reverse or correct).

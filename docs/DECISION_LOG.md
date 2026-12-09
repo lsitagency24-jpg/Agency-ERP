@@ -134,6 +134,12 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-SA-4: entries are voided with a reason (5+ characters), never deleted. Simple figures are not double-entry and are not audited as a ledger.
 - A-SA-5 (Proposed): each sector will later get its own cash management on top of this.
 
+## Phase 06 decisions (owner)
+- A-P6-1 (Approved, 2026-12-09): Phase 06 is built on Simple Accounts (cash basis). No Phase 04 journals, no accounting periods. Income counts when money is received, not when an invoice is issued, so "revenue recognised at issue" from the Phase 06 brief is NOT met.
+- A-P6-2 (Approved): delivery in three steps with a "live push" per step (1: customers, invoices, payments, receivables; 2: supplier bills, credit notes, refunds; 3: fund transfers, treasury, owner money, remaining reports).
+- A-P6-3: an advance is money held for a customer. It raises the account balance at receipt but is not income until applied to an invoice.
+- A-P6-4 (Unresolved): tax rules and invoice numbering reset policy (currently per company per year, never reused).
+
 ## Phase 05 decisions (owner, 2026-12-09)
 - A-P5-1 (Approved): Phase 05 is built on Simple Accounts (`simple_entries`); the Phase 04 double-entry ledger and journal posting are NOT used, so there is one set of figures.
 - A-P5-2: held funds (government fees, deposits, advances) are not earned income; only `nature=earned` counts as income.

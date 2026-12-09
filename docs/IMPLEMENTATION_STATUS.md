@@ -94,6 +94,10 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
 
 
+## Phase 06 step 1 - Customers, invoices, payments, receivables (v0.6.0-step1, sandbox, not deployed)
+- Implemented: customers with duplicate warning and statement, draft/issue/cancel invoices with line items, invoice numbering, partial and multi-invoice payments, customer advances and applying them, receivables with aging, printable invoice and money receipt, CEO overview receivables and advances, EN+BN UI.
+- Not implemented: supplier bills and payables, credit notes, refunds, fund transfers, treasury, owner investment/withdrawal, inter-company, tax, PDF export, accrual revenue at invoice issue, journals. Concurrency on MariaDB not run.
+
 ## Phase 05 - Smart income/expense (v0.5.0, sandbox, not deployed)
 - Implemented: categories and subcategories (EN/BN), payment accounts, income and expense entry, transactions list with filters, approval gate and pending approval, split detection, idempotency, numbering, attachments, correction and reversal, drafts, recurring drafts, reports, manager panel, CEO overview lines, printable receipt/voucher, EN+BN UI, audit entries.
 - Not implemented: chart-of-accounts mapping, accounting periods, PDF export (print only), automatic recurring scheduler (generation is by action), MariaDB concurrency test for numbering.

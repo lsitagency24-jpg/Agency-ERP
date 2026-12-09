@@ -269,9 +269,11 @@ export default function OverviewSection() {
                         </div>
                     </div>
                 )}
-                {data.simple.amounts && (data.simple.pending_requests || data.simple.amounts.held) && (
+                {data.simple.amounts && (data.simple.pending_requests || data.simple.amounts.held || data.simple.receivables) && (
                     <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" data-testid="fin-extra">
                         {data.simple.pending_requests && <span data-testid="fin-pending">{t('fin.dash.pending')}: <strong>{data.simple.pending_requests.count}</strong> (<Money v={data.simple.pending_requests.total} />){data.simple.pending_requests.count > 0 && canSimple && <button type="button" className="ml-2 text-link hover:underline" onClick={() => go('/finance/expenses')}>{t('fin.expenses.title')}</button>}</span>}
+                        {data.simple.receivables && <span data-testid="fin-receivables">{t('bil.ov.receivables')}: <Money v={data.simple.receivables.total} /> ({t('bil.ov.overdue')}: <Money v={data.simple.receivables.overdue} />){canSimple && <button type="button" className="ml-2 text-link hover:underline" onClick={() => go('/finance/receivables')}>{t('nav.fin_receivables')}</button>}</span>}
+                        {data.simple.customer_advances !== undefined && data.simple.customer_advances !== '0.00' && <span data-testid="fin-advances">{t('bil.ov.advances')}: <Money v={data.simple.customer_advances} /></span>}
                         {data.simple.amounts.held !== undefined && <span data-testid="fin-held">{t('fin.dash.held')}: <Money v={data.simple.amounts.held} /></span>}
                     </div>
                 )}

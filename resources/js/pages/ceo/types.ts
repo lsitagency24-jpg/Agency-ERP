@@ -14,7 +14,7 @@ export type Overview = {
         not_available: { cash_collection: { availability: Avail } }; drilldown: { to: string };
     };
     companies?: (Nm & { id: string; code: string; status: string; business_type: (Nm & { code: string }) | null; branches_count: number; financial: Fin; managers: { availability: Avail; count: number | null }; providers: { key: string; availability: Avail }[]; drilldown: { to: string } })[];
-    simple?: { availability: Avail; amounts: SimpleAmounts | null; pending_requests?: { count: number; total: string }; has_records?: boolean; by_company: { id: string; code: string; amounts: SimpleAmounts }[] };
+    simple?: { availability: Avail; amounts: SimpleAmounts | null; pending_requests?: { count: number; total: string }; receivables?: { total: string; overdue: string; count: number }; customer_advances?: string; has_records?: boolean; by_company: { id: string; code: string; amounts: SimpleAmounts }[] };
     categories?: { availability: Avail };
     branches?: { availability: Avail; rows: (Nm & { id: string; code: string; company: Nm & { id: string }; managers: (string | Nm)[] | null; financial: Fin })[] };
     managers?: { availability: Avail; rows: (Nm & { id: string; status: string; scope?: string | null; last_activity_at?: string | null; roles?: { company?: Nm | null; branch?: Nm | null }[] })[] };
