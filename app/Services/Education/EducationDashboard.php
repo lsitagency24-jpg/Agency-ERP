@@ -8,7 +8,10 @@ use App\Models\Company;
 use App\Models\Course;
 use App\Models\CourseCategory;
 use App\Models\Invoice;
+use App\Services\Crm\CrmQuery;
+use App\Services\Crm\CrmService;
 use App\Services\Overview\OverviewFilters;
+use App\Support\Access\AccessService;
 use App\Services\SimpleAccounts\InvoiceService;
 use App\Services\SimpleAccounts\SimpleAccountsService;
 use Carbon\CarbonImmutable;
@@ -20,7 +23,19 @@ use Carbon\CarbonImmutable;
  */
 class EducationDashboard
 {
-    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing) {}
+    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing, private CrmQuery $crmQuery, private CrmService $crm, private AccessService $access) {}
+
+    /** Real CRM figures (CrmQuery definition) when the CRM is on for the company and the user may enter it; null otherwise (cards stay Planned, never zero). */
+    private function crmBlock(Company $c, ?Branch $branch): ?array
+    {
+        if (! $this->crm->crmEnabled($c) || ! $this->access->can('crm.lead.view_assigned', $c->id, $branch?->id) && ! $this->access->hasAnywhere('crm.lead.view_assigned')) {
+            return null;
+        }
+        $m = $this->crmQuery->metrics($this->crmQuery->leads()->where('crm_leads.company_id', $c->id)->when($branch, fn ($q) => $q->where('crm_leads.branch_id', $branch->id)));
+        $can = fn (string $p) => $this->access->can($p, $c->id, $branch?->id) || ($branch === null && $this->access->hasAnywhere($p));
+
+        return ['metrics' => $m, 'can' => ['lead' => $can('crm.lead.create'), 'followup' => $can('crm.followup.manage'), 'campaign' => $can('crm.campaign.manage')]];
+    }
 
     private function f(Company $c, ?Branch $b, string $range, ?string $from, string $to): OverviewFilters
     {
@@ -58,12 +73,14 @@ class EducationDashboard
         })->values();
 
         $planned = ['state' => 'planned'];
+        $crm = $this->crmBlock($c, $branch);
 
         return [
             'company' => ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn],
             'branch' => $branch ? ['id' => $branch->uuid, 'name' => $branch->name, 'name_bn' => $branch->name_bn] : null,
             'cards' => [
-                'students_total' => $planned, 'admissions_today' => $planned, 'leads_total' => $planned, 'leads_today' => $planned,
+                'students_total' => $planned, 'admissions_today' => $planned,
+                'leads_total' => $crm ? ['state' => 'count', 'value' => $crm['metrics']['total']] : $planned, 'leads_today' => $crm ? ['state' => 'count', 'value' => $crm['metrics']['today']] : $planned,
                 'collection_total' => ['state' => 'ok', 'value' => $all['collected']],
                 'due_total' => ['state' => 'ok', 'value' => $all['dues']],
             ],
@@ -77,8 +94,9 @@ class EducationDashboard
             'twelve_months' => $months,
             'upcoming_payments' => $upcoming,
             'upcoming_classes' => $classes,
-            'lead_pipeline' => $planned,
-            'todays_work' => $planned,
+            'lead_pipeline' => $crm ? ['state' => 'ok', 'pipeline' => $crm['metrics']['pipeline'], 'ready_for_admission' => $crm['metrics']['ready_for_admission']] : $planned,
+            'todays_work' => $crm ? ['state' => 'ok', 'followups_today' => $crm['metrics']['followups_today'], 'followups_overdue' => $crm['metrics']['followups_overdue'], 'new_today' => $crm['metrics']['today'], 'unassigned' => $crm['metrics']['unassigned']] : $planned,
+            'crm' => $crm ? ['can' => $crm['can']] : null,
             'branches' => $branches,
             'money_scope' => 'company_wide',
         ];

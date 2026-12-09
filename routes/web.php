@@ -6,6 +6,9 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\CampaignController;
+use App\Http\Controllers\Api\V1\CrmController;
+use App\Http\Controllers\Api\V1\CrmInsightsController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
@@ -57,6 +60,50 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/entries/{uuid}/payments', [SimpleAccountsController::class, 'pay'])->middleware('throttle:60,1');
             Route::post('/entries/{uuid}/void', [SimpleAccountsController::class, 'void'])->middleware('throttle:30,1');
         });
+        // Phase 10B CRM (company module `education_crm` must be on; CrmService re-checks company, branch and own-record scope).
+        Route::prefix('crm')->middleware('permission:crm.lead.view_assigned')->group(function () {
+            Route::get('/options', [CrmController::class, 'options']);
+            // Step 4: reports and CSV, notifications, manager review
+            Route::get('/reports', [CrmInsightsController::class, 'reportIndex'])->middleware('permission:crm.report.view');
+            Route::get('/reports/{key}', [CrmInsightsController::class, 'report'])->middleware(['permission:crm.report.view', 'throttle:30,1']);
+            Route::get('/notifications', [CrmInsightsController::class, 'notifications'])->middleware('throttle:60,1');
+            Route::post('/notifications/read', [CrmInsightsController::class, 'notificationsRead'])->middleware('throttle:60,1');
+            Route::post('/leads/{uuid}/review', [CrmInsightsController::class, 'leadReview'])->middleware('throttle:60,1');
+            // Marketing campaigns (step 3)
+            Route::prefix('campaigns')->middleware('permission:crm.campaign.view')->group(function () {
+                Route::get('/', [CampaignController::class, 'index']);
+                Route::get('/analytics', [CampaignController::class, 'analytics']);
+                Route::get('/options', [CampaignController::class, 'options']);
+                Route::post('/', [CampaignController::class, 'store'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::get('/{uuid}', [CampaignController::class, 'show']);
+                Route::match(['put', 'patch'], '/{uuid}', [CampaignController::class, 'update'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::post('/{uuid}/status', [CampaignController::class, 'status'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::post('/{uuid}/expenses', [CampaignController::class, 'expenseStore'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::post('/{uuid}/expenses/link', [CampaignController::class, 'expenseLink'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::delete('/{uuid}/expenses/{entry}', [CampaignController::class, 'expenseUnlink'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+            });
+            Route::get('/overview', [CrmController::class, 'overview'])->middleware('permission:crm.dashboard.view');
+            Route::get('/leads', [CrmController::class, 'leads']);
+            Route::post('/leads', [CrmController::class, 'leadStore'])->middleware(['permission:crm.lead.create', 'throttle:60,1']);
+            Route::post('/leads/bulk-assign', [CrmController::class, 'leadBulkAssign'])->middleware(['permission:crm.lead.assign', 'throttle:20,1']);
+            Route::get('/leads/{uuid}', [CrmController::class, 'leadShow']);
+            Route::match(['put', 'patch'], '/leads/{uuid}', [CrmController::class, 'leadUpdate'])->middleware(['permission:crm.lead.edit', 'throttle:60,1']);
+            Route::post('/leads/{uuid}/assign', [CrmController::class, 'leadAssign'])->middleware(['permission:crm.lead.assign', 'throttle:60,1']);
+            Route::post('/leads/{uuid}/status', [CrmController::class, 'leadStatus'])->middleware(['permission:crm.lead.edit', 'throttle:60,1']);
+            Route::post('/leads/{uuid}/activities', [CrmController::class, 'activityStore'])->middleware(['permission:crm.lead.edit', 'throttle:60,1']);
+            // One route (a second route on the same URI would replace it); the service checks edit or archive rights per action.
+            Route::post('/leads/{uuid}/{to}', [CrmController::class, 'leadAction'])->where('to', 'reopen|lost|ready|archive|restore')->middleware('throttle:60,1');
+            Route::get('/visitors', [CrmController::class, 'visitors']);
+            Route::post('/visitors', [CrmController::class, 'visitorStore'])->middleware(['permission:crm.lead.create', 'throttle:60,1']);
+            Route::get('/sources', [CrmController::class, 'sources']);
+            Route::post('/sources', [CrmController::class, 'sourceStore'])->middleware(['permission:crm.source.manage', 'throttle:30,1']);
+            Route::put('/sources/{uuid}', [CrmController::class, 'sourceUpdate'])->middleware(['permission:crm.source.manage', 'throttle:30,1']);
+            Route::post('/sources/{uuid}/{to}', [CrmController::class, 'sourceStatus'])->where('to', 'archive|restore')->middleware(['permission:crm.source.manage', 'throttle:30,1']);
+            Route::get('/followups', [CrmController::class, 'followups']);
+            Route::post('/followups', [CrmController::class, 'followupStore'])->middleware(['permission:crm.followup.manage', 'throttle:60,1']);
+            Route::post('/followups/{uuid}/{to}', [CrmController::class, 'followupAction'])->where('to', 'complete|reschedule|cancel')->middleware(['permission:crm.followup.manage', 'throttle:60,1']);
+        });
+
         // Phase 10A education workspace (company module `education` must be on; services re-check per company/branch).
         Route::prefix('education')->middleware('permission:education.dashboard.view')->group(function () {
             Route::get('/options', [EducationController::class, 'options']);

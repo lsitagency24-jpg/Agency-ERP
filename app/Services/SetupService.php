@@ -170,8 +170,23 @@ class SetupService
                 $created['settings'] += (int) $setting->wasRecentlyCreated;
             }
 
+            // Phase 10B: the Education CRM is switched on only for the owner-authorised companies, once (later toggles are respected).
+            $crm = Module::query()->where('key', 'education_crm')->first();
+            if ($crm && $crm->status === 'implemented') {
+                foreach ((array) $cfg['crm_authorised_companies'] as $code) {
+                    $co = Company::query()->where('code', $code)->first();
+                    if ($co) {
+                        $created['company_modules'] += (int) CompanyModule::withoutGlobalScopes()->firstOrCreate(['company_id' => $co->id, 'module_id' => $crm->id], ['is_enabled' => true, 'enabled_at' => now()])->wasRecentlyCreated;
+                    }
+                }
+            }
+
             if (\Illuminate\Support\Facades\Schema::hasTable('simple_categories')) {
                 $created += array_combine(['finance_categories', 'finance_accounts'], array_values(app(\App\Services\SimpleAccounts\FinanceDefaults::class)->seedAll()));
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('crm_sources')) {
+                $created['crm_sources'] = app(\App\Services\Crm\CrmDefaults::class)->seedAll();
             }
 
             if (\Illuminate\Support\Facades\Schema::hasTable('course_categories')) {

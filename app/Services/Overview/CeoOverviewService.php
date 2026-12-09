@@ -36,7 +36,7 @@ class CeoOverviewService
         foreach (config('overview.sectors') as $key => $def) {
             $this->sectors[$key] = $key === 'education' ? new EducationOverviewProvider($key, $def['module'], $def['metrics']) : new SectorProvider($key, $def['module'], $def['metrics']);
         }
-        $this->sectors['leads'] = new SectorProvider('leads', 'crm', array_map(fn ($m) => $m, config('overview.lead_metrics')));
+        $this->sectors['leads'] = new \App\Services\Overview\Providers\CrmOverviewProvider('leads', 'education_crm', array_map(fn ($m) => $m, config('overview.lead_metrics')), app(\App\Services\Crm\CrmQuery::class));
     }
 
     public function overview(\App\Models\User $user, OverviewFilters $f, array $sections, bool $fresh = false): array
@@ -52,7 +52,7 @@ class CeoOverviewService
     /** Changes whenever accounting data or the company list changes, so cached figures are never stale for long. */
     private function fingerprint(): string
     {
-        return SimpleEntry::query()->max('updated_at').'|'.SimpleEntry::query()->count().'|'.SimpleEntry::query()->where('status', 'pending_approval')->count().'|'.SimpleEntry::query()->where('status', 'active')->count().'|'.SimplePayment::query()->max('id').'|'.\App\Models\Invoice::query()->withoutGlobalScopes()->max('updated_at').'|'.\App\Models\Receipt::query()->withoutGlobalScopes()->max('id').'|'.JournalEntry::query()->max('id').'|'.JournalEntry::query()->max('updated_at').'|'.AccountingBook::query()->max('updated_at')
+        return \App\Models\CrmLead::query()->withoutGlobalScopes()->max('updated_at').'|'.\App\Models\CrmLead::query()->withoutGlobalScopes()->count().'|'.\App\Models\CrmFollowup::query()->withoutGlobalScopes()->max('updated_at').'|'.\App\Models\CrmFollowup::query()->withoutGlobalScopes()->count().'|'.\Illuminate\Support\Facades\DB::table('crm_campaign_expenses')->max('id').'|'.SimpleEntry::query()->max('updated_at').'|'.SimpleEntry::query()->count().'|'.SimpleEntry::query()->where('status', 'pending_approval')->count().'|'.SimpleEntry::query()->where('status', 'active')->count().'|'.SimplePayment::query()->max('id').'|'.\App\Models\Invoice::query()->withoutGlobalScopes()->max('updated_at').'|'.\App\Models\Receipt::query()->withoutGlobalScopes()->max('id').'|'.JournalEntry::query()->max('id').'|'.JournalEntry::query()->max('updated_at').'|'.AccountingBook::query()->max('updated_at')
             .'|'.AccessService::runAsSystem(fn () => Company::query()->max('updated_at').'|'.Company::query()->count().'|'.Branch::query()->count());
     }
 
@@ -78,8 +78,8 @@ class CeoOverviewService
             'catalog' => $this->catalog(),
         ];
         if ($this->wants($sections, 'leads') || $this->wants($sections, 'lead_sources')) {
-            $out['leads'] = $this->leads($companies, $enabled);
-            $out['lead_sources'] = $this->leadSources($out['leads']['availability']);
+            $out['leads'] = $this->leads($companies, $enabled, $f);
+            $out['lead_sources'] = $this->leadSources($companies, $enabled, $f, $out['leads']['availability']);
         }
         if ($this->wants($sections, 'financials') || $this->wants($sections, 'companies')) {
             $out['simple'] = $this->access->hasAnywhere('simple.entry.view')
@@ -100,7 +100,7 @@ class CeoOverviewService
             $out['categories'] = $this->categories($companies, $enabled);
         }
         if ($this->wants($sections, 'branches')) {
-            $out['branches'] = $this->branches($companies, $f);
+            $out['branches'] = $this->branches($companies, $f, $enabled);
         }
         if ($this->wants($sections, 'managers')) {
             $out['managers'] = $this->managerSection($f);
@@ -143,25 +143,45 @@ class CeoOverviewService
         return $c;
     }
 
-    /** Lead module is not built: show "not implemented", never a misleading zero. */
-    private function leads($companies, array $enabled): array
+    /** Companies whose CRM module is switched on, among the authorised ones. */
+    private function crmCompanies($companies, array $enabled)
     {
-        $p = $this->sectors['leads'];
-        $anyEnabled = $companies->contains(fn ($c) => in_array('crm', $enabled[$c->id] ?? [], true));
-        $availability = $p->availability($companies->first() ?? new Company);
-
-        return [
-            'availability' => $availability, 'module' => 'crm', 'enabled_for_companies' => $anyEnabled,
-            'metrics' => array_map(fn () => null, config('overview.lead_metrics')),
-            'drilldown' => null,
-        ];
+        return $companies->filter(fn ($c) => in_array('education_crm', $enabled[$c->id] ?? [], true))->values();
     }
 
-    private function leadSources(string $availability): array
+    /** Real lead figures (CrmQuery definition) for companies with the CRM on; "not_implemented" only when no authorised company has it. */
+    private function leads($companies, array $enabled, OverviewFilters $f): array
     {
-        return ['availability' => $availability, 'module' => 'crm', 'sources' => [], 'registry_defaults' => config('overview.lead_source_defaults'),
+        $p = $this->sectors['leads'];
+        $crm = $this->crmCompanies($companies, $enabled);
+        if ($crm->isEmpty() || ! $this->access->hasAnywhere('crm.lead.view_assigned')) {
+            return ['availability' => $crm->isEmpty() ? 'not_implemented' : 'restricted', 'module' => 'education_crm', 'enabled_for_companies' => $crm->isNotEmpty(),
+                'metrics' => array_map(fn () => null, config('overview.lead_metrics')), 'drilldown' => null];
+        }
+        $ids = $crm->pluck('id')->all();
+        $metrics = $p->aggregate($ids, $f->branch?->id, $f);
+        $any = $crm->contains(fn ($c) => $p->availability($c) === 'available');
+
+        return ['availability' => $any ? 'available' : 'no_records', 'module' => 'education_crm', 'enabled_for_companies' => true, 'metrics' => $metrics,
+            'by_company' => $crm->map(fn ($c) => ['company' => $c->uuid, 'metrics' => $p->aggregate([$c->id], $f->branch?->id, $f)])->all(),
+            'drilldown' => ['to' => '/education/crm', 'overdue_to' => '/education/crm?tab=followups&view=overdue', 'unassigned_to' => '/education/crm?tab=leads&view=unassigned']];
+    }
+
+    private function leadSources($companies, array $enabled, OverviewFilters $f, string $availability): array
+    {
+        $base = ['module' => 'education_crm', 'registry_defaults' => config('overview.lead_source_defaults'),
             'unknown_source_policy' => 'Leads without a source are reported under an explicit Unknown source and are never dropped from totals.',
             'cost_support' => 'Advertising cost, cost per lead and attributed revenue are shown only when real cost data exists.'];
+        $crm = $this->crmCompanies($companies, $enabled);
+        if (! in_array($availability, ['available', 'no_records'], true) || $crm->isEmpty()) {
+            return ['availability' => $availability, 'sources' => []] + $base;
+        }
+        $p = $this->sectors['leads'];
+        $cost = $p->cost($crm->pluck('id')->all());
+
+        return ['availability' => $availability, 'sources' => $p->sources($crm->pluck('id')->all(), $f->branch?->id, $f),
+            'cost' => ['available' => $cost['available'], 'spent' => $cost['spent_minor'] > 0 ? Money::format($cost['spent_minor']) : null, 'pending' => Money::format($cost['pending_minor']),
+                'campaign_leads' => $cost['campaign_leads'], 'cost_per_lead' => $cost['cost_per_lead_minor'] === null ? null : Money::format($cost['cost_per_lead_minor'])]] + $base;
     }
 
     /** company uuid => result of AccountingOverviewProvider::amounts */
@@ -254,11 +274,39 @@ class CeoOverviewService
                 'managers' => $mgrCounts === null ? ['availability' => 'restricted', 'count' => null] : ['availability' => 'available', 'count' => (int) ($mgrCounts[$c->id] ?? 0)],
                 'providers' => $providers,
                 'education' => $this->educationBlock($c, $mods, $f),
-                'leads' => ['availability' => 'not_implemented'],
+                'leads' => $this->companyLeads($c, $mods, $f),
                 'daily_report' => ['availability' => 'not_implemented'],
                 'drilldown' => ['to' => '/companies/'.$c->uuid],
             ];
         })->values()->all();
+    }
+
+    /** Real lead figures for one company panel; not_implemented when its CRM is off (never a made-up zero). */
+    private function companyLeads(Company $c, array $mods, OverviewFilters $f): array
+    {
+        if (! in_array('education_crm', $mods, true)) {
+            return ['availability' => 'not_implemented'];
+        }
+        if (! $this->access->hasAnywhere('crm.lead.view_assigned')) {
+            return ['availability' => 'restricted'];
+        }
+        $p = $this->sectors['leads'];
+        $m = $p->aggregate([$c->id], $f->branch?->id, $f);
+
+        return ['availability' => $p->availability($c), 'metrics' => ['total' => $m['total'], 'active' => $m['active'], 'today' => $m['today'], 'followups_overdue' => $m['followups_overdue'], 'unassigned' => $m['unassigned']], 'drilldown' => ['to' => '/education/crm']];
+    }
+
+    private function branchLeads(Company $c, Branch $b, array $enabled, OverviewFilters $f): array
+    {
+        if (! in_array('education_crm', $enabled[$c->id] ?? [], true)) {
+            return ['availability' => 'not_implemented'];
+        }
+        if (! $this->access->hasAnywhere('crm.lead.view_assigned')) {
+            return ['availability' => 'restricted'];
+        }
+        $m = $this->sectors['leads']->aggregate([$c->id], $b->id, $f);
+
+        return ['availability' => 'available', 'metrics' => ['total' => $m['total'], 'active' => $m['active'], 'followups_overdue' => $m['followups_overdue']]];
     }
 
     /** Real education figures for a company with the education module on; null otherwise (never a made-up zero). */
@@ -288,7 +336,7 @@ class CeoOverviewService
         ];
     }
 
-    private function branches($companies, OverviewFilters $f): array
+    private function branches($companies, OverviewFilters $f, array $enabled = []): array
     {
         $branches = Branch::query()->where('status', '!=', 'archived')->whereIn('company_id', $companies->pluck('id'))
             ->when($f->branch, fn ($q) => $q->whereKey($f->branch->id))->orderBy('company_id')->orderBy('name')->get();
@@ -304,7 +352,7 @@ class CeoOverviewService
                 'company' => ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn],
                 'managers' => $names === null ? null : ($names[$b->id] ?? []),
                 'financial' => ['availability' => $r['availability'], 'reason' => $r['reason'] ?? null, 'amounts' => $this->fmt($r['amounts']), 'book' => $r['book'] ?? null],
-                'leads' => ['availability' => 'not_implemented'], 'admissions' => ['availability' => 'not_implemented'], 'daily_closing' => ['availability' => 'not_implemented'],
+                'leads' => $this->branchLeads($c, $b, $enabled, $f), 'admissions' => ['availability' => 'not_implemented'], 'daily_closing' => ['availability' => 'not_implemented'],
                 'drilldown' => ['to' => '/branches'],
             ];
         }
@@ -343,7 +391,15 @@ class CeoOverviewService
                 }
             }
         }
-        $supported = ['draft_journals', 'books_not_initialized', 'no_open_period'];
+        if ($this->access->hasAnywhere('crm.lead.view_assigned')) {
+            foreach ($this->crmCompanies($companies, $enabled) as $c) {
+                $n = $this->sectors['leads']->aggregate([$c->id], $f->branch?->id, $f)['followups_overdue'];
+                if ($n > 0) {
+                    $items[] = ['key' => 'followups_overdue', 'count' => $n, 'severity' => 'warning', 'company' => $c->uuid, 'company_name' => $c->name, 'to' => '/education/crm?tab=followups&view=overdue'];
+                }
+            }
+        }
+        $supported = ['draft_journals', 'books_not_initialized', 'no_open_period', 'followups_overdue'];
         $unsupported = [];
         foreach (config('overview.alert_catalog') as $key => $module) {
             if (! in_array($key, $supported, true)) {
