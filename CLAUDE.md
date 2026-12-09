@@ -20,7 +20,8 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 03.1 (enterprise UI/UX & global design system): built and tested in the sandbox on branch `phase-03-1-ui`, **not deployed**, awaiting owner review. All UI work must follow `docs/DESIGN_SYSTEM.md`.
 - Phase 04 (central accounting & double-entry financial engine): built and tested in the sandbox on branch `phase-04-accounting` (v0.4.0), **not deployed**, awaiting owner review. See `docs/PHASE_04_COMPLETION_REPORT.md`.
 - Phase 04A (CEO business intelligence & full company overview): built and tested in the sandbox on branch `phase-04a-ceo-overview` (v0.4.1), **not deployed**. See `docs/CEO_FULL_OVERVIEW_COMPLETION_REPORT.md`.
-- Phase 05 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- Phase 05 (smart income, expense & transaction management): built and tested in the sandbox on branch `phase-05-simple-finance` (v0.5.0), **not deployed**, built on Simple Accounts. See `docs/PHASE_05_COMPLETION_REPORT.md`.
+- Phase 06 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
@@ -114,3 +115,8 @@ Do not treat Proposed or Planned items as built or as final.
 ## Simple Accounts conventions (implemented)
 - Day-to-day accounts use `App\Services\SimpleAccounts` (entries + payments, minor units, void not delete). The Phase 04 ledger stays but is hidden from the sidebar; do not delete it.
 - The CEO overview financial section reads simple figures; new sector modules still register providers per Phase 04A.
+
+## Phase 05 conventions (implemented)
+- Finance lives in `App\Services\SimpleAccounts\FinanceService` (single create path `record()`), `FinanceReports`, `FinanceDefaults`. Never create `simple_entries` outside `record()`; never edit a recorded entry (reverse or correct).
+- Only `nature=earned` income counts as revenue; held funds are reported separately. Expense approval gate uses `SettingsResolver::managerLimit`; approval needs `simple.entry.approve`.
+- Attachments are private (`local` disk) and served only through the authenticated controller.

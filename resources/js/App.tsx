@@ -30,6 +30,10 @@ import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AccountsOverviewPage from '@/pages/accounts/OverviewPage';
 import AccountsEntriesPage from '@/pages/accounts/EntriesPage';
+import TransactionsPage from '@/pages/finance/TransactionsPage';
+import { AccountsPage as FinAccountsPage, CategoriesPage, RecurringPage } from '@/pages/finance/ManagePages';
+import FinReportsPage from '@/pages/finance/ReportsPage';
+import FinDocumentPage from '@/pages/finance/DocumentPage';
 import AccountingOverviewPage from '@/pages/accounting/OverviewPage';
 import BooksPage from '@/pages/accounting/BooksPage';
 import ChartPage from '@/pages/accounting/ChartPage';
@@ -120,6 +124,15 @@ export default function App() {
                             <Route path="/sessions" element={<Allowed path="/sessions"><SessionsPage /></Allowed>} />
                             <Route path="/settings" element={<Allowed path="/settings"><SettingsPage /></Allowed>} />
                             <Route path="/accounts" element={<Allowed path="/accounts"><AccountsOverviewPage /></Allowed>} />
+                            <Route path="/finance/income" element={<Allowed path="/finance/income"><TransactionsPage mode="income" /></Allowed>} />
+                            <Route path="/finance/expenses" element={<Allowed path="/finance/expenses"><TransactionsPage mode="expense" /></Allowed>} />
+                            <Route path="/finance/transactions" element={<Allowed path="/finance/transactions"><TransactionsPage mode="all" /></Allowed>} />
+                            <Route path="/finance/categories/income" element={<Allowed path="/finance/categories/income"><CategoriesPage kind="income" /></Allowed>} />
+                            <Route path="/finance/categories/expense" element={<Allowed path="/finance/categories/expense"><CategoriesPage kind="expense" /></Allowed>} />
+                            <Route path="/finance/accounts" element={<Allowed path="/finance/accounts"><FinAccountsPage /></Allowed>} />
+                            <Route path="/finance/recurring" element={<Allowed path="/finance/recurring"><RecurringPage /></Allowed>} />
+                            <Route path="/finance/reports" element={<Allowed path="/finance/reports"><FinReportsPage /></Allowed>} />
+                            <Route path="/finance/document/:id" element={<Allowed path="/finance/transactions"><FinDocumentPage /></Allowed>} />
                             <Route path="/accounts/entries" element={<Allowed path="/accounts/entries"><AccountsEntriesPage /></Allowed>} />
                             <Route path="/accounting" element={<Allowed path="/accounting"><AccountingOverviewPage /></Allowed>} />
                             <Route path="/accounting/books" element={<Allowed path="/accounting"><BooksPage /></Allowed>} />

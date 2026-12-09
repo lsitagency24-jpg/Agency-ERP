@@ -134,4 +134,12 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-SA-4: entries are voided with a reason (5+ characters), never deleted. Simple figures are not double-entry and are not audited as a ledger.
 - A-SA-5 (Proposed): each sector will later get its own cash management on top of this.
 
+## Phase 05 decisions (owner, 2026-12-09)
+- A-P5-1 (Approved): Phase 05 is built on Simple Accounts (`simple_entries`); the Phase 04 double-entry ledger and journal posting are NOT used, so there is one set of figures.
+- A-P5-2: held funds (government fees, deposits, advances) are not earned income; only `nature=earned` counts as income.
+- A-P5-3: expense over the limit (default 3,000 BDT, settings inheritance global-company-branch-manager) goes to pending approval; approval needs `simple.entry.approve`; a correction that would need approval is refused.
+- A-P5-4: entries are never edited after recording; correction and reversal create history, never overwrite.
+- A-P5-5 (Proposed): category-to-chart-of-accounts mapping, accounting periods and PDF export are deferred.
+- Not claimed: MFA, verified backup/restore test and a MariaDB concurrency run for these paths; real financial posting is not declared ready.
+
 - Unresolved (needs owner): whether each company is a separate legal entity (`legal_entity_status` stays `unconfirmed`); inter-book transfer accounting; fiscal-year dates per company (user supplies them).

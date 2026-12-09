@@ -145,3 +145,7 @@ Retention: nothing is physically deleted; archive is the removal mechanism. Audi
 
 ## Phase 04 tables (implemented, migration `2026_12_12_000001_phase04_accounting`)
 `accounting_books` (company_id nullable unique, kind, legal_entity_status, initialization_status) · `chart_of_accounts` · `fiscal_years` · `financial_periods` · `journal_sequences` · `journal_entries` (unique: book+number, book+idempotency_key `je_book_idem_unique`, book+source `je_book_source_unique`) · `journal_lines` · `financial_accounts` (no balance column) · `opening_balance_batches` (unique posted marker `ob_book_posted_unique`) · `opening_balance_items`. Amounts are unsigned bigint minor units; MariaDB index names are kept under 64 characters.
+
+
+## Phase 05 tables (migration 2026_12_15_000001)
+`simple_categories` (company, kind income/expense, parent, name EN/BN, status), `simple_accounts` (company, optional branch, type, opening balance), `simple_attachments` (private path, mime, size), `simple_recurring` (template, next_due), `simple_sequences` (per-company numbering), `simple_status_history`. `simple_entries` gains txn_no, category/subcategory ids, nature, account, payment method, reference, idempotency_key, corrects_id, approval fields, policy_snapshot, split_flag, recurring link. Unique: company+txn_no, company+idempotency_key, recurring_id+recurring_due. Money stays in integer minor units.

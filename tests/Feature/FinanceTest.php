@@ -138,7 +138,7 @@ class FinanceTest extends TestCase
         $this->postJson(self::API."/transactions/$id/approve")->assertStatus(403);
         $this->assertSame(1, $this->getJson(self::API.'/dashboard')->json('data.pending_requests.count'));
         // the CEO sees it as a pending alert-count and can approve
-        $this->actingAs($this->makeUser('ceo@example.test', 'ceo'));
+        $this->actingAs($this->makeUser('ceo2@example.test', 'ceo'));
         $this->assertSame(1, $this->getJson('/api/v1/ceo/overview?range=all_time')->json('simple.pending_requests.count'));
         $this->postJson(self::API."/transactions/$id/approve")->assertOk()->assertJsonPath('data.status', 'active');
         $this->assertSame('8000.00', $this->sum()['amounts']['expenses']);

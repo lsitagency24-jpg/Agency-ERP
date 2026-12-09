@@ -91,3 +91,22 @@ Availability states: `available`, `no_records`, `not_configured`, `not_implement
 | POST `/entries` | Needs `simple.entry.record`. Income may include a received amount. Errors: invalid_amount, future_date, branch_required, ... |
 | POST `/entries/{id}/payments` | Receive a payment on an income entry (over_due refused). |
 | POST `/entries/{id}/void` | Needs `simple.entry.void`; `reason` 5+ characters. |
+
+
+## Finance (`/api/v1/finance`, permission `simple.entry.view`) — Phase 05
+| Route | Notes |
+|---|---|
+| GET `/options` | Categories, accounts, companies, branches, limits visible to the user. |
+| GET `/dashboard` | Manager panel figures (earned income, expenses, pending, held). |
+| GET `/transactions`, `/transactions/{id}` | Server-side filters, search, sort, pagination; detail with status history. |
+| POST `/income`, POST `/expenses` | Create. Optional `idempotency_key`; a retry returns the existing entry with `duplicate: true`. Over-limit expense becomes `pending_approval`. |
+| PUT `/transactions/{id}` | Edit a draft only. |
+| POST `/transactions/{id}/submit` `/cancel` | Draft to recorded or pending; cancel draft/pending/rejected. |
+| POST `/transactions/{id}/approve` `/reject` | Needs `simple.entry.approve`. |
+| POST `/transactions/{id}/reverse` `/correct` | Reason 5+ characters. A correction needing approval is refused (`correction_needs_approval`). |
+| POST `/transactions/{id}/payments` | Receive money on earned income. |
+| GET/POST/DELETE `/transactions/{id}/attachments` | Private files, 5 MB, 5 per entry; download through the API. |
+| GET `/transactions/{id}/document` | Receipt/voucher data. |
+| POST/PUT `/categories`, `/accounts` | Needs `simple.category.manage` / `simple.account.manage`. |
+| GET/POST/PUT `/recurring-expenses`, POST `.../generate` | Needs `simple.recurring.manage`; generates drafts only. |
+| GET `/reports?group=category|branch|manager|account|company` | Earned income, receipts, held funds, expenses, pending, net cash movement (not profit). |

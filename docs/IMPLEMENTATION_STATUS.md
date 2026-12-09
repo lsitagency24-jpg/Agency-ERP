@@ -94,6 +94,10 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
 
 
+## Phase 05 - Smart income/expense (v0.5.0, sandbox, not deployed)
+- Implemented: categories and subcategories (EN/BN), payment accounts, income and expense entry, transactions list with filters, approval gate and pending approval, split detection, idempotency, numbering, attachments, correction and reversal, drafts, recurring drafts, reports, manager panel, CEO overview lines, printable receipt/voucher, EN+BN UI, audit entries.
+- Not implemented: chart-of-accounts mapping, accounting periods, PDF export (print only), automatic recurring scheduler (generation is by action), MariaDB concurrency test for numbering.
+
 ## Simple Accounts (sandbox, not deployed)
 - Implemented: income/expense entries, partial payments, void, per-sector summary, by-work-type table, CEO overview integration, EN+BN UI.
 - Not implemented: per-sector cash management, invoices, approvals, daily closing, exports (shown as Planned).

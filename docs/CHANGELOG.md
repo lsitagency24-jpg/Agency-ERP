@@ -5,6 +5,18 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 05 — Smart Income, Expense & Transaction Management (v0.5.0, sandbox build, NOT deployed)
+- Built on the live Simple Accounts tables (owner decision A-P5-1). Additive migration `2026_12_15_000001`: `simple_categories`, `simple_accounts`, `simple_attachments`, `simple_recurring`, `simple_sequences`, `simple_status_history`; new columns on `simple_entries` and `simple_payments`.
+- Dynamic income/expense categories with one level of subcategories, English + Bangla names, archive instead of delete. Per-company editable starter categories and a "Cash in Hand" account are seeded by `lsit:setup`.
+- Payment accounts (cash, office cash, petty cash, bank, bKash, Nagad, Rocket, other) with balances.
+- Pages: `/finance/income`, `/finance/expenses`, `/finance/transactions` (server-side filters, search, sort, pagination, detail with history), categories, accounts, recurring templates, reports, printable receipt/voucher.
+- Expense approval gate (limit from settings, default BDT 3,000): over-limit goes to pending approval; split-expense detection; approve/reject needs the new permission `simple.entry.approve` (CEO, super admin).
+- Idempotency key per company; per-company numbering `INC-yy-000001` / `EXP-...`; private attachments; corrections and reversals with reasons; draft entries; held funds (government fees, deposits) kept out of earned income.
+- Recurring expense templates generate draft expenses only.
+- Reports by category, branch, manager, account, company; manager finance panel; CEO overview shows pending requests and held funds.
+- New permissions: `simple.category.manage`, `simple.account.manage`, `simple.entry.approve`, `simple.recurring.manage`. Finance module marked implemented.
+- Tests: `tests/Feature/FinanceTest.php` (24 tests) and browser check `tests/e2e/finance-check.cjs`. The old `simple-accounts-check.cjs` was retired because its free-text entry form was replaced.
+
 ### Simple Accounts (v0.4.2, sandbox build, NOT deployed)
 - New simple income/expense system for each company: `simple_entries` and `simple_payments` (additive migration `2026_12_14_000001`). Per-sector results by clicking a sector chip: collected income, expenses, profit, dues, "all work combined" card and a by-work-type table.
 - API `/api/v1/simple-accounts/*` (summary, options, entries, create, pay, void). New permissions `simple.entry.view|record|void`. Entries are cancelled with a reason, never deleted; future dates are refused.

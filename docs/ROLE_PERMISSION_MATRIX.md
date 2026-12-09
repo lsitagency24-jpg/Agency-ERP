@@ -119,3 +119,7 @@ Eighteen keys: `accounting.chart.view|manage`, `book.manage`, `financial_account
 
 ## Simple Accounts permissions (implemented)
 `simple.entry.view`, `simple.entry.record`, `simple.entry.void` (module accounting). Granted to CEO/Super Admin, company and branch managers and accountants through `lsit:setup`.
+
+
+## Phase 05 permissions
+`simple.category.manage`, `simple.account.manage`, `simple.entry.approve`, `simple.recurring.manage`. CEO and Super Admin get all four. Company manager: category, account, recurring (not approve). Accountant: recurring. Approval is never granted to the person who recorded the expense by default.

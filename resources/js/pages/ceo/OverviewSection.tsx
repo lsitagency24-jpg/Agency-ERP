@@ -219,6 +219,12 @@ export default function OverviewSection() {
                         </>
                     )}
                 </div>
+                {data.simple.amounts && (data.simple.pending_requests || data.simple.amounts.held) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" data-testid="fin-extra">
+                        {data.simple.pending_requests && <span data-testid="fin-pending">{t('fin.dash.pending')}: <strong>{data.simple.pending_requests.count}</strong> (<Money v={data.simple.pending_requests.total} />){data.simple.pending_requests.count > 0 && canSimple && <button type="button" className="ml-2 text-link hover:underline" onClick={() => go('/finance/expenses')}>{t('fin.expenses.title')}</button>}</span>}
+                        {data.simple.amounts.held !== undefined && <span data-testid="fin-held">{t('fin.dash.held')}: <Money v={data.simple.amounts.held} /></span>}
+                    </div>
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
                     <span>{t('sa.basis')}</span>
                     {canSimple && <Button variant="secondary" onClick={() => go('/accounts')}>{t('ov.fin.open')}</Button>}

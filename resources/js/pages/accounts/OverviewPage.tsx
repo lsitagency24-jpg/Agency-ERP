@@ -6,6 +6,7 @@ import { useFetch } from '@/lib/useFetch';
 import type { MessageKey } from '@/i18n';
 import { useApp } from '@/state/AppContext';
 import { useState } from 'react';
+import FinancePanel from '../finance/Panel';
 import { RANGES, Taka, type Amounts, type Summary } from './shared';
 
 const KEY = 'lsit.sa.filters';
@@ -76,6 +77,8 @@ export default function AccountsOverviewPage() {
                         <Button variant="secondary" loading={loading} onClick={reload}>{t('ov.refresh')}</Button>
                     </div>
                 </div>
+
+                <FinancePanel />
 
                 {error && !data && <Card><ErrorState onRetry={reload} title={t('sa.loadError')} /></Card>}
                 {loading && !data && <div role="status" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><span className="sr-only">{t('common.loading')}</span>{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 !rounded-xl" />)}</div>}
