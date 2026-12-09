@@ -16,9 +16,9 @@ export default function CrmPage() {
     const [sp, setSp] = useSearchParams();
     const nav = useNavigate();
     const tab = (TABS as readonly string[]).includes(sp.get('tab') ?? '') ? (sp.get('tab') as (typeof TABS)[number]) : 'overview';
-    const [dlg, setDlg] = useState<'lead' | 'visitor' | null>(null);
+    const [dlg, setDlg] = useState<'lead' | 'visitor' | null>(sp.get('new') === 'lead' ? 'lead' : sp.get('new') === 'visitor' ? 'visitor' : null);
     const [rev, setRev] = useState(0);
-    const init = Object.fromEntries(sp.entries());
+    const init = Object.fromEntries([...sp.entries()].filter(([k]) => k !== 'new'));
     const go = (to: string, extra: Record<string, string> = {}) => setSp({ tab: to, ...extra });
 
     if (sc.error) return <ErrorState onRetry={sc.reload} title={t('crm.loadError')} />;

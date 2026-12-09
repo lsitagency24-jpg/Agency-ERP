@@ -6,17 +6,17 @@ export type Metric = [kind: string, definition: string];
 export type Overview = {
     meta: { generated_at: string; refresh_seconds: number; company_count: number; filters: { range: string; from: string | null; to: string | null; applied?: Record<string, boolean> } };
     catalog: Record<string, Record<string, Metric>>;
-    leads?: { availability: Avail; metrics: Record<string, number | null> };
-    lead_sources?: { availability: Avail; registry_defaults: string[] };
+    leads?: { availability: Avail; metrics: Record<string, number | null>; drilldown?: { to: string } | null };
+    lead_sources?: { availability: Avail; registry_defaults: string[]; sources?: { key: string; name: string; name_bn: string | null; leads: number }[]; cost?: { available: boolean; spent: string | null; pending: string; campaign_leads: number; cost_per_lead: string | null } };
     financials?: {
         availability: Avail; included_companies: string[]; excluded_companies: { company: string; availability: Avail; reason: string | null }[]; amounts: Amounts | null;
         central_treasury: { availability: Avail; amounts: Amounts | null; book?: string };
         not_available: { cash_collection: { availability: Avail } }; drilldown: { to: string };
     };
-    companies?: (Nm & { id: string; code: string; status: string; business_type: (Nm & { code: string }) | null; branches_count: number; financial: Fin; managers: { availability: Avail; count: number | null }; providers: { key: string; availability: Avail }[]; education?: { availability: Avail; metrics: { courses_active: number; batches_active: number; batches_upcoming: number }; categories: { name: string; name_bn: string | null; courses: number; batches_running: number }[]; drilldown: { to: string } } | null; drilldown: { to: string } })[];
+    companies?: (Nm & { id: string; code: string; status: string; business_type: (Nm & { code: string }) | null; branches_count: number; financial: Fin; leads?: { availability: Avail; metrics?: Record<string, number | null> }; managers: { availability: Avail; count: number | null }; providers: { key: string; availability: Avail }[]; education?: { availability: Avail; metrics: { courses_active: number; batches_active: number; batches_upcoming: number }; categories: { name: string; name_bn: string | null; courses: number; batches_running: number }[]; drilldown: { to: string } } | null; drilldown: { to: string } })[];
     simple?: { availability: Avail; amounts: SimpleAmounts | null; pending_requests?: { count: number; total: string }; receivables?: { total: string; overdue: string; count: number }; customer_advances?: string; has_records?: boolean; by_company: { id: string; code: string; amounts: SimpleAmounts }[] };
     categories?: { availability: Avail };
-    branches?: { availability: Avail; rows: (Nm & { id: string; code: string; company: Nm & { id: string }; managers: (string | Nm)[] | null; financial: Fin })[] };
+    branches?: { availability: Avail; rows: (Nm & { id: string; code: string; company: Nm & { id: string }; managers: (string | Nm)[] | null; financial: Fin; leads?: { availability: Avail; metrics?: Record<string, number | null> } })[] };
     managers?: { availability: Avail; rows: (Nm & { id: string; status: string; scope?: string | null; last_activity_at?: string | null; roles?: { company?: Nm | null; branch?: Nm | null }[] })[] };
     alerts?: { items: { key: string; count: number; severity: string; company?: string; company_name?: string; book?: string; to: string }[]; not_implemented: { key: string; module: string }[] };
 };

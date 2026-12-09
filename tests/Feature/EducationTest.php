@@ -120,7 +120,9 @@ class EducationTest extends TestCase
         $this->batch($c, 'RAMGANJ', ['code' => 'R-1', 'status' => 'running'])->assertCreated();
         $d = $this->getJson(self::API.'/dashboard?company='.$this->co())->assertOk()->json('data');
         $this->assertSame('planned', $d['cards']['students_total']['state']);
-        $this->assertSame('planned', $d['cards']['leads_total']['state']);
+        $this->assertSame('count', $d['cards']['leads_total']['state'], 'the CRM is on for this company, so leads are a real count');
+        $this->assertSame(0, $d['cards']['leads_total']['value']);
+        $this->assertTrue($d['crm']['can']['lead']);
         $this->assertSame('ok', $d['cards']['collection_total']['state']);
         $this->assertSame('0.00', $d['cards']['collection_total']['value']);
         $this->assertSame(1, $d['education']['courses_active']);

@@ -5,6 +5,12 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10B step 4a — dashboards and CEO integration (sandbox, branch `phase-10b-step3`, NOT deployed)
+- `CrmOverviewProvider` (mandatory CEO integration): CEO lead cards, lead sources (+ marketing cost, cost per lead only with real data), company panels, branch rows and an overdue follow-up alert now read `CrmQuery` automatically; companies without the CRM still say "not implemented". Cache fingerprint includes leads, follow-ups and campaign expenses.
+- Education dashboard: real lead cards, today's work, pipeline and quick actions (New lead, Add visitor, Schedule follow-up, New campaign) for people who may use them; still "Planned" when the CRM is off or not permitted.
+- Tests: `CrmOverviewIntegrationTest` (5), updated CEO and education tests; browser check `tests/e2e/crm-dashboards-check.cjs`.
+- Still to do in step 4: in-app notifications, CRM reports and CSV, manager review workflow, completion report.
+
 ### Phase 10B step 3 — marketing campaigns (sandbox, branch `phase-10b-step3`, NOT deployed)
 - Additive migration `2026_12_20_000001`: `crm_campaigns`, `crm_campaign_expenses` (one expense can link to one campaign only); foreign key on `crm_leads.campaign_id` on MariaDB.
 - `CampaignService` + `/api/v1/crm/campaigns` (list, analytics, options, create, edit, status, add/link/unlink expense). Spend is a normal Phase 05 expense (`FinanceService::record`, idempotency key, manager limit applies); only recorded expenses count as spent, waiting ones show as pending. Cost per lead appears only when recorded spend and at least one lead exist.

@@ -181,12 +181,19 @@ class CeoOverviewTest extends TestCase
     {
         $this->ceo();
         $r = $this->ov()->assertOk();
-        $this->assertSame('not_implemented', $r->json('leads.availability'));
-        foreach ($r->json('leads.metrics') as $k => $v) {
-            $this->assertNull($v, "lead metric $k must not be a fake zero");
-        }
-        $this->assertSame('not_implemented', $r->json('lead_sources.availability'));
+        // Life Support IT has the CRM on (Phase 10B): real lead figures, honestly "no_records" until the first lead exists.
+        $this->assertSame('no_records', $r->json('leads.availability'));
+        $this->assertSame(0, $r->json('leads.metrics.total'));
+        $this->assertNull($r->json('leads.metrics.conversion_rate'), 'conversion needs leads; never a fake 0%');
+        $this->assertSame('no_records', $r->json('lead_sources.availability'));
         $this->assertSame([], $r->json('lead_sources.sources'));
+        $this->assertFalse($r->json('lead_sources.cost.available'));
+        $this->assertNull($r->json('lead_sources.cost.cost_per_lead'));
+        $it = collect($r->json('companies'))->firstWhere('code', 'LSIT-IT');
+        $this->assertSame('no_records', $it['leads']['availability']);
+        foreach (collect($r->json('companies'))->where('code', '!=', 'LSIT-IT') as $other) {
+            $this->assertSame('not_implemented', $other['leads']['availability'], 'companies without the CRM must not show lead numbers');
+        }
         $this->assertSame('not_implemented', $r->json('categories.availability'));
         $this->assertSame('not_implemented', $r->json('companies.0.leads.availability'));
         $this->assertSame('not_implemented', $r->json('financials.not_available.cash_collection.availability'));

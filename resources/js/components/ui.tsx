@@ -25,9 +25,9 @@ export function Button({ variant = 'primary', className = '', loading, children,
 }
 
 /** A real link that looks like a button (navigation is a link, not a button). */
-export function LinkButton({ to, variant = 'primary', className = '', children }: { to: string; variant?: Variant; className?: string; children: ReactNode }) {
+export function LinkButton({ to, variant = 'primary', className = '', children, 'data-testid': testId }: { to: string; variant?: Variant; className?: string; children: ReactNode; 'data-testid'?: string }) {
     return (
-        <Link to={to} className={`${base} ${variants[variant]} ${className}`}>
+        <Link to={to} className={`${base} ${variants[variant]} ${className}`} data-testid={testId}>
             {children}
         </Link>
     );

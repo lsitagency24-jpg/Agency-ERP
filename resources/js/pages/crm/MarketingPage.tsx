@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { useFetch } from '@/lib/useFetch';
 import { useApp } from '@/state/AppContext';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Dialog } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
 import { apiFail, nm, useCrmScope, type CrmCompany, type Page } from './kit';
@@ -116,7 +116,8 @@ export default function MarketingPage() {
     const { t, locale } = useApp();
     const sc = useCrmScope();
     const nav = useNavigate();
-    const [status, setStatus] = useState(''); const [q, setQ] = useState(''); const [dlg, setDlg] = useState(false);
+    const [sp] = useSearchParams();
+    const [status, setStatus] = useState(''); const [q, setQ] = useState(''); const [dlg, setDlg] = useState(sp.get('new') === '1');
     const c = sc.company;
     const qs = new URLSearchParams({ company: c?.id ?? '', ...(status ? { status } : {}), ...(q ? { q } : {}), per_page: '100' }).toString();
     const list = useFetch<Page<Camp>>(c ? `/crm/campaigns?${qs}` : null, [qs]);

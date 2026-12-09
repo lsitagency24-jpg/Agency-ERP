@@ -221,19 +221,23 @@ export default function OverviewSection() {
             <div>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-6" data-testid="lead-cards">
                     {Object.keys(data.leads.metrics).slice(0, detailed ? 11 : 6).map((k) => (
-                        <Stat key={k} tone="lead" label={t(`ov.lead.${k}` as MessageKey)}>{data.leads?.metrics[k] === null ? <span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span> : formatNumber(data.leads!.metrics[k] as number, locale)}</Stat>
+                        <Stat key={k} tone="lead" label={t(`ov.lead.${k}` as MessageKey)}>{data.leads?.metrics[k] === null ? <span className="text-base font-medium text-muted">{t('ov.a.not_implemented')}</span> : (k === 'conversion_rate' ? `${formatNumber(data.leads!.metrics[k] as number, locale)}%` : formatNumber(data.leads!.metrics[k] as number, locale))}</Stat>
                     ))}
                 </div>
-                <div className="mt-3"><Unavailable a={data.leads.availability} text={t('ov.leads.none')} /></div>
+                <div className="mt-3"><Unavailable a={data.leads.availability} text={t('ov.leads.none')} />{data.leads.drilldown && <Button variant="secondary" onClick={() => go(data.leads!.drilldown!.to)} data-testid="lead-open">{t('ov.leads.open')}</Button>}</div>
             </div>
         ),
         lead_sources: data?.lead_sources && (
             <div>
                 <ul className="ov-src-grid" data-testid="lead-source-tiles">
-                    {data.lead_sources.registry_defaults.map((k) => (
-                        <li key={k} className="ov-src"><b>—</b><span>{t(`ov.src.${k}` as MessageKey)}</span></li>
-                    ))}
+                    {data.lead_sources.sources && data.lead_sources.sources.length > 0
+                        ? data.lead_sources.sources.map((x) => <li key={x.key} className="ov-src"><b>{formatNumber(x.leads, locale)}</b><span>{locale === 'bn' && x.name_bn ? x.name_bn : x.name}</span></li>)
+                        : data.lead_sources.registry_defaults.map((k) => <li key={k} className="ov-src"><b>—</b><span>{t(`ov.src.${k}` as MessageKey)}</span></li>)}
                 </ul>
+                {data.lead_sources.cost && (
+                    <p className="mt-3 text-sm" data-testid="lead-cost">{data.lead_sources.cost.available
+                        ? <>{t('ov.src.cost')}: <b className="tnum">{data.lead_sources.cost.spent}</b> · {t('ov.src.costCpl')}: <b className="tnum">{data.lead_sources.cost.cost_per_lead}</b></>
+                        : <span className="text-muted">{t('ov.src.costNone')}</span>}</p>)}
                 <div className="mt-3"><Unavailable a={data.lead_sources.availability} text={t('ov.src.none')} /></div>
             </div>
         ),
@@ -295,7 +299,7 @@ export default function OverviewSection() {
                             <ul className="ov-co-rows">
                                 <li><span>{t('ov.co.branches')}</span><b>{formatNumber(c.branches_count, locale)}</b></li>
                                 <li><span>{t('ov.co.managers')}</span><b>{c.managers.count === null ? t('ov.a.restricted') : formatNumber(c.managers.count, locale)}</b></li>
-                                <li><span>{t('ov.co.leads')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>
+                                <li><span>{t('ov.co.leads')}</span>{c.leads?.metrics ? <b data-testid={`co-leads-${c.id}`}>{formatNumber(c.leads.metrics.total as number, locale)}</b> : <b className="ov-co-na">{t(c.leads?.availability === 'restricted' ? 'ov.a.restricted' : 'ov.a.not_implemented')}</b>}</li>
                                 {c.education && <li data-testid={`edu-courses-${c.id}`}><span>{t('edu.coursesActive')}</span><b>{formatNumber(c.education.metrics.courses_active, locale)}</b></li>}
                                 {c.education && <li><span>{t('edu.batchesRunning')}</span><b>{formatNumber(c.education.metrics.batches_active, locale)}</b></li>}
                                 {detailed && <li><span>{t('ov.co.daily')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>}
@@ -331,7 +335,7 @@ export default function OverviewSection() {
                         { key: 'r', header: t('ov.br.revenue'), className: 'text-right', render: (r) => <Money v={r.financial.amounts?.revenue} /> },
                         { key: 'e', header: t('ov.br.expenses'), className: 'text-right', render: (r) => <Money v={r.financial.amounts?.expenses} /> },
                         { key: 'p', header: t('ov.br.profit'), className: 'text-right', render: (r) => <Money v={r.financial.amounts?.net_profit} /> },
-                        { key: 'l', header: t('ov.br.leads'), render: () => <span className="text-muted">{t('ov.a.not_implemented')}</span> },
+                        { key: 'l', header: t('ov.br.leads'), render: (r) => (r.leads?.metrics ? <span className="tnum">{formatNumber(r.leads.metrics.total as number, locale)}</span> : <span className="text-muted">{t('ov.a.not_implemented')}</span>) },
                     ]}
                 />
             </Card>

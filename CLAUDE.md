@@ -24,7 +24,7 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 06 (invoices, payments, dues, treasury): owner-approved, delivered in three steps on Simple Accounts. Step 1 (customers, invoices, payments, receivables) is **live** (v0.6.0-step1).
 - Phase 06 step 2: backend built on branch `phase-06-step2` (unmerged, no screens yet). Step 3 not started.
 - Phase 10A (education foundation for Life Support IT Institute): v0.10.0-step1 **live** (pushed on the owner's "live push"). Students, admission, attendance, exams, certificates are planned.
-- Phase 10B (CRM, visitors, follow-ups, marketing for Life Support IT): steps 1-3 (backend, screens, marketing campaigns) built on branches `phase-10b-crm` / `phase-10b-step3`, **not deployed**; notifications, dashboards, CEO provider and reports still to do.
+- Phase 10B (CRM, visitors, follow-ups, marketing for Life Support IT): steps 1-3 (backend, screens, marketing campaigns) built on branches `phase-10b-crm` / `phase-10b-step3`, **not deployed**; CEO provider and Education dashboard cards done (step 4a); notifications, reports/CSV, review workflow still to do.
 - Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 

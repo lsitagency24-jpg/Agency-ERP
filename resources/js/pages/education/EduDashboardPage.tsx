@@ -3,30 +3,35 @@ import { Button, Card, LinkButton, PageHeader, SelectInput } from '@/components/
 import { useFetch } from '@/lib/useFetch';
 import { useApp } from '@/state/AppContext';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Taka } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
 import { CompanyPicker, nm, useEduScope, type Ref } from './kit';
 
 type Planned = { state: 'planned' };
 type Money = { state: 'ok'; value: string };
+type Count = { state: 'count'; value: number };
+type Pipe = { state: 'ok'; pipeline: Record<string, number>; ready_for_admission: number };
+type Work = { state: 'ok'; followups_today: number; followups_overdue: number; new_today: number; unassigned: number };
 type Dash = { data: {
-    cards: { students_total: Planned; admissions_today: Planned; leads_total: Planned; leads_today: Planned; collection_total: Money; due_total: Money };
+    cards: { students_total: Planned; admissions_today: Planned; leads_total: Planned | Count; leads_today: Planned | Count; collection_total: Money; due_total: Money };
     education: { courses_active: number; categories_active: number; batches_running: number; batches_planned: number; batches_upcoming: number };
     twelve_months: { month: string; collected: string; expenses: string }[];
     upcoming_payments: { id: string; number: string | null; due_date: string | null; outstanding: string }[];
     upcoming_classes: { batch: string; code: string; course: string | null; course_bn: string | null; branch: string | null; days: string[]; time_start: string | null; time_end: string | null; today: boolean }[];
     branches: (Ref & { batches_running: number; batches_planned: number; collected: string; dues: string })[];
+    lead_pipeline: Planned | Pipe; todays_work: Planned | Work; crm: { can: { lead: boolean; followup: boolean; campaign: boolean } } | null;
     money_scope: string;
 } };
 
 const num = (s: string) => Number(s.replace(/,/g, '')) || 0;
 
-function Tile({ label, v, testId }: { label: string; v: Planned | Money; testId: string }) {
+function Tile({ label, v, testId }: { label: string; v: Planned | Money | Count; testId: string }) {
     const { t } = useApp();
     return (
         <Card className="min-h-[88px]">
             <p className="text-xs text-muted">{label}</p>
-            <p className="mt-1 text-xl font-semibold" data-testid={testId}>{v.state === 'planned' ? <span className="text-sm font-normal text-muted" title={t('edu.plannedHint')}>{t('edu.planned')}</span> : <Taka v={v.value} />}</p>
+            <p className="mt-1 text-xl font-semibold" data-testid={testId}>{v.state === 'planned' ? <span className="text-sm font-normal text-muted" title={t('edu.plannedHint')}>{t('edu.planned')}</span> : v.state === 'count' ? v.value : <Taka v={v.value} />}</p>
         </Card>
     );
 }
@@ -91,7 +96,11 @@ export default function EduDashboardPage() {
                         <div className="lg:col-span-2"><Card title={t('edu.sec.months')}><Months rows={x.twelve_months} /></Card></div>
                         <Card title={t('edu.sec.quick')}>
                             <div className="grid gap-2" data-testid="edu-quick">
-                                {([['edu.qa.newLead'], ['edu.qa.newAdmission']] as const).map(([k]) => <Button key={k} variant="secondary" disabled title={t('edu.plannedHint')}>{t(k as MessageKey)} · {t('edu.qa.soon')}</Button>)}
+                                {x.crm?.can.lead && <LinkButton to="/education/crm?tab=leads&new=lead" variant="secondary" data-testid="qa-lead">{t('edu.qa.newLead')}</LinkButton>}
+                                {x.crm?.can.lead && <LinkButton to="/education/crm?tab=visitors&new=visitor" variant="secondary" data-testid="qa-visitor">{t('crm.add.visitor')}</LinkButton>}
+                                {x.crm?.can.followup && <LinkButton to="/education/crm?tab=followups" variant="secondary" data-testid="qa-followup">{t('crm.add.followup')}</LinkButton>}
+                                {x.crm?.can.campaign && <LinkButton to="/education/marketing?new=1" variant="secondary" data-testid="qa-campaign">{t('crm.mk.new')}</LinkButton>}
+                                <Button variant="secondary" disabled title={t('edu.plannedHint')}>{t('edu.qa.newAdmission' as MessageKey)} · {t('edu.qa.soon')}</Button>
                                 <LinkButton to="/finance/payments" variant="secondary">{t('edu.qa.collect')}</LinkButton>
                                 {co?.can_manage_courses && <LinkButton to="/education/courses" variant="secondary">{t('edu.qa.addCourse')}</LinkButton>}
                                 {co?.can_manage_batches && <LinkButton to="/education/batches" variant="secondary">{t('edu.qa.addBatch')}</LinkButton>}
@@ -100,8 +109,16 @@ export default function EduDashboardPage() {
                         </Card>
                     </div>
                     <div className="grid gap-4 lg:grid-cols-3">
-                        <Card title={t('edu.sec.today')}><p className="text-sm text-muted">{t('edu.planned')} — {t('edu.plannedHint')}</p></Card>
-                        <Card title={t('edu.sec.pipeline')}><p className="text-sm text-muted">{t('edu.planned')} — {t('edu.plannedHint')}</p></Card>
+                        <Card title={t('edu.sec.today')}>{x.todays_work.state === 'ok' ? (
+                            <ul className="space-y-1 text-sm" data-testid="edu-today-work">
+                                <li className="flex justify-between"><Link className="text-link hover:underline" to="/education/crm?tab=followups&view=today">{t('ov.lead.followups_today')}</Link><b className="tnum">{x.todays_work.followups_today}</b></li>
+                                <li className="flex justify-between"><Link className="text-link hover:underline" to="/education/crm?tab=followups&view=overdue">{t('ov.lead.followups_overdue')}</Link><b className="tnum">{x.todays_work.followups_overdue}</b></li>
+                                <li className="flex justify-between"><Link className="text-link hover:underline" to="/education/crm?tab=leads&view=new">{t('ov.lead.new')}</Link><b className="tnum">{x.todays_work.new_today}</b></li>
+                                <li className="flex justify-between"><Link className="text-link hover:underline" to="/education/crm?tab=leads&view=unassigned">{t('ov.lead.unassigned')}</Link><b className="tnum">{x.todays_work.unassigned}</b></li>
+                            </ul>) : <p className="text-sm text-muted">{t('edu.planned')} — {t('edu.plannedHint')}</p>}</Card>
+                        <Card title={t('edu.sec.pipeline')}>{x.lead_pipeline.state === 'ok' ? (
+                            <ul className="space-y-1 text-sm" data-testid="edu-pipeline">{(['hot', 'warm', 'cool', 'enrolled', 'lost'] as const).map((k) => <li key={k} className="flex justify-between"><span>{t(k === 'enrolled' ? 'crm.s.enrolled' : k === 'lost' ? 'crm.s.lost' : (`crm.pr.${k}` as MessageKey))}</span><b className="tnum">{(x.lead_pipeline as Pipe).pipeline[k]}</b></li>)}
+                                <li className="flex justify-between border-t border-border pt-1"><Link className="text-link hover:underline" to="/education/crm?tab=leads&view=ready">{t('crm.s.admission_pending')}</Link><b className="tnum">{x.lead_pipeline.ready_for_admission}</b></li></ul>) : <p className="text-sm text-muted">{t('edu.planned')} — {t('edu.plannedHint')}</p>}</Card>
                         <Card title={t('edu.sec.upcomingPay')}>
                             {x.upcoming_payments.length === 0 ? <p className="text-sm text-muted">{t('edu.noUpcomingPay')}</p> : (
                                 <ul className="space-y-1 text-sm" data-testid="edu-upcoming-pay">{x.upcoming_payments.map((p) => <li key={p.id} className="flex justify-between gap-2"><span>{p.number} · {p.due_date}</span><Taka v={p.outstanding} /></li>)}</ul>
