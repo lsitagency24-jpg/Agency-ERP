@@ -68,7 +68,7 @@ class CrmController extends Controller
             $can = fn (string $p) => $branches->contains(fn ($b) => $this->access->can($p, $c->id, $b->id)) || $this->access->can($p, $c->id);
             $out[] = ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn,
                 'can' => ['create' => $can('crm.lead.create'), 'edit' => $can('crm.lead.edit'), 'assign' => $canAssign, 'followup' => $can('crm.followup.manage'), 'archive' => $can('crm.lead.archive'),
-                    'sources' => $this->access->can('crm.source.manage', $c->id), 'campaigns' => $this->access->can('crm.campaign.manage', $c->id), 'reports' => $can('crm.report.view'), 'export' => $can('crm.report.export'), 'review' => $can('crm.review.manage')],
+                    'sources' => $this->access->can('crm.source.manage', $c->id), 'campaigns' => $this->access->can('crm.campaign.manage', $c->id), 'reports' => $can('crm.report.view'), 'export' => $can('crm.report.export'), 'review' => $can('crm.review.manage'), 'course' => $this->access->can('education.course.manage', $c->id)],
                 'branches' => $branches->map(fn ($b) => ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn])->values(),
                 'sources' => CrmSource::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('sort_order')->get()->map(fn ($s) => ['id' => $s->uuid, 'name' => $s->name, 'name_bn' => $s->name_bn, 'color' => $s->color, 'canonical' => $s->canonical])->values(),
                 'categories' => CourseCategory::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('sort_order')->get()->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn])->values(),
@@ -272,7 +272,7 @@ class CrmController extends Controller
         $counted = collect($this->q->bySource($base))->map(fn ($x) => (array) $x);
         $zero = \App\Models\CrmSource::query()
             ->when($r->query('company'), fn ($q, $c) => $q->where('company_id', \App\Models\Company::query()->where('uuid', (string) $c)->value('id') ?: 0))
-            ->where('status', 'active')->whereNotIn('uuid', $counted->pluck('id')->all())->orderBy('sort_order')->orderBy('name')->get()
+            ->where('status', 'active')->where('canonical', '!=', 'unknown')->whereNotIn('uuid', $counted->pluck('id')->all())->orderBy('sort_order')->orderBy('name')->get()
             ->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn, 'canonical' => $x->canonical, 'color' => $x->color, 'leads' => 0]);
 
         return response()->json(['data' => $this->q->metrics($base), 'sources' => $counted->concat($zero)->values()]);
