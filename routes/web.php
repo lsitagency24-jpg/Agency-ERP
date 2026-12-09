@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
+use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySettingsController;
@@ -51,6 +52,36 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/entries', [SimpleAccountsController::class, 'store'])->middleware('throttle:60,1');
             Route::post('/entries/{uuid}/payments', [SimpleAccountsController::class, 'pay'])->middleware('throttle:60,1');
             Route::post('/entries/{uuid}/void', [SimpleAccountsController::class, 'void'])->middleware('throttle:30,1');
+        });
+        // Phase 05 income / expense management.
+        Route::prefix('finance')->middleware('permission:simple.entry.view')->group(function () {
+            Route::get('/options', [FinanceController::class, 'options']);
+            Route::get('/dashboard', [FinanceController::class, 'dashboard'])->middleware('throttle:60,1');
+            Route::get('/reports', [FinanceController::class, 'report'])->middleware('throttle:60,1');
+            Route::get('/transactions', [FinanceController::class, 'index'])->middleware('throttle:60,1');
+            Route::get('/transactions/{uuid}', [FinanceController::class, 'show']);
+            Route::get('/transactions/{uuid}/document', [FinanceController::class, 'document']);
+            Route::get('/transactions/{uuid}/attachments/{file}', [FinanceController::class, 'download'])->middleware('throttle:60,1');
+            Route::post('/transactions/{uuid}/attachments', [FinanceController::class, 'upload'])->middleware('throttle:30,1');
+            Route::delete('/transactions/{uuid}/attachments/{file}', [FinanceController::class, 'removeFile'])->middleware('throttle:30,1');
+            Route::put('/transactions/{uuid}', [FinanceController::class, 'update'])->middleware('throttle:60,1');
+            Route::post('/transactions/{uuid}/submit', [FinanceController::class, 'submit'])->middleware('throttle:60,1');
+            Route::post('/transactions/{uuid}/approve', [FinanceController::class, 'approve'])->middleware('throttle:30,1');
+            Route::post('/transactions/{uuid}/reject', [FinanceController::class, 'reject'])->middleware('throttle:30,1');
+            Route::post('/transactions/{uuid}/cancel', [FinanceController::class, 'cancel'])->middleware('throttle:30,1');
+            Route::post('/transactions/{uuid}/reverse', [FinanceController::class, 'reverse'])->middleware('throttle:30,1');
+            Route::post('/transactions/{uuid}/correct', [FinanceController::class, 'correct'])->middleware('throttle:30,1');
+            Route::post('/transactions/{uuid}/payments', [FinanceController::class, 'pay'])->middleware('throttle:60,1');
+            Route::post('/income', [FinanceController::class, 'store'])->defaults('kind', 'income')->middleware('throttle:60,1');
+            Route::post('/expenses', [FinanceController::class, 'store'])->defaults('kind', 'expense')->middleware('throttle:60,1');
+            Route::post('/categories', [FinanceController::class, 'categoryStore'])->middleware('throttle:30,1');
+            Route::put('/categories/{uuid}', [FinanceController::class, 'categoryUpdate'])->middleware('throttle:30,1');
+            Route::post('/accounts', [FinanceController::class, 'accountStore'])->middleware('throttle:30,1');
+            Route::put('/accounts/{uuid}', [FinanceController::class, 'accountUpdate'])->middleware('throttle:30,1');
+            Route::get('/recurring-expenses', [FinanceController::class, 'recurringIndex']);
+            Route::post('/recurring-expenses', [FinanceController::class, 'recurringStore'])->middleware('throttle:30,1');
+            Route::post('/recurring-expenses/generate', [FinanceController::class, 'recurringGenerate'])->middleware('throttle:10,1');
+            Route::put('/recurring-expenses/{uuid}', [FinanceController::class, 'recurringUpdate'])->middleware('throttle:30,1');
         });
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->middleware('permission:dashboard.ceo.view,dashboard.admin.view,dashboard.manager.view,dashboard.employee.view');

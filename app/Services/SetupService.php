@@ -170,6 +170,10 @@ class SetupService
                 $created['settings'] += (int) $setting->wasRecentlyCreated;
             }
 
+            if (\Illuminate\Support\Facades\Schema::hasTable('simple_categories')) {
+                $created += array_combine(['finance_categories', 'finance_accounts'], array_values(app(\App\Services\SimpleAccounts\FinanceDefaults::class)->seedAll()));
+            }
+
             $this->audit->record('system.setup.run', ['actor' => null, 'subject_type' => 'organization', 'subject_id' => $org->uuid, 'new' => $created]);
 
             return $created;

@@ -33,6 +33,16 @@ class SettingsResolver
         return ['amount_minor' => $global, 'currency' => $company->functional_currency, 'source' => 'organization'];
     }
 
+    /** Optional aggregate daily limit per manager (organization level, minor units) or null when not configured. */
+    public function aggregateLimit(Company $company, ?Branch $branch = null): ?int
+    {
+        $org = Organization::query()->first();
+        $row = $org ? Setting::query()->where(['scope_type' => 'organization', 'scope_id' => $org->id, 'key' => 'expenses.daily_aggregate_limit'])->first() : null;
+        $v = $row?->value['amount_minor'] ?? null;
+
+        return $v === null ? null : (int) $v;
+    }
+
     /** The override stored exactly at this scope, or null when it inherits. */
     public function own(string $scope, int $scopeId): ?int
     {

@@ -204,8 +204,8 @@ class BranchAndRegistryTest extends TestCase
             $this->assertSame('planned', $rows->firstWhere('key', $k)['status'], $k);
         }
         // Phase 04: the accounting module is real now; every other non-core module is still planned.
-        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting'], $rows->where('status', 'implemented')->pluck('key')->all());
-        $this->assertSame('planned', $rows->firstWhere('key', 'finance')['status']);
+        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting', 'finance'], $rows->where('status', 'implemented')->pluck('key')->all());
+        $this->assertSame('implemented', $rows->firstWhere('key', 'finance')['status']);
     }
 
     public function test_planned_modules_can_be_configured_but_are_never_operational(): void

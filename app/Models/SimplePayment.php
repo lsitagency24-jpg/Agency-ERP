@@ -10,7 +10,7 @@ class SimplePayment extends Model
 {
     use BelongsToCompany, HasUuid;
 
-    protected $fillable = ['simple_entry_id', 'company_id', 'amount_minor', 'paid_on', 'note', 'created_by'];
+    protected $fillable = ['simple_entry_id', 'company_id', 'amount_minor', 'paid_on', 'note', 'created_by', 'account_id', 'payment_method'];
 
     protected function casts(): array
     {
