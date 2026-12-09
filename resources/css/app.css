@@ -411,3 +411,11 @@ main:has(> .ceo-glass), main:has(.ceo-glass) {
 /* every summary card has the same fixed width, so all rows share the same columns */
 .kpi-grid { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, 184px); justify-content: start; }
 .kpi-grid > button { display: block; }
+
+/* Compact data-entry forms (admission): one small centred box, small controls. */
+.adm-compact .ctl { height: 2rem; padding-top: 0; padding-bottom: 0; font-size: 0.8125rem; }
+.adm-compact textarea.ctl { height: auto; min-height: 0; padding: 0.3rem 0.6rem; }
+.adm-compact label { font-size: 0.72rem; }
+.adm-compact .space-y-1\.5 > * + * { margin-top: 0.2rem; }
+.adm-compact [data-testid='photo-picker'] > div:first-child { height: 2.5rem; width: 2.5rem; font-size: 0.55rem; text-align: center; }
+.adm-compact [data-testid='photo-picker'] button { height: 2rem; padding: 0 0.6rem; font-size: 0.75rem; }
