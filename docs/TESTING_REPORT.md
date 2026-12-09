@@ -100,3 +100,12 @@ Not tested: MariaDB 12.3, Firefox/Safari, deleting on the live server.
 | 6 | Browser `tests/e2e/phase04-check.cjs` on a throw-away SQLite DB (books, opening balances, journal create/post/reverse, ledger, trial balance, periods, reports, 390 px overflow, dark, Bangla, console errors) | ALL PASSED; screenshots in `docs/screenshots/phase04/` |
 | 7 | `lsit:accounting-verify` and `lsit:audit-verify` after the browser run | both clean |
 Not run: any test against the live site or live data; real-bank/MFS reconciliation; load testing; MFA; backup/restore drill; Safari/Firefox.
+
+## Phase 10B (CRM and marketing), 2026-12
+| # | What | Result |
+|---|---|---|
+| 1 | `php artisan test` (SQLite) | 248 tests, 246 passed, 2 skipped (MariaDB-only), 0 failed |
+| 2 | New: CrmTest (15), CrmMarketingTest (6), CrmOverviewIntegrationTest (5), CrmInsightsTest (5) | pass |
+| 3 | `npm test` (vitest), `tsc`, `npm run build` | pass |
+| 4 | Browser checks on a throw-away SQLite DB: `crm-check`, `marketing-check`, `crm-dashboards-check`, `crm-insights-check` | all steps pass; no horizontal overflow at 390 and 768; no console errors |
+Not run: MariaDB run of the new migrations; the live site; any backup/restore drill; MFA; Safari/Firefox; the 53-item list was covered by the tests above but not as a literal one-to-one checklist.

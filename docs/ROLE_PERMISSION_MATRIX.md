@@ -148,3 +148,6 @@ The company module `education` must be switched on. Batches are filtered by bran
 | Manager dashboard, staff dashboard | Missing (generic dashboards only) |
 | Role-based sidebar | Implemented (server filters by permission, module and status) |
 | Expense limit 3,000 BDT not inherited by staff | Implemented |
+
+## Phase 10B CRM roles
+CEO, Super Admin, Company Manager: all `crm.*`. Branch Manager: all except `crm.source.manage` and `crm.campaign.manage`. New roles: Receptionist (view assigned, create, followups), Admission Officer, Customer Support Officer, Marketing Officer (campaigns), Follow-up Officer (own follow-ups). Own-record rule: `crm.lead.view_assigned` = records assigned to or created by the user; `crm.lead.view` = every lead in the granted branch scope. Review: staff submit with `crm.lead.edit`, managers decide with `crm.review.manage`. Reports need `crm.report.view`, CSV needs `crm.report.export`. Marketing officers cannot record the expense itself unless they also hold `simple.entry.record`.

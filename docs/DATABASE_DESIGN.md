@@ -155,3 +155,9 @@ Retention: nothing is physically deleted; archive is the removal mechanism. Audi
 - `courses` (company, category, code, name, name_bn, description, duration_value/unit, total_classes, `fee_minor`, currency, all_branches, status; unique company+code).
 - `course_branches` (course, branch) when a course is not offered at every branch.
 - `class_batches` (company, branch, course, code, name, instructor_employee_id, start_date, expected_end_date, class_days, class_time_start/end, capacity, status; unique company+code).
+
+## Phase 10B CRM tables (migrations 2026_12_19..21)
+- `crm_sources`, `crm_leads` (one primary source; `phone_norm`; `review_status`; `campaign_id`), `crm_lead_courses`, `crm_visits`, `crm_followups`, `crm_activities` (`is_communication` only for staff-recorded contact), `crm_assignments`, `crm_status_history`.
+- `crm_campaigns` (budget in minor units, status draft/active/paused/completed/cancelled), `crm_campaign_expenses` (unique `simple_entry_id`: one expense, one campaign).
+- `crm_notifications` (unique `user_id + dedupe_key`), `crm_reviews` (review history).
+- The foreign key `crm_leads.campaign_id -> crm_campaigns` is added on MariaDB only (SQLite cannot add it); the tests ran on SQLite.

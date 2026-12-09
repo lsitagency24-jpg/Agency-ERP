@@ -426,6 +426,9 @@ class CrmService
             if ($assignee) {
                 DB::table('crm_assignments')->insert(['lead_id' => $lead->id, 'company_id' => $c->id, 'from_user_id' => null, 'to_user_id' => $assignee->id, 'assigned_by' => $actor->id, 'note' => null, 'created_at' => now()]);
                 $this->act($lead, 'assigned', $actor, 'Assigned to '.$assignee->name.'.', false, ['to' => $assignee->uuid]);
+                if ($assignee->id !== $actor->id) {
+                    app(CrmNotificationService::class)->push($assignee->id, $c->id, $lead->id, 'assigned', 'as:'.$lead->id.':'.now()->timestamp, ['lead' => $lead->uuid, 'lead_no' => $lead->lead_no, 'name' => $lead->name, 'by' => $actor->name]);
+                }
             }
             DB::table('crm_status_history')->insert(['lead_id' => $lead->id, 'company_id' => $c->id, 'from_status' => null, 'to_status' => 'new', 'reason' => null, 'actor_user_id' => $actor->id, 'created_at' => now()]);
             if ($dups['matches'] || $dups['hidden']) {
@@ -696,6 +699,9 @@ class CrmService
             // Open follow-ups follow the new owner; completed ones and history stay with whoever did them.
             CrmFollowup::query()->where('lead_id', $lead->id)->where('status', 'scheduled')->update(['assigned_user_id' => $to->id, 'updated_at' => now()]);
             $this->log('crm.lead.'.($from ? 'reassigned' : 'assigned'), 'crm_lead', $lead->uuid, $lead->company_id, $lead->branch_id, ['to' => $to->uuid], $from ? ['from' => $from] : []);
+            if ($to->id !== $actor->id) {
+                app(CrmNotificationService::class)->push($to->id, $c->id, $lead->id, 'assigned', 'as:'.$lead->id.':'.now()->timestamp, ['lead' => $lead->uuid, 'lead_no' => $lead->lead_no, 'name' => $lead->name, 'by' => $actor->name]);
+            }
 
             return $lead->refresh();
         });

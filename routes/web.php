@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CrmController;
+use App\Http\Controllers\Api\V1\CrmInsightsController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
@@ -62,6 +63,12 @@ Route::prefix('api/v1')->group(function () {
         // Phase 10B CRM (company module `education_crm` must be on; CrmService re-checks company, branch and own-record scope).
         Route::prefix('crm')->middleware('permission:crm.lead.view_assigned')->group(function () {
             Route::get('/options', [CrmController::class, 'options']);
+            // Step 4: reports and CSV, notifications, manager review
+            Route::get('/reports', [CrmInsightsController::class, 'reportIndex'])->middleware('permission:crm.report.view');
+            Route::get('/reports/{key}', [CrmInsightsController::class, 'report'])->middleware(['permission:crm.report.view', 'throttle:30,1']);
+            Route::get('/notifications', [CrmInsightsController::class, 'notifications'])->middleware('throttle:60,1');
+            Route::post('/notifications/read', [CrmInsightsController::class, 'notificationsRead'])->middleware('throttle:60,1');
+            Route::post('/leads/{uuid}/review', [CrmInsightsController::class, 'leadReview'])->middleware('throttle:60,1');
             // Marketing campaigns (step 3)
             Route::prefix('campaigns')->middleware('permission:crm.campaign.view')->group(function () {
                 Route::get('/', [CampaignController::class, 'index']);

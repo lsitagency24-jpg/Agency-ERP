@@ -7,11 +7,13 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Dialog } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
+import { ReviewPanel } from './extras';
 import { apiFail, FollowupDialog, LeadStatusBadge, nm, PriorityBadge, TextDialog, useCrmScope, useFmt, type Followup, type Lead } from './kit';
 
 type Detail = {
     data: Lead; timeline: { id: string; type: string; is_communication: boolean; description: string | null; occurred_at: string; by: string | null }[]; followups: Followup[];
     assignments: { at: string; from: string | null; to: string | null; by: string | null; note: string | null }[]; status_history: { at: string; from: string | null; to: string; reason: string | null; by: string | null }[];
+    reviews: { at: string; from: string; to: string; note: string | null; by: string | null }[];
     visits: { id: string; visited_at: string; purpose: string | null; contact_person: string | null }[];
 };
 const TABS = ['overview', 'course', 'followups', 'timeline', 'attribution', 'assignment', 'admission', 'history'] as const;
@@ -99,9 +101,10 @@ export default function LeadPage() {
                 <Card>{d.data!.assignments.length === 0 ? <p className="text-sm text-muted">{t('crm.p.noAssign')}</p> : (
                     <ul className="space-y-2 text-sm">{d.data!.assignments.map((a, i) => <li key={i} className="rounded-lg border border-border p-2">{f.dt(a.at)} · {a.from ?? t('crm.unassigned')} → <b>{a.to}</b> <span className="text-muted">({a.by})</span>{a.note && <p className="text-muted">{a.note}</p>}</li>)}</ul>)}</Card>)}
             {tab === 'admission' && <Card><p className="text-sm" data-testid="lead-admission">{t('crm.p.admission')}</p><p className="mt-2 text-sm font-medium">{t(`crm.s.${l.status}` as MessageKey)}</p></Card>}
-            {tab === 'history' && (
+            {tab === 'history' && <div className="space-y-4">
+                <ReviewPanel leadId={l.id} status={l.review_status} canEdit={!!can?.edit} canReview={!!can?.review} history={d.data!.reviews ?? []} onChanged={d.reload} />
                 <Card>{d.data!.status_history.length === 0 ? <p className="text-sm text-muted">{t('crm.p.noHistory')}</p> : (
-                    <ul className="space-y-2 text-sm">{d.data!.status_history.map((h, i) => <li key={i} className="rounded-lg border border-border p-2">{f.dt(h.at)} · {h.from ? t(`crm.s.${h.from}` as MessageKey) : '—'} → <b>{t(`crm.s.${h.to}` as MessageKey)}</b> <span className="text-muted">{h.by ? `(${h.by})` : ''}</span>{h.reason && <p className="text-muted">{h.reason}</p>}</li>)}</ul>)}</Card>)}
+                    <ul className="space-y-2 text-sm">{d.data!.status_history.map((h, i) => <li key={i} className="rounded-lg border border-border p-2">{f.dt(h.at)} · {h.from ? t(`crm.s.${h.from}` as MessageKey) : '—'} → <b>{t(`crm.s.${h.to}` as MessageKey)}</b> <span className="text-muted">{h.by ? `(${h.by})` : ''}</span>{h.reason && <p className="text-muted">{h.reason}</p>}</li>)}</ul>)}</Card></div>}
 
             {dlg === 'follow' && company && <FollowupDialog leadId={l.id} methods={sc.meta?.methods ?? []} onClose={() => setDlg(null)} onDone={done} />}
             {dlg === 'note' && <TextDialog title={t(comm === 'note' ? 'crm.act.note' : comm === 'call' ? 'crm.act.call' : 'crm.act.whatsapp')} label={t('crm.form.text')} onClose={() => setDlg(null)} onSubmit={async (text) => { await api('POST', `/crm/leads/${l.id}/activities`, { type: comm, text }); toast('success', t('crm.saved')); done(); }} />}

@@ -52,3 +52,8 @@
 | K-40 | No MFA and no verified backup/restore on production (K-13, K-32). Phase 04 data entry on the live site should wait for both. | Financial data at risk | Owner decision before real entries. |
 | K-41 | Accounting audit rows appear in the general audit log, which is not separately restricted per sensitivity. | Viewers of the audit page see them | Later hardening. |
 | K-42 | Journal lines have no branch picker in the form yet (the API supports `branch`). | Minor | Later. |
+| K-43 | Phase 10B migrations were run on SQLite only, never on MariaDB (the campaign foreign key is MariaDB-only). | Run the migration on a copy first. | Before deploy. |
+| K-44 | No email, SMS or push notifications; in-app only, computed when the user opens the bell. | Staff must open the CRM to see them. | Later. |
+| K-45 | Duplicate-lead merge, an admission-linked conversion and a configurable review policy are not built. | Duplicates are warned and linked only. | Later. |
+| K-46 | Linking an existing expense to a campaign exists in the API only (no screen). | New expenses are added from the campaign page. | Later. |
+| K-47 | No dedicated staff workspace screen: staff use the CRM page ("mine", follow-up views, bell). Manager and staff dashboards beyond that are part of ORG-001. | Partial | ORG-001. |

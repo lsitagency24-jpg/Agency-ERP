@@ -110,3 +110,20 @@ Availability states: `available`, `no_records`, `not_configured`, `not_implement
 | POST/PUT `/categories`, `/accounts` | Needs `simple.category.manage` / `simple.account.manage`. |
 | GET/POST/PUT `/recurring-expenses`, POST `.../generate` | Needs `simple.recurring.manage`; generates drafts only. |
 | GET `/reports?group=category|branch|manager|account|company` | Earned income, receipts, held funds, expenses, pending, net cash movement (not profit). |
+
+## Phase 10B CRM API (`/api/v1/crm`)
+All routes need the company module `education_crm` ON and the permission shown; scope is enforced on the server (company, branch, own-record rule). Errors are `{code, message}`.
+
+| Route | Notes |
+|---|---|
+| GET `/options` | Companies with the CRM, branches, sources, courses, batches, campaigns, assignable staff and the caller's `can` flags. |
+| GET `/overview` | Metrics from `CrmQuery::metrics` (`crm.dashboard.view`). |
+| GET/POST `/leads`, GET/PUT `/leads/{id}` | List with tabs/filters; create (409 `possible_duplicate` unless `confirm_duplicate`); edit (incl. `campaign`). |
+| POST `/leads/{id}/assign|status|activities|reopen|lost|ready|archive|restore`, POST `/leads/bulk-assign` | Status changes keep history; Enrolled is impossible by hand. |
+| POST `/leads/{id}/review` | `decision` = submitted (staff, `crm.lead.edit`) or reviewed/approved/returned (`crm.review.manage`; returned needs a reason). |
+| GET/POST `/visitors`, GET/POST/PUT `/sources`, POST `/sources/{id}/archive|restore` | One primary source per lead; sources are archived, never deleted. |
+| GET/POST `/followups`, POST `/followups/{id}/complete|reschedule|cancel` | Reschedule keeps history. |
+| GET/POST/PUT `/campaigns`, GET `/campaigns/{id}|analytics|options`, POST `/campaigns/{id}/status` | `crm.campaign.view` / `crm.campaign.manage`. |
+| POST `/campaigns/{id}/expenses`, POST `.../expenses/link`, DELETE `.../expenses/{entry}` | Spend is a Phase 05 expense (`FinanceService::record`, idempotency key, approval limit applies). One expense belongs to one campaign. |
+| GET `/reports`, GET `/reports/{key}` (+`format=csv`) | 11 reports; filters `company, branch, source, course, priority, status, from, to`. CSV needs `crm.report.export`, is audited and formula-safe (a leading `=`, `+`, `-`, `@`, tab or CR gets an apostrophe). |
+| GET `/notifications`, POST `/notifications/read` | Computed when opened; each event once per user. |

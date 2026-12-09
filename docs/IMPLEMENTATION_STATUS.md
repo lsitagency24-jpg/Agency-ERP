@@ -95,6 +95,7 @@ Implemented and tested: delete for business types, companies, branches, users, d
 
 
 ## Phase 10B - CRM engine for Life Support IT (steps 1-3: backend, screens, marketing campaigns; sandbox, not deployed)
+- Step 4b: notifications (in-app), reports + CSV, manager review implemented. Phase 10B complete in the sandbox; see the completion report. Not deployed.
 - Step 4a: CEO overview provider, Education dashboard cards and quick actions implemented. Notifications, CRM reports/CSV, review workflow, completion report still Planned.
 - Step 3 marketing: campaigns, lead attribution, spend via Phase 05 expenses, cost per lead with valid data only. Linking an existing expense exists in the API only (no screen yet). Notifications, dashboards, CEO provider, reports still Planned.
 - Step 2 screens: CRM page and lead profile implemented (marketing, notifications, reports, CEO provider still Planned).

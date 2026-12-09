@@ -106,7 +106,7 @@ class CrmController extends Controller
         $hist = DB::table('crm_status_history')->where('lead_id', $l->id)->orderByDesc('id')->get()->map(fn ($h) => ['at' => $h->created_at, 'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason, 'by' => $h->actor_user_id ? User::query()->whereKey($h->actor_user_id)->value('name') : null]);
 
         return response()->json(['data' => $this->q->lead($l, true), 'timeline' => $acts->map(fn ($a) => $this->q->activityRow($a))->values(), 'followups' => $fus->map(fn ($f) => $this->q->followupRow($f))->values(),
-            'assignments' => $assign->values(), 'status_history' => $hist->values(),
+            'assignments' => $assign->values(), 'status_history' => $hist->values(), 'reviews' => app(\App\Services\Crm\CrmReviewService::class)->history($l),
             'visits' => CrmVisit::query()->where('lead_id', $l->id)->orderByDesc('visited_at')->limit(50)->get()->map(fn ($v) => ['id' => $v->uuid, 'visited_at' => $v->visited_at->setTimezone(CrmService::TZ)->toIso8601String(), 'purpose' => $v->purpose, 'contact_person' => $v->contact_person])->values()]);
     }
 

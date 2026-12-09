@@ -169,3 +169,9 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P10B-3: total leads = every lead that is not archived; pipeline groups (hot, warm, cool of open leads, enrolled, lost) add up to that total. Follow-up counts are records; `*_leads` counts are distinct leads.
 - A-P10B-4 (Unresolved): the Phase 07 approval workflow is not built. Marketing expenses will use the existing Phase 05 expense approval gate (BDT 3,000 manager limit) until Phase 07 exists.
 - A-P10B-5 (Unresolved): duplicate-lead merge is not built; duplicates are warned about, linked to the existing lead, or confirmed as separate people.
+
+- A-P10B-6 (Approved by owner's step plan): marketing spend is never stored in the CRM. It is a normal Phase 05 expense linked once to a campaign; spent = recorded (approved) only, waiting expenses are shown as pending. Cost per lead exists only with recorded spend and at least one campaign lead.
+- A-P10B-7 (Implemented): CRM reports and CSV read the scoped lead query; CSV text that starts with `=`, `+`, `-`, `@`, tab or CR is stored with a leading apostrophe; every export is audited.
+- A-P10B-8 (Implemented): notifications are computed when a user opens them (the Hostinger scheduler is not verified); each event is stored once per user.
+- A-P10B-9 (Proposed): manager review is optional per lead (none, submitted, reviewed/approved/returned) and never blocks routine CRM work. A per-module review policy is not configurable yet.
+- A-P10B-10 (Unresolved): admission hand-off. The CRM only marks a lead "ready for admission" and keeps `conversion_ref`; no student is created until the Admission module exists (Phase 10A later step).

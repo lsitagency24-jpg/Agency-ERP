@@ -5,6 +5,10 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10B step 4b — notifications, reports, review (sandbox, NOT deployed)
+- Additive migration `2026_12_21_000001`: `crm_notifications`, `crm_reviews`. `CrmNotificationService`, `CrmReviewService`, `CrmReportService` (11 reports, CSV with formula-injection protection, audited), `CrmInsightsController`.
+- Screens: Reports tab, notifications bell, manager review panel on the lead profile. Tests `CrmInsightsTest` (5); browser check `tests/e2e/crm-insights-check.cjs`. Completion report `docs/PHASE_10B_CRM_MARKETING_COMPLETION_REPORT.md`.
+
 ### Phase 10B step 4a — dashboards and CEO integration (sandbox, branch `phase-10b-step3`, NOT deployed)
 - `CrmOverviewProvider` (mandatory CEO integration): CEO lead cards, lead sources (+ marketing cost, cost per lead only with real data), company panels, branch rows and an overdue follow-up alert now read `CrmQuery` automatically; companies without the CRM still say "not implemented". Cache fingerprint includes leads, follow-ups and campaign expenses.
 - Education dashboard: real lead cards, today's work, pipeline and quick actions (New lead, Add visitor, Schedule follow-up, New campaign) for people who may use them; still "Planned" when the CRM is off or not permitted.
