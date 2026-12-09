@@ -65,15 +65,15 @@ export default function EduAdmissionPage() {
     if (!sc.loading && !co) return <Card><p className="text-sm text-muted">{t('edu.noWorkspace')}</p></Card>;
     const L = (k: string) => t(k as MessageKey);
     return (
-        <>
+        <div className="adm-compact mx-auto max-w-3xl">
             <PageHeader title={t('adm.title')} description={t('adm.sub')} />
             <div className="ov-bar mb-4"><div className="ov-bar-row"><CompanyPicker companies={sc.companies} value={co?.id ?? ''} onChange={sc.setCompany} />
                 <label className="ov-field ov-inline">{t('adm.branch')}<SelectInput value={branch} onChange={(e) => set('branch', e.target.value)} data-testid="adm-branch">{(co?.branches ?? []).map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></label></div></div>
             <Card>
-                <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); void submit(false); }} data-testid="adm-form">
-                    <h2 className="text-sm font-semibold">{t('adm.sectionPerson')}</h2>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label={t('adm.studentId')} id="a-id" hint={t('adm.idHint')}><TextInput id="a-id" placeholder="Auto" value={v.student_code} onChange={(e) => set('student_code', e.target.value)} data-testid="adm-code" /></Field>
+                <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(false); }} data-testid="adm-form">
+                    <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionPerson')}</h2>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
+                        <Field label={t('adm.studentId')} id="a-id"><TextInput id="a-id" placeholder="Auto" title={t('adm.idHint')} value={v.student_code} onChange={(e) => set('student_code', e.target.value)} data-testid="adm-code" /></Field>
                         <Field label={t('adm.stBatch')} id="a-sb"><TextInput id="a-sb" value={v.st_batch} onChange={(e) => set('st_batch', e.target.value)} /></Field>
                         <Field label={t('adm.date')} id="a-d"><TextInput id="a-d" type="date" required value={v.admission_date} max={today()} onChange={(e) => set('admission_date', e.target.value)} /></Field>
                         <Field label={t('adm.name')} id="a-n"><TextInput id="a-n" required value={v.name} onChange={(e) => set('name', e.target.value)} data-testid="adm-name" /></Field>
@@ -82,19 +82,19 @@ export default function EduAdmissionPage() {
                         <Field label={t('adm.mother')} id="a-m"><TextInput id="a-m" value={v.mother_name} onChange={(e) => set('mother_name', e.target.value)} /></Field>
                         <Field label={t('adm.dob')} id="a-b"><TextInput id="a-b" type="date" max={today()} value={v.date_of_birth} onChange={(e) => set('date_of_birth', e.target.value)} /></Field>
                     </div>
-                    <Field label={t('adm.address')} id="a-a"><TextArea id="a-a" rows={2} value={v.address} onChange={(e) => set('address', e.target.value)} /></Field>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label={t('adm.address')} id="a-a"><TextArea id="a-a" rows={1} value={v.address} onChange={(e) => set('address', e.target.value)} /></Field>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.mobile')} id="a-mo"><TextInput id="a-mo" required inputMode="tel" value={v.mobile} onChange={(e) => set('mobile', e.target.value)} data-testid="adm-mobile" /></Field>
                         <Field label={t('adm.guardian')} id="a-g"><TextInput id="a-g" inputMode="tel" value={v.guardian_mobile} onChange={(e) => set('guardian_mobile', e.target.value)} /></Field>
                         <Field label={t('adm.education')} id="a-e"><TextInput id="a-e" value={v.education} onChange={(e) => set('education', e.target.value)} /></Field>
-                        <div className="grid grid-cols-2 gap-3">
+                        <>
                             <Field label={t('adm.religion')} id="a-r"><SelectInput id="a-r" value={v.religion} onChange={(e) => set('religion', e.target.value)}>{[['Islam', 'adm.islam'], ['Hinduism', 'adm.hindu'], ['Buddhism', 'adm.buddhist'], ['Christianity', 'adm.christian'], ['Other', 'adm.otherR']].map(([x, k]) => <option key={x} value={x}>{L(k)}</option>)}</SelectInput></Field>
                             <Field label={t('adm.gender')} id="a-ge"><SelectInput id="a-ge" value={v.gender} onChange={(e) => set('gender', e.target.value)}><option value="" />{[['male', 'adm.male'], ['female', 'adm.female'], ['other', 'adm.otherG']].map(([x, k]) => <option key={x} value={x}>{L(k)}</option>)}</SelectInput></Field>
-                        </div>
+                        </>
                     </div>
 
-                    <h2 className="pt-2 text-sm font-semibold">{t('adm.sectionCourse')}</h2>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionCourse')}</h2>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.course')} id="a-c"><SelectInput id="a-c" required value={v.course} onChange={(e) => pickCourse(e.target.value)} data-testid="adm-course"><option value="">{t('adm.pickCourse')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
                         <Field label={t('adm.batch')} id="a-cb"><SelectInput id="a-cb" value={v.batch} onChange={(e) => set('batch', e.target.value)}><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
                         <Field label={t('adm.fee')} id="a-fe"><TextInput id="a-fe" inputMode="decimal" value={fee} onChange={(e) => set('fee', e.target.value.replace(/[^\d.]/g, ''))} data-testid="adm-fee" /></Field>
@@ -108,10 +108,10 @@ export default function EduAdmissionPage() {
                     </div>
 
                     {d?.crm && (<>
-                        <h2 className="pt-2 text-sm font-semibold">{t('adm.sectionSource')}</h2>
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionSource')}</h2>
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                             <Field label={t('adm.fromLead')} id="a-l"><SelectInput id="a-l" value={v.lead} onChange={(e) => pickLead(e.target.value)} data-testid="adm-lead"><option value="">{t('adm.noLead')}</option>{d.leads.map((l) => <option key={l.id} value={l.id}>{l.lead_no} · {l.name} · {l.phone}</option>)}</SelectInput></Field>
-                            <Field label={t('adm.source')} id="a-s" hint={t('adm.sourceHint')}><SelectInput id="a-s" value={v.source} onChange={(e) => set('source', e.target.value)} data-testid="adm-source"><option value="">{t('adm.pickSource')}</option>{d.sources.map((s) => <option key={s.id} value={s.id}>{nm(s, locale)}</option>)}</SelectInput></Field>
+                            <Field label={t('adm.source')} id="a-s"><SelectInput id="a-s" value={v.source} onChange={(e) => set('source', e.target.value)} data-testid="adm-source" title={t('adm.sourceHint')}><option value="">{t('adm.pickSource')}</option>{d.sources.map((s) => <option key={s.id} value={s.id}>{nm(s, locale)}</option>)}</SelectInput></Field>
                         </div>
                     </>)}
 
@@ -122,6 +122,6 @@ export default function EduAdmissionPage() {
                     </div>
                 </form>
             </Card>
-        </>
+        </div>
     );
 }
