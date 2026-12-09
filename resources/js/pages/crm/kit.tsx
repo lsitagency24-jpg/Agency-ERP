@@ -12,7 +12,7 @@ export type Ref = { id: string; name: string; name_bn: string | null };
 export type Src = Ref & { color: string | null; canonical: string };
 export type Course = Ref & { code: string; category_id: string | null; all_branches: boolean; branches: string[] };
 export type Staff = { id: string; name: string; branches: string[] };
-export type Can = { create: boolean; edit: boolean; assign: boolean; followup: boolean; archive: boolean; sources: boolean; campaigns: boolean; reports: boolean; export: boolean; review: boolean };
+export type Can = { create: boolean; edit: boolean; assign: boolean; followup: boolean; archive: boolean; sources: boolean; campaigns: boolean; reports: boolean; export: boolean; review: boolean; course: boolean };
 export type CrmCompany = Ref & { can: Can; branches: Ref[]; sources: Src[]; categories: Ref[]; courses: Course[]; batches: { id: string; name: string; branch_id: string; course_id: string }[]; staff: Staff[]; campaigns: { id: string; campaign_no: string; name: string }[] };
 export type Opts = { data: CrmCompany[]; meta: { methods: string[]; priorities: string[]; statuses: string[]; manual_statuses: string[]; tabs: string[] } };
 export type Page<T> = { data: T[]; meta: { total: number; page: number; last_page: number } };
@@ -65,17 +65,32 @@ export const dhakaNow = (addHours = 0) => {
 };
 
 /** Add a lead or record a visitor. A phone number already in the CRM stops the save and offers: use the existing lead, or confirm a different person. */
+/** A short code for a course added on the spot (editable later on the Courses page). */
+const courseCode = (name: string) => `${(name.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'CRS')}-${Math.floor(100 + Math.random() * 900)}`;
+
 export function LeadFormDialog({ mode, company, onClose, onDone, defaultBranch }: { mode: 'lead' | 'visitor'; company: CrmCompany; onClose: () => void; onDone: (leadId: string) => void; defaultBranch?: string }) {
     const { t, locale, toast } = useApp();
     const [v, setV] = useState({ name: '', name_bn: '', phone: '', alt_phone: '', email: '', area: '', notes: '', channel: '', branch: defaultBranch ?? company.branches[0]?.id ?? '', source: '', course: '', category: '', preferred_batch: '', assigned_to: '', campaign: '',
         purpose: '', contact_person: '', visited_at: dhakaNow(), next: '', priority: 'warm' });
     const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+    const [added, setAdded] = useState<Course[]>([]); const [nc, setNc] = useState<{ name: string; category: string; fee: string } | null>(null); const [ncErr, setNcErr] = useState('');
     const [dup, setDup] = useState<{ matches: { id: string; lead_no: string; name: string; branch: string | null; status: string; source: string | null }[]; hidden: number } | null>(null);
     const set = (k: keyof typeof v, x: string) => setV((s) => ({ ...s, [k]: x }));
-    const courses = company.courses.filter((c) => c.all_branches || c.branches.includes(v.branch));
+    const courses = [...company.courses, ...added].filter((c) => c.all_branches || c.branches.includes(v.branch));
     const batches = company.batches.filter((b) => b.branch_id === v.branch && (!v.course || b.course_id === v.course));
     const staff = company.staff.filter((s) => s.branches.includes(v.branch));
     const visitor = mode === 'visitor';
+
+    /** Add a course on the spot (needs the course permission); it is saved for the whole institute and selected here. */
+    const addCourse = async () => {
+        if (!nc) return;
+        setBusy(true); setNcErr('');
+        try {
+            const r = await api<{ data: { id: string; name: string; name_bn: string | null; code: string } }>('POST', '/education/courses', { company: company.id, name: nc.name, code: courseCode(nc.name), category_id: nc.category, fee: nc.fee || '0', all_branches: true });
+            const c: Course = { id: r.data.id, name: r.data.name, name_bn: r.data.name_bn, code: r.data.code, category_id: nc.category, all_branches: true, branches: [] };
+            setAdded((a) => [...a, c]); set('course', c.id); setNc(null); toast('success', t('crm.course.added'));
+        } catch (e) { setNcErr(apiFail(e, t('crm.failed'))); } finally { setBusy(false); }
+    };
 
     const submit = async (extra: Record<string, unknown> = {}) => {
         setBusy(true); setErr('');
@@ -121,9 +136,22 @@ export function LeadFormDialog({ mode, company, onClose, onDone, defaultBranch }
                     </div>
                     {company.campaigns.length > 0 && <Field label={t('crm.form.campaign')} id="l-cp"><SelectInput id="l-cp" value={v.campaign} onChange={(e) => set('campaign', e.target.value)}><option value="">—</option>{company.campaigns.map((c) => <option key={c.id} value={c.id}>{c.campaign_no} · {c.name}</option>)}</SelectInput></Field>}
                     <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label={t('crm.form.course')} id="l-c"><SelectInput id="l-c" value={v.course} onChange={(e) => set('course', e.target.value)}><option value="">—</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
+                        <Field label={t('crm.form.course')} id="l-c"><SelectInput id="l-c" value={v.course} onChange={(e) => set('course', e.target.value)}><option value="">—</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput>
+                            {company.can.course && company.categories.length > 0 && !nc && <button type="button" className="mt-1 text-xs font-medium text-primary hover:underline" onClick={() => { setNcErr(''); setNc({ name: '', category: company.categories[0]?.id ?? '', fee: '' }); }} data-testid="crm-new-course">{t('crm.course.add')}</button>}
+                        </Field>
                         <Field label={t('crm.form.priority')} id="l-pr"><SelectInput id="l-pr" value={v.priority} onChange={(e) => set('priority', e.target.value)}>{['hot', 'warm', 'cool'].map((p) => <option key={p} value={p}>{t(`crm.pr.${p}` as MessageKey)}</option>)}</SelectInput></Field>
                     </div>
+                    {nc && (
+                        <div className="space-y-2 rounded-lg border border-border bg-surface-2 p-3" data-testid="crm-new-course-box">
+                            <p className="text-sm font-medium">{t('crm.course.addTitle')}</p>
+                            <div className="grid gap-2 sm:grid-cols-3">
+                                <Field label={t('crm.course.name')} id="nc-n"><TextInput id="nc-n" value={nc.name} onChange={(e) => setNc({ ...nc, name: e.target.value })} /></Field>
+                                <Field label={t('crm.form.category')} id="nc-c"><SelectInput id="nc-c" value={nc.category} onChange={(e) => setNc({ ...nc, category: e.target.value })}>{company.categories.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
+                                <Field label={t('crm.course.fee')} id="nc-f"><TextInput id="nc-f" inputMode="decimal" value={nc.fee} onChange={(e) => setNc({ ...nc, fee: e.target.value })} /></Field>
+                            </div>
+                            {ncErr && <p className="text-sm text-danger-fg" role="alert">{ncErr}</p>}
+                            <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setNc(null)}>{t('common.cancel')}</Button><Button type="button" loading={busy} disabled={!nc.name.trim()} onClick={() => void addCourse()} data-testid="crm-new-course-save">{t('crm.course.save')}</Button></div>
+                        </div>)}
                     {!v.course && company.categories.length > 0 && <Field label={t('crm.form.category')} id="l-cat"><SelectInput id="l-cat" value={v.category} onChange={(e) => set('category', e.target.value)}><option value="">—</option>{company.categories.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>}
                     {batches.length > 0 && <Field label={t('crm.form.batch')} id="l-bt"><SelectInput id="l-bt" value={v.preferred_batch} onChange={(e) => set('preferred_batch', e.target.value)}><option value="">—</option>{batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</SelectInput></Field>}
                     {visitor && (
@@ -132,6 +160,7 @@ export function LeadFormDialog({ mode, company, onClose, onDone, defaultBranch }
                             <Field label={t('crm.form.purpose')} id="l-pu"><TextInput id="l-pu" value={v.purpose} onChange={(e) => set('purpose', e.target.value)} /></Field>
                         </div>)}
                     {visitor && <Field label={t('crm.form.contactPerson')} id="l-cp"><TextInput id="l-cp" value={v.contact_person} onChange={(e) => set('contact_person', e.target.value)} /></Field>}
+                    <Field label={t('crm.form.area')} id="l-ad"><TextInput id="l-ad" value={v.area} onChange={(e) => set('area', e.target.value)} data-testid="crm-address" /></Field>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Field label={t('crm.form.alt')} id="l-a"><TextInput id="l-a" inputMode="tel" value={v.alt_phone} onChange={(e) => set('alt_phone', e.target.value)} /></Field>
                         <Field label={t('crm.form.email')} id="l-e"><TextInput id="l-e" type="email" value={v.email} onChange={(e) => set('email', e.target.value)} /></Field>
