@@ -65,6 +65,7 @@ The owner's raw success colour `#059669` is only 3.77:1 on white, so it is used 
 
 ## 6. Layout
 - **Sidebar:** 248px expanded, 72px collapsed (large screens); off-canvas drawer with backdrop and close button below 1024px. Collapsible group sections (state remembered in `localStorage`), active item = tinted background + 3px left bar + bold + lighter icon, CSS tooltips (hover and keyboard focus) in collapsed mode, planned modules in one collapsed section. Menu visibility comes from the server's permission-filtered navigation — unchanged.
+- **Sidebar colours (current):** Deep Navy + Royal Purple, defined in `.sb-glass` in `app.css` (bg #111827, group #1C2538, active #6945D8/white, text #F1F5F9, heading #A5B4D3, icon #C4B5FD, hover #293449, border #344158, planned #9CA9BE). Solid, no blur. Change colours only there.
 - **Header (64px):** sidebar toggle, global search, company selector, branch selector, theme switch, language switch, profile menu. Below 1024px the search and selectors wrap onto a second row so nothing is hidden.
 - **Content:** breadcrumb → page header (`PageHeader`: 26–28px title, description, actions) → content.
 

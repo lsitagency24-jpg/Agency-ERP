@@ -5,7 +5,13 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
-### Phase 10A — Education workspace foundation for Life Support IT Institute (v0.10.0-step1, sandbox, NOT deployed)
+### Sidebar: Deep Navy + Royal Purple, readability upgrade (CSS only, NOT deployed)
+- Only `resources/css/app.css` changed (`.sb-glass`). No backend, API, route, permission, menu or script change.
+- Solid navy (#111827 with a subtle gradient), no blur or transparency; group panels #1C2538; active item #6945D8 with white text; text #F1F5F9; headings #A5B4D3; icons #C4B5FD; hover #293449; borders #344158; planned items #9CA9BE with a Planned badge.
+- Menu text 14.5px / weight 500 (active 600); long labels wrap instead of being cut; clearer hover, focus ring and expanded states; slim purple scrollbar. Applies to the main and the company workspace sidebars.
+- Checked: PHPUnit 216 pass, vitest 15 pass, typecheck, build, education browser check (incl. no overflow at 390/768 px, Bangla), screenshots of main, Bangla, workspace and mobile drawer.
+
+### Phase 10A — Education workspace foundation for Life Support IT Institute (v0.10.0-step1, live)
 - Additive migration `2026_12_18_000001`: `course_categories`, `courses`, `course_branches`, `class_batches`. Money is integer minor units (`fee_minor`).
 - API under `/api/v1/education` (options, dashboard, categories, courses, batches); permissions `education.dashboard.view`, `education.category.view|manage`, `education.course.view|manage`, `education.batch.view|manage`. Company module `education` must be switched on; batches are branch-isolated.
 - Registry: modules `education`, `courses`, `batches` are now implemented. Students, admissions, attendance, exams, certificates stay planned.
