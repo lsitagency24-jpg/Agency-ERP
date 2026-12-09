@@ -11,6 +11,7 @@ use App\Models\SimpleAccount;
 use App\Models\SimpleCategory;
 use App\Services\Crm\CampaignService;
 use App\Services\Crm\CrmService;
+use App\Services\Crm\MarketingOverview;
 use App\Support\Access\AccessService;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,7 @@ use Illuminate\Http\Request;
 /** Phase 10B step 3: marketing campaigns. Route middleware is the first gate; CampaignService re-checks company and branch scope. */
 class CampaignController extends Controller
 {
-    public function __construct(private CampaignService $svc, private CrmService $crm, private AccessService $access) {}
+    public function __construct(private CampaignService $svc, private CrmService $crm, private AccessService $access, private MarketingOverview $mk) {}
 
     public function index(Request $r): JsonResponse
     {
@@ -64,6 +65,31 @@ class CampaignController extends Controller
 
         return response()->json(['data' => ['campaigns' => $all->count(), 'active' => $all->where('status', 'active')->count(), 'budget' => Money::format($budget), 'spent' => Money::format($spent), 'pending' => Money::format($pending),
             'leads' => $n, 'enrolled' => (int) collect($leads)->sum('enrolled'), 'cost_per_lead' => $cpl === null ? null : Money::format($cpl), 'cost_per_lead_note' => $cpl === null ? ($n === 0 ? 'no_leads' : 'no_recorded_spend') : null, 'top' => $rows]]);
+    }
+
+    /** Marketing dashboard: today, this month, all time and a monthly series. */
+    public function marketing(Request $r): JsonResponse
+    {
+        return response()->json(['data' => $this->mk->build($this->crm->company((string) $r->query('company')))]);
+    }
+
+    public function messages(Request $r): JsonResponse
+    {
+        return response()->json(['data' => $this->mk->messages($this->crm->company((string) $r->query('company')))]);
+    }
+
+    public function messageStore(Request $r): JsonResponse
+    {
+        $in = $r->validate(['company' => ['required', 'string', 'size:26'], 'sent_on' => ['required', 'string', 'max:10'], 'messages' => ['required'], 'campaign' => ['nullable', 'string', 'size:26'], 'note' => ['nullable', 'string', 'max:255']]);
+
+        return response()->json(['data' => $this->mk->addMessages($r->user(), $this->crm->company($in['company']), $in)], 201);
+    }
+
+    public function messageDelete(Request $r, string $uuid): JsonResponse
+    {
+        $this->mk->removeMessages($r->user(), $uuid);
+
+        return response()->json(['data' => ['removed' => true]]);
     }
 
     public function options(Request $r): JsonResponse

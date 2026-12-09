@@ -74,6 +74,10 @@ Route::prefix('api/v1')->group(function () {
                 Route::get('/', [CampaignController::class, 'index']);
                 Route::get('/analytics', [CampaignController::class, 'analytics']);
                 Route::get('/options', [CampaignController::class, 'options']);
+                Route::get('/marketing', [CampaignController::class, 'marketing']);
+                Route::get('/messages', [CampaignController::class, 'messages']);
+                Route::post('/messages', [CampaignController::class, 'messageStore'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::delete('/messages/{uuid}', [CampaignController::class, 'messageDelete'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
                 Route::post('/', [CampaignController::class, 'store'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
                 Route::get('/{uuid}', [CampaignController::class, 'show']);
                 Route::match(['put', 'patch'], '/{uuid}', [CampaignController::class, 'update'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
