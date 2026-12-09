@@ -175,3 +175,4 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-P10B-8 (Implemented): notifications are computed when a user opens them (the Hostinger scheduler is not verified); each event is stored once per user.
 - A-P10B-9 (Proposed): manager review is optional per lead (none, submitted, reviewed/approved/returned) and never blocks routine CRM work. A per-module review policy is not configurable yet.
 - A-P10B-10 (Unresolved): admission hand-off. The CRM only marks a lead "ready for admission" and keeps `conversion_ref`; no student is created until the Admission module exists (Phase 10A later step).
+- A-P10B-11 (Implemented, owner not yet confirmed): SMS is recorded as a count only. Cost per message = spend of campaigns whose platform is "SMS" divided by recorded messages; no cost is invented when either is missing. Cost per lead = campaign spend / campaign leads. Branch Managers can read the marketing dashboard but not add SMS records.

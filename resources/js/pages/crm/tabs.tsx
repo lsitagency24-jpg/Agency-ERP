@@ -21,7 +21,7 @@ type Ov = { data: Metrics; sources: (Src & { leads: number })[] };
 type Tone = 'success' | 'danger' | 'warning' | 'info' | 'primary';
 
 /** Summary card: coloured top edge, big coloured number, soft round mark (same look as the owner's reference). */
-function Kpi({ label, value, to, testId, tone = 'primary', color }: { label: string; value: number | string; to?: string; testId: string; tone?: Tone; color?: string }) {
+export function Kpi({ label, value, to, testId, tone = 'primary', color }: { label: string; value: number | string; to?: string; testId: string; tone?: Tone; color?: string }) {
     const body = (<><p className="tnum text-lg font-bold leading-tight" style={{ color: 'var(--tone)' }} data-testid={testId}>{value}</p><p className="truncate text-[11px] text-muted">{label}</p></>);
     return (
         <div className="kpi-card" style={{ ['--tone' as string]: color ?? (tone === 'primary' ? 'var(--primary)' : `var(--${tone}-fg)`), ['--tone-soft' as string]: color ? `color-mix(in srgb, ${color} 14%, transparent)` : `var(--${tone}-soft, var(--primary-soft))` }}>
@@ -30,7 +30,7 @@ function Kpi({ label, value, to, testId, tone = 'primary', color }: { label: str
     );
 }
 
-function Section({ title, children, testId }: { title: string; children: React.ReactNode; testId?: string }) {
+export function Section({ title, children, testId }: { title: string; children: React.ReactNode; testId?: string }) {
     return (
         <section data-testid={testId}>
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="inline-block h-4 w-1 rounded-full bg-[var(--danger)]" aria-hidden="true" />{title}</h3>

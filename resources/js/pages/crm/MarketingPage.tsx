@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Dialog } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
 import { apiFail, nm, useCrmScope, type CrmCompany, type Page } from './kit';
+import { MarketingOverview } from './MarketingOverview';
 
 type Ref = { id: string; name: string; name_bn: string | null };
 type Camp = {
@@ -130,6 +131,7 @@ export default function MarketingPage() {
         <>
             <PageHeader title={t('crm.mk.title')} description={t('crm.mk.sub')} actions={c?.can.campaigns ? <Button onClick={() => setDlg(true)} data-testid="camp-new">{t('crm.mk.new')}</Button> : undefined} />
             {sc.companies.length > 1 && <label className="ov-field ov-inline mb-3">{t('crm.company')}<SelectInput value={c?.id ?? ''} onChange={(e) => sc.setCompany(e.target.value)}>{sc.companies.map((x) => <option key={x.id} value={x.id}>{nm(x, locale)}</option>)}</SelectInput></label>}
+            {c && <MarketingOverview company={c} campaigns={(list.data?.data ?? []).map((x) => ({ id: x.id, name: x.name, campaign_no: x.campaign_no }))} />}
             {a && (
                 <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="mk-kpis">
                     <Kpi label={t('crm.mk.k.campaigns')} value={a.campaigns} testId="mk-campaigns" /><Kpi label={t('crm.mk.k.active')} value={a.active} testId="mk-active" />

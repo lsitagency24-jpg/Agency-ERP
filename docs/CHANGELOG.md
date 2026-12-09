@@ -5,6 +5,11 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10B — Marketing dashboard (sandbox, NOT deployed)
+- Marketing page now opens with today / this-month / total cards (ad cost, SMS sent, cost per message, leads, cost per lead, visitors) and two 12-month charts.
+- New table `crm_campaign_messages` (count-only SMS records: add/remove, audited). Endpoints `GET /campaigns/marketing`, `GET|POST /campaigns/messages`, `DELETE /campaigns/messages/{id}`.
+- Docs updated: DATABASE_DESIGN, API_DOCUMENTATION, DECISION_LOG (A-P10B-11), IMPLEMENTATION_STATUS.
+
 ### Phase 10B step 4b — notifications, reports, review (sandbox, NOT deployed)
 - Additive migration `2026_12_21_000001`: `crm_notifications`, `crm_reviews`. `CrmNotificationService`, `CrmReviewService`, `CrmReportService` (11 reports, CSV with formula-injection protection, audited), `CrmInsightsController`.
 - Screens: Reports tab, notifications bell, manager review panel on the lead profile. Tests `CrmInsightsTest` (5); browser check `tests/e2e/crm-insights-check.cjs`. Completion report `docs/PHASE_10B_CRM_MARKETING_COMPLETION_REPORT.md`.
