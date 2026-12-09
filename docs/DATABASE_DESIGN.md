@@ -149,3 +149,9 @@ Retention: nothing is physically deleted; archive is the removal mechanism. Audi
 
 ## Phase 05 tables (migration 2026_12_15_000001)
 `simple_categories` (company, kind income/expense, parent, name EN/BN, status), `simple_accounts` (company, optional branch, type, opening balance), `simple_attachments` (private path, mime, size), `simple_recurring` (template, next_due), `simple_sequences` (per-company numbering), `simple_status_history`. `simple_entries` gains txn_no, category/subcategory ids, nature, account, payment method, reference, idempotency_key, corrects_id, approval fields, policy_snapshot, split_flag, recurring link. Unique: company+txn_no, company+idempotency_key, recurring_id+recurring_due. Money stays in integer minor units.
+
+## Phase 10A education tables (implemented)
+- `course_categories` (company, code, name, name_bn, sort_order, status; unique company+code and company+name).
+- `courses` (company, category, code, name, name_bn, description, duration_value/unit, total_classes, `fee_minor`, currency, all_branches, status; unique company+code).
+- `course_branches` (course, branch) when a course is not offered at every branch.
+- `class_batches` (company, branch, course, code, name, instructor_employee_id, start_date, expected_end_date, class_days, class_time_start/end, capacity, status; unique company+code).

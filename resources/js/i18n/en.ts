@@ -3,6 +3,7 @@ import { ovEn } from './overview';
 import { simpleEn } from './simple';
 import { financeEn } from './finance';
 import { billingEn } from './billing';
+import { educationEn } from './education';
 import { peopleEn } from './people';
 
 const en = {
@@ -12,6 +13,7 @@ const en = {
     ...simpleEn,
     ...financeEn,
     ...billingEn,
+    ...educationEn,
     'app.name': 'LSIT Business OS',
     'app.subtitle': 'Centralized Business Management Platform',
     'common.loading': 'Loading…',

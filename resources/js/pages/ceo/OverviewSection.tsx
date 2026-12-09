@@ -296,6 +296,8 @@ export default function OverviewSection() {
                                 <li><span>{t('ov.co.branches')}</span><b>{formatNumber(c.branches_count, locale)}</b></li>
                                 <li><span>{t('ov.co.managers')}</span><b>{c.managers.count === null ? t('ov.a.restricted') : formatNumber(c.managers.count, locale)}</b></li>
                                 <li><span>{t('ov.co.leads')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>
+                                {c.education && <li data-testid={`edu-courses-${c.id}`}><span>{t('edu.coursesActive')}</span><b>{formatNumber(c.education.metrics.courses_active, locale)}</b></li>}
+                                {c.education && <li><span>{t('edu.batchesRunning')}</span><b>{formatNumber(c.education.metrics.batches_active, locale)}</b></li>}
                                 {detailed && <li><span>{t('ov.co.daily')}</span><b className="ov-co-na">{t('ov.a.not_implemented')}</b></li>}
                             </ul>
                             <dl className="ov-co-tiles">

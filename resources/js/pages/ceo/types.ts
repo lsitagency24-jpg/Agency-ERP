@@ -13,7 +13,7 @@ export type Overview = {
         central_treasury: { availability: Avail; amounts: Amounts | null; book?: string };
         not_available: { cash_collection: { availability: Avail } }; drilldown: { to: string };
     };
-    companies?: (Nm & { id: string; code: string; status: string; business_type: (Nm & { code: string }) | null; branches_count: number; financial: Fin; managers: { availability: Avail; count: number | null }; providers: { key: string; availability: Avail }[]; drilldown: { to: string } })[];
+    companies?: (Nm & { id: string; code: string; status: string; business_type: (Nm & { code: string }) | null; branches_count: number; financial: Fin; managers: { availability: Avail; count: number | null }; providers: { key: string; availability: Avail }[]; education?: { availability: Avail; metrics: { courses_active: number; batches_active: number; batches_upcoming: number }; categories: { name: string; name_bn: string | null; courses: number; batches_running: number }[]; drilldown: { to: string } } | null; drilldown: { to: string } })[];
     simple?: { availability: Avail; amounts: SimpleAmounts | null; pending_requests?: { count: number; total: string }; receivables?: { total: string; overdue: string; count: number }; customer_advances?: string; has_records?: boolean; by_company: { id: string; code: string; amounts: SimpleAmounts }[] };
     categories?: { availability: Avail };
     branches?: { availability: Avail; rows: (Nm & { id: string; code: string; company: Nm & { id: string }; managers: (string | Nm)[] | null; financial: Fin })[] };

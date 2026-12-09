@@ -12,6 +12,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 const navIcon: Record<string, string> = {
     dashboard: 'dashboard', companies: 'building', branches: 'branch', business_types: 'layers', modules: 'layers', audit_logs: 'log', settings: 'settings',
     managers: 'user', employees: 'user', departments: 'building', designations: 'layers', user_management: 'user', roles_permissions: 'shield', active_sessions: 'lock',
+    edu_workspace: 'briefcase', edu_dashboard: 'dashboard', edu_courses: 'layers', edu_batches: 'users', edu_categories: 'layers', edu_payments: 'briefcase', edu_accounts: 'briefcase', edu_expense: 'briefcase', edu_staff: 'user', edu_reports: 'activity', edu_activity: 'log', edu_users: 'shield',
     accounting_overview: 'dashboard', chart_of_accounts: 'layers', cash_bank_accounts: 'briefcase', journal_entries: 'log', general_ledger: 'log', trial_balance: 'activity', opening_balances: 'upload', financial_periods: 'clock', accounting_reports: 'activity',
 };
 
@@ -52,10 +53,14 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
     const { me, t } = useApp();
     const [plannedOpen, setPlannedOpen] = useState(false);
     const [closed, setClosed] = useState<string[]>(readClosed);
-    const groups: NavGroup[] = me?.navigation ?? [];
     const { pathname } = useLocation();
+    // Inside the education workspace the sidebar shows that company's own menu (same look, same behaviour).
+    const inWorkspace = pathname === '/education' || pathname.startsWith('/education/');
+    const workspace = inWorkspace ? me?.workspaces?.education ?? [] : [];
+    const useWs = workspace.length > 0;
+    const groups: NavGroup[] = useWs ? workspace : me?.navigation ?? [];
 
-    const planned = groups
+    const planned = useWs ? [] : groups
         .map((g) => ({ group: g.group, items: g.items.filter((i) => i.status === 'planned') }))
         .filter((g) => g.items.length);
 
@@ -92,9 +97,15 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
                 </div>
 
                 <nav aria-label={t('nav.primary')} className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
+                    {useWs && (
+                        <Link to={me?.home_path ?? '/'} onClick={onClose} className={`mb-3 flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-sidebar-muted hover:bg-[var(--sidebar-hover)] hover:text-white ${collapsed ? 'lg:hidden' : ''}`} data-testid="ws-back">
+                            <Icon name="chevronDown" size={14} className="rotate-90" />{t('nav.backToMain')}
+                        </Link>
+                    )}
                     {groups.map((g) => {
                         const active = g.items.filter((i) => i.status === 'implemented' && i.path);
-                        if (!active.length) return null;
+                        const disabled = useWs ? g.items.filter((i) => i.status === 'planned') : [];
+                        if (!active.length && !disabled.length) return null;
                         const open = collapsed || !closed.includes(g.group);
                         const label = t(`nav.group.${g.group}` as MessageKey);
                         const hasActive = active.some((i) => pathname === i.path || pathname.startsWith(`${i.path}/`));
@@ -138,6 +149,12 @@ function Sidebar({ collapsed, mobileOpen, onClose }: { collapsed: boolean; mobil
                                             </li>
                                         );
                                     })}
+                                    {disabled.map((item) => (
+                                        <li key={item.key} aria-disabled="true" title={t('edu.plannedHint')} className={`flex h-9 items-center gap-3 px-3 text-sm text-sidebar-muted opacity-70 ${collapsed ? 'lg:hidden' : ''}`}>
+                                            <Icon name="clock" size={16} /><span className="truncate">{t(`nav.${item.key}` as MessageKey)}</span>
+                                            <span className="ml-auto shrink-0 rounded bg-[var(--sidebar-hover)] px-1.5 py-0.5 text-[10px]">{t('edu.planned')}</span>
+                                        </li>
+                                    ))}
                                 </ul>
                             </div>
                         );

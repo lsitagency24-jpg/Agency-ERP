@@ -132,4 +132,41 @@ class EducationTest extends TestCase
         $this->course()->assertCreated();
         $this->assertDatabaseHas('audit_logs', ['action' => 'education.course.created']);
     }
+
+    public function test_ceo_overview_gets_real_education_figures_automatically(): void
+    {
+        $c = $this->course()->assertCreated()->json('data.id');
+        $this->batch($c, 'RAMGANJ', ['code' => 'R-1', 'status' => 'running'])->assertCreated();
+        $rows = collect($this->getJson('/api/v1/ceo/overview?range=all_time')->assertOk()->json('companies'));
+        $it = $rows->firstWhere('code', 'LSIT-IT');
+        $this->assertSame(1, $it['education']['metrics']['courses_active']);
+        $this->assertSame(1, $it['education']['metrics']['batches_active']);
+        $this->assertContains('students_total', $it['education']['unavailable']);
+        $this->assertCount(4, $it['education']['categories']);
+        $this->assertNull($rows->firstWhere('code', 'LSIT-AGENCY')['education']);
+    }
+
+    public function test_sidebar_workspace_is_permission_filtered_and_global_nav_is_unchanged(): void
+    {
+        $me = $this->getJson('/api/v1/me')->assertOk()->json();
+        $global = collect($me['navigation'])->pluck('group')->all();
+        $this->assertContains('education_workspace', $global);
+        $this->assertContains('accounting', $global);
+        $ws = collect($me['workspaces']['education'])->flatMap(fn ($g) => $g['items'])->keyBy('key');
+        $this->assertSame('/education/courses', $ws['edu_courses']['path']);
+        $this->assertSame('planned', $ws['edu_students']['status']);
+        $this->assertNull($ws['edu_students']['path']);
+
+        $this->actingAs($this->makeUser('bm@example.test', 'branch_manager', AccessService::BRANCH, $this->company('LSIT-IT'), $this->branch('RAMGANJ')));
+        $me = $this->getJson('/api/v1/me')->assertOk()->json();
+        $keys = collect($me['workspaces']['education'])->flatMap(fn ($g) => $g['items'])->where('status', 'implemented')->pluck('key')->all();
+        $this->assertContains('edu_batches', $keys);
+        $this->assertNotContains('edu_categories_manage', $keys);
+        $this->assertNotContains('edu_users', $keys);
+
+        $this->actingAs($this->makeUser('wfa@example.test', 'company_manager', AccessService::COMPANY, $this->company('WFA')));
+        $me = $this->getJson('/api/v1/me')->assertOk()->json();
+        $this->assertSame([], $me['workspaces']['education']);
+        $this->assertNotContains('education_workspace', collect($me['navigation'])->pluck('group')->all());
+    }
 }

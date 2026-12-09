@@ -21,8 +21,10 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 04 (central accounting & double-entry financial engine): built and tested in the sandbox on branch `phase-04-accounting` (v0.4.0), **not deployed**, awaiting owner review. See `docs/PHASE_04_COMPLETION_REPORT.md`.
 - Phase 04A (CEO business intelligence & full company overview): built and tested in the sandbox on branch `phase-04a-ceo-overview` (v0.4.1), **not deployed**. See `docs/CEO_FULL_OVERVIEW_COMPLETION_REPORT.md`.
 - Phase 05 (smart income, expense & transaction management): v0.5.0, **live** (pushed on the owner's "live push"), built on Simple Accounts. See `docs/PHASE_05_COMPLETION_REPORT.md`.
-- Phase 06 (invoices, payments, dues, treasury): owner-approved, delivered in three steps on Simple Accounts. Step 1 (customers, invoices, payments, receivables) built in the sandbox on branch `phase-06-invoices`, **not deployed**. Steps 2 and 3 not started.
-- Phase 06 steps 2–3 and Phase 07 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
+- Phase 06 (invoices, payments, dues, treasury): owner-approved, delivered in three steps on Simple Accounts. Step 1 (customers, invoices, payments, receivables) is **live** (v0.6.0-step1).
+- Phase 06 step 2: backend built on branch `phase-06-step2` (unmerged, no screens yet). Step 3 not started.
+- Phase 10A (education foundation for Life Support IT Institute): v0.10.0-step1 built and tested in the sandbox on branch `phase-10a-education`, **not deployed**. Students, admission, attendance, exams, certificates are planned.
+- Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
 ## Read before you work
@@ -125,3 +127,15 @@ Do not treat Proposed or Planned items as built or as final.
 - Finance lives in `App\Services\SimpleAccounts\FinanceService` (single create path `record()`), `FinanceReports`, `FinanceDefaults`. Never create `simple_entries` outside `record()`; never edit a recorded entry (reverse or correct).
 - Only `nature=earned` income counts as revenue; held funds are reported separately. Expense approval gate uses `SettingsResolver::managerLimit`; approval needs `simple.entry.approve`.
 - Attachments are private (`local` disk) and served only through the authenticated controller.
+
+## Phase 10A conventions (implemented)
+- Education lives in `App\Services\Education` (`EducationService`, `EducationDashboard`, `EducationDefaults`). Every route needs the company module `education` ON and the matching `education.*` permission; batches are branch-scoped. Never hardcode company or branch IDs.
+- The workspace sidebar comes from `config('lsit.workspaces')` through `NavigationBuilder::workspace()`; the global sidebar is not changed except one entry. Planned items stay disabled.
+- Dashboards show real figures or "Planned"; never an invented zero. New education modules must add their metrics to `EducationOverviewProvider` (CEO overview).
+
+## PERMANENT ARCHITECTURE: organisation hierarchy (LSIT-ORG-001) - applies to every sector phase
+- Hierarchy: CEO > Super Admin > Company Manager > Branch Manager > Staff. Every staff member belongs to one company and works through an individual account with company-scoped roles and granular permissions (view, create, edit, archive, submit, review, approve, assign, export, manage) and record scopes (own, assigned, department, branch, company).
+- ONE ENTRY, MULTIPLE AUTOMATIC REPORTS: a staff entry must feed the staff, branch manager, company manager, company reports and the CEO overview through the module's provider, with no duplicate entry. Money comes from the accounting source only; pending, reviewed, approved and posted must be distinguishable.
+- Operational records keep company, branch, department, created-by, assigned staff, responsible manager, timestamps, review status and review history. Review lifecycle (Draft, Submitted, Reviewed, Approved or Returned) is configurable per module; do not require approval for routine work unless the module policy says so.
+- Staff never edit or delete posted financial records. A manager's expense authority (default 3,000 BDT) is never inherited by staff. Company managers cannot grant beyond their own delegation, cannot create CEO, Super Admin or unrestricted manager accounts, and cannot touch other companies.
+- Do not impose one company's workflow on another. Wait for the owner's sector instructions. Status of this architecture: see the gap table in `docs/ROLE_PERMISSION_MATRIX.md`.

@@ -134,6 +134,19 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - A-SA-4: entries are voided with a reason (5+ characters), never deleted. Simple figures are not double-entry and are not audited as a ledger.
 - A-SA-5 (Proposed): each sector will later get its own cash management on top of this.
 
+## Phase 10A decisions (owner prompt LSIT-010A)
+- A-P10A-1 (Approved): no legacy import; the screenshot only guides menu structure. Fresh functionality inside the existing ERP.
+- A-P10A-2: the workspace is an extra sidebar mode, not a replacement. The global sidebar gains one entry; `/education/*` shows the company menu. Planned items are disabled and never linkable.
+- A-P10A-3: dashboard collection and due are company-wide (Simple Accounts) until admission links invoices to courses; the page says so.
+- A-P10A-4: course fee changes never alter past invoices; later admission phases must keep their own fee snapshot.
+- A-P10A-5 (Unresolved, owner): Mobile Point already has the education modules switched on from its template; its workspace works as soon as a user there holds education permissions. Confirm whether to switch it off until you authorise it.
+- A-P10A-6: Phase 10A was started before Phase 06 steps 2-3 and Phase 07-09 by the owner's instruction. Phase 06 step 2 backend sits on branch `phase-06-step2` (unmerged, unfinished).
+
+## Org hierarchy architecture (owner prompt LSIT-ORG-001) - permanent requirement
+- CEO > Super Admin > Company Manager > Branch Manager > Staff. Every future sector module must follow it: company-scoped roles and permissions, ONE ENTRY multiple automatic reports, configurable review lifecycle (Draft, Submitted, Reviewed, Approved or Returned), no staff edit of posted financial records, manager expense authority never inherited by staff.
+- Already implemented in Phase 03: users, roles, per-assignment scope (group, company, branch), delegation guards (no self change, no escalation, protected roles CEO-only), departments and designations, employee to one company, session control, password reset.
+- NOT yet implemented (planned as its own step): company-scoped custom roles and editable role templates (roles are organisation-wide today), company manager rights to create staff and roles (the role has view only), record-level scopes (own, assigned, department), review workflow tables, manager and staff dashboards, staff activity metrics.
+
 ## Phase 06 decisions (owner)
 - A-P6-1 (Approved, 2026-12-09): Phase 06 is built on Simple Accounts (cash basis). No Phase 04 journals, no accounting periods. Income counts when money is received, not when an invoice is issued, so "revenue recognised at issue" from the Phase 06 brief is NOT met.
 - A-P6-2 (Approved): delivery in three steps with a "live push" per step (1: customers, invoices, payments, receivables; 2: supplier bills, credit notes, refunds; 3: fund transfers, treasury, owner money, remaining reports).

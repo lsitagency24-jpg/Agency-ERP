@@ -5,6 +5,16 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10A — Education workspace foundation for Life Support IT Institute (v0.10.0-step1, sandbox, NOT deployed)
+- Additive migration `2026_12_18_000001`: `course_categories`, `courses`, `course_branches`, `class_batches`. Money is integer minor units (`fee_minor`).
+- API under `/api/v1/education` (options, dashboard, categories, courses, batches); permissions `education.dashboard.view`, `education.category.view|manage`, `education.course.view|manage`, `education.batch.view|manage`. Company module `education` must be switched on; batches are branch-isolated.
+- Registry: modules `education`, `courses`, `batches` are now implemented. Students, admissions, attendance, exams, certificates stay planned.
+- Sidebar: the global menu gains one entry (Education workspace). Inside `/education` the sidebar shows the company workspace menu (screenshot structure; planned items disabled). Same design and behaviour.
+- Dashboard: real figures only; unbuilt modules show "Planned". CEO overview company panels get real course and batch counts through `EducationOverviewProvider`.
+- Four editable starter categories are seeded only for Life Support IT Institute (Mobile Point is NOT activated).
+- No legacy data was imported and the old website was not touched.
+- Tests: `EducationTest` (8). Browser check: `tests/e2e/education-check.cjs`.
+
 ### Sidebar order: Organization (Companies, Branches, Business Types) now sits right under Dashboard. Only the menu order changed; items, links and permissions are the same.
 
 ### Sidebar colour retune: violet glass matching the dashboard, grouped sections, smoother motion (NOT deployed)

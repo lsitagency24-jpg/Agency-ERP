@@ -16,6 +16,7 @@ export type Me = {
     can_view_all_companies: boolean;
     companies: CompanyRef[];
     navigation: NavGroup[];
+    workspaces?: { education: NavGroup[] };
 };
 
 export type Theme = 'light' | 'dark';

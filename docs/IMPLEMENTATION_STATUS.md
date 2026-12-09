@@ -94,6 +94,11 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
 
 
+## Phase 10A - Education workspace foundation (v0.10.0-step1, sandbox, not deployed)
+- Implemented: course categories (CRUD, archive, Bangla names), courses (fee in minor units, duration, branches, archive), class batches (branch isolated, instructor from staff, class days and time, capacity), education dashboard (real figures, unbuilt modules marked Planned), company workspace sidebar, CEO overview education block, audit logs.
+- Planned (not built): students, admission, attendance, exams and results, certificates, leads and follow-ups, marketing, complaints, tasks, assets, class routine, IT plans.
+- Not verified: MariaDB run of the new migration, backup restore, MFA.
+
 ## Phase 06 step 1 - Customers, invoices, payments, receivables (v0.6.0-step1, sandbox, not deployed)
 - Implemented: customers with duplicate warning and statement, draft/issue/cancel invoices with line items, invoice numbering, partial and multi-invoice payments, customer advances and applying them, receivables with aging, printable invoice and money receipt, CEO overview receivables and advances, EN+BN UI.
 - Not implemented: supplier bills and payables, credit notes, refunds, fund transfers, treasury, owner investment/withdrawal, inter-company, tax, PDF export, accrual revenue at invoice issue, journals. Concurrency on MariaDB not run.

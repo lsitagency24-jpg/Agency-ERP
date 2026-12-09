@@ -123,3 +123,28 @@ Eighteen keys: `accounting.chart.view|manage`, `book.manage`, `financial_account
 
 ## Phase 05 permissions
 `simple.category.manage`, `simple.account.manage`, `simple.entry.approve`, `simple.recurring.manage`. CEO and Super Admin get all four. Company manager: category, account, recurring (not approve). Accountant: recurring. Approval is never granted to the person who recorded the expense by default.
+
+## Phase 10A permissions (implemented, sandbox)
+| Permission | CEO | Super Admin | Company Manager | Branch Manager |
+|---|---|---|---|---|
+| education.dashboard.view | yes | yes | yes | yes |
+| education.category.view | yes | yes | yes | yes |
+| education.category.manage | yes | yes | yes | no |
+| education.course.view | yes | yes | yes | yes |
+| education.course.manage (sensitive: sets fees) | yes | yes | yes | no |
+| education.batch.view | yes | yes | yes | yes |
+| education.batch.manage | yes | yes | yes | yes (own branch only) |
+The company module `education` must be switched on. Batches are filtered by branch assignment.
+
+## Organisation hierarchy gap analysis (LSIT-ORG-001)
+| Requirement | Status |
+|---|---|
+| Hierarchy CEO > Super Admin > Company Manager > Branch Manager > Staff | Implemented (roles and scoped assignments) |
+| No privilege escalation, no self change, protected roles | Implemented (`UserAccess`) |
+| Company Manager creates staff accounts, assigns branches/roles | Missing: role has view only (needs `identity.user.create` etc. with scope-limited delegation) |
+| Company-scoped custom roles and editable templates (Admission Officer, Instructor, ...) | Missing: roles are organisation-wide |
+| Record scopes own / assigned / department | Missing (branch and company scopes exist) |
+| Review workflow Draft > Submitted > Reviewed > Approved/Returned | Missing (expense approval exists for expenses only) |
+| Manager dashboard, staff dashboard | Missing (generic dashboards only) |
+| Role-based sidebar | Implemented (server filters by permission, module and status) |
+| Expense limit 3,000 BDT not inherited by staff | Implemented |

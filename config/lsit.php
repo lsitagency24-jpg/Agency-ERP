@@ -142,9 +142,9 @@ return [
                 ['key' => 'edu_certificates', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
             ]],
             ['group' => 'edu_finance', 'items' => [
-                ['key' => 'edu_payments', 'path' => '/finance/payments', 'permission' => 'simple.entry.view', 'status' => 'implemented', 'module' => 'finance'],
-                ['key' => 'edu_accounts', 'path' => '/finance/accounts', 'permission' => 'simple.entry.view', 'status' => 'implemented', 'module' => 'finance'],
-                ['key' => 'edu_expense', 'path' => '/finance/expenses', 'permission' => 'simple.entry.view', 'status' => 'implemented', 'module' => 'finance'],
+                ['key' => 'edu_payments', 'path' => '/finance/payments', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
+                ['key' => 'edu_accounts', 'path' => '/finance/accounts', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
+                ['key' => 'edu_expense', 'path' => '/finance/expenses', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
             ]],
             ['group' => 'edu_office', 'items' => [
                 ['key' => 'edu_staff', 'path' => '/employees', 'permission' => 'workforce.employee.view', 'status' => 'implemented'],
@@ -157,7 +157,7 @@ return [
                 ['key' => 'edu_it_plans', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => null],
             ]],
             ['group' => 'edu_system', 'items' => [
-                ['key' => 'edu_reports', 'path' => '/finance/reports', 'permission' => 'simple.entry.view', 'status' => 'implemented', 'module' => 'finance'],
+                ['key' => 'edu_reports', 'path' => '/finance/reports', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
                 ['key' => 'edu_activity', 'path' => '/audit-logs', 'permission' => 'system.audit.view', 'status' => 'implemented'],
                 ['key' => 'edu_users', 'path' => '/users', 'permission' => 'identity.user.view', 'status' => 'implemented'],
             ]],

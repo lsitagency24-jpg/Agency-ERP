@@ -35,6 +35,10 @@ import { AccountsPage as FinAccountsPage, CategoriesPage, RecurringPage } from '
 import FinReportsPage from '@/pages/finance/ReportsPage';
 import FinDocumentPage from '@/pages/finance/DocumentPage';
 import PartiesPage from '@/pages/billing/PartiesPage';
+import EduDashboardPage from '@/pages/education/EduDashboardPage';
+import EduCategoriesPage from '@/pages/education/EduCategoriesPage';
+import EduCoursesPage from '@/pages/education/EduCoursesPage';
+import EduBatchesPage from '@/pages/education/EduBatchesPage';
 import InvoicesPage from '@/pages/billing/InvoicesPage';
 import PaymentsPage from '@/pages/billing/PaymentsPage';
 import ReceivablesPage from '@/pages/billing/ReceivablesPage';
@@ -87,6 +91,7 @@ function Allowed({ path, children }: { path: string; children: ReactNode }) {
     const { me } = useApp();
     const allowed = new Set<string>([me?.home_path ?? '', '/account']);
     me?.navigation.forEach((g) => g.items.forEach((i) => i.status === 'implemented' && i.path && allowed.add(i.path)));
+    me?.workspaces?.education.forEach((g) => g.items.forEach((i) => i.status === 'implemented' && i.path && allowed.add(i.path)));
     return allowed.has(path) ? <>{children}</> : <NotFoundPage />;
 }
 
@@ -137,6 +142,10 @@ export default function App() {
                             <Route path="/finance/accounts" element={<Allowed path="/finance/accounts"><FinAccountsPage /></Allowed>} />
                             <Route path="/finance/recurring" element={<Allowed path="/finance/recurring"><RecurringPage /></Allowed>} />
                             <Route path="/finance/reports" element={<Allowed path="/finance/reports"><FinReportsPage /></Allowed>} />
+                            <Route path="/education" element={<Allowed path="/education"><EduDashboardPage /></Allowed>} />
+                            <Route path="/education/categories" element={<Allowed path="/education/categories"><EduCategoriesPage /></Allowed>} />
+                            <Route path="/education/courses" element={<Allowed path="/education/courses"><EduCoursesPage /></Allowed>} />
+                            <Route path="/education/batches" element={<Allowed path="/education/batches"><EduBatchesPage /></Allowed>} />
                             <Route path="/finance/parties" element={<Allowed path="/finance/parties"><PartiesPage /></Allowed>} />
                             <Route path="/finance/invoices" element={<Allowed path="/finance/invoices"><InvoicesPage /></Allowed>} />
                             <Route path="/finance/invoices/:id/print" element={<Allowed path="/finance/invoices"><InvoicePrintPage /></Allowed>} />
