@@ -46,6 +46,14 @@ class EducationTest extends TestCase
             'start_date' => '2026-02-01', 'expected_end_date' => '2026-05-01', 'class_days' => ['sat', 'mon'], 'class_time_start' => '10:00', 'class_time_end' => '12:00', 'capacity' => '30']);
     }
 
+    public function test_course_code_is_created_automatically_in_serial(): void
+    {
+        $cat = $this->getJson(self::API.'/categories?company='.$this->co())->assertOk()->json('data.0.id');
+        $a = $this->postJson(self::API.'/courses', ['company' => $this->co(), 'name' => 'Auto One', 'category_id' => $cat, 'fee' => '1000', 'all_branches' => true])->assertCreated()->json('data.code');
+        $b = $this->postJson(self::API.'/courses', ['company' => $this->co(), 'name' => 'Auto Two', 'category_id' => $cat, 'fee' => '1000', 'all_branches' => true, 'code' => ''])->assertCreated()->json('data.code');
+        $this->assertSame(str_pad((string) ((int) $a + 1), 4, '0', STR_PAD_LEFT), $b);
+    }
+
     public function test_initial_categories_exist_only_for_authorised_education_companies_and_are_editable(): void
     {
         $names = collect($this->getJson(self::API.'/categories?company='.$this->co())->assertOk()->json('data'))->pluck('name')->sort()->values()->all();

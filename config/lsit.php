@@ -137,7 +137,6 @@ return [
                 ['key' => 'edu_students', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
                 ['key' => 'edu_courses', 'path' => '/education/courses', 'permission' => 'education.course.view', 'status' => 'implemented', 'module' => 'courses'],
                 ['key' => 'edu_batches', 'path' => '/education/batches', 'permission' => 'education.batch.view', 'status' => 'implemented', 'module' => 'batches'],
-                ['key' => 'edu_categories', 'path' => '/education/categories', 'permission' => 'education.category.view', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_attendance', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
                 ['key' => 'edu_exams', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
                 ['key' => 'edu_certificates', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],

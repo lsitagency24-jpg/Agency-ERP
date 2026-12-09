@@ -128,6 +128,22 @@ class EducationService
         });
     }
 
+    /** Next free serial course code (0001, 0002, ...) for the company; owners never type it. */
+    private function nextCourseCode(Company $company): string
+    {
+        $max = 0;
+        foreach (Course::query()->where('company_id', $company->id)->pluck('code') as $c) {
+            if (ctype_digit((string) $c)) {
+                $max = max($max, (int) $c);
+            }
+        }
+        do {
+            $code = str_pad((string) ++$max, 4, '0', STR_PAD_LEFT);
+        } while (Course::query()->where('company_id', $company->id)->where('code', $code)->exists());
+
+        return $code;
+    }
+
     public function setCategoryStatus(CourseCategory $cat, string $status): CourseCategory
     {
         $company = Company::query()->findOrFail($cat->company_id);
@@ -204,7 +220,8 @@ class EducationService
             throw new RuleViolation('invalid_status', 'Status must be active or inactive. Use archive to hide a course.', 422);
         }
         $name = $this->text($g('name', $course?->name), 150, true, 'Course name');
-        $code = $this->code($g('code', $course?->code), 'Course code');
+        $given = $g('code', $course?->code);
+        $code = $this->code(($given === null || trim((string) $given) === '') ? $this->nextCourseCode($company) : $given, 'Course code');
         $all = (bool) $g('all_branches', $course?->all_branches ?? true);
         $branchIds = $all ? [] : $this->branchesFor($company, (array) $g('branches', []));
         if (! $all && ! $branchIds) {

@@ -5,6 +5,10 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Education — courses: auto code, category inside Courses (sandbox, NOT deployed)
+- Course code is created automatically (0001, 0002, ...) when empty; the Course form no longer asks for it on create.
+- Categories are added from inside the Course form ("+ New category"); the separate "Course categories" sidebar item is removed (the API and permissions stay).
+
 ### Phase 10B — Marketing dashboard (sandbox, NOT deployed)
 - Marketing page now opens with today / this-month / total cards (ad cost, SMS sent, cost per message, leads, cost per lead, visitors) and two 12-month charts.
 - New table `crm_campaign_messages` (count-only SMS records: add/remove, audited). Endpoints `GET /campaigns/marketing`, `GET|POST /campaigns/messages`, `DELETE /campaigns/messages/{id}`.

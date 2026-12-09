@@ -22,6 +22,15 @@ export default function EduCoursesPage() {
     const [form, setForm] = useState<{ id: string | null; v: typeof blank } | null>(null);
     const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
     const manage = !!sc.company?.can_manage_courses;
+    const [nc, setNc] = useState<string | null>(null); const [ncErr, setNcErr] = useState('');
+    const addCategory = async () => {
+        if (!sc.company || !nc?.trim()) { setNcErr(t('edu.cat.nameNeeded')); return; }
+        setBusy(true); setNcErr('');
+        try {
+            const r = await api<{ data: { id: string } }>('POST', '/education/categories', { company: sc.company.id, name: nc.trim() });
+            await sc.reload(); set('category_id', r.data.id); setNc(null); toast('success', t('edu.saved'));
+        } catch (e) { setNcErr(apiFail(e, t('edu.failed'))); } finally { setBusy(false); }
+    };
     const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setForm((f) => (f ? { ...f, v: { ...f.v, [k]: v } } : f));
 
     const open = async (id: string | null) => {
@@ -82,8 +91,14 @@ export default function EduCoursesPage() {
                         <Field label={t('edu.f.name')} id="k-n"><TextInput id="k-n" required value={form.v.name} onChange={(e) => set('name', e.target.value)} /></Field>
                         <Field label={t('edu.f.nameBn')} id="k-nb"><TextInput id="k-nb" value={form.v.name_bn} onChange={(e) => set('name_bn', e.target.value)} /></Field>
                         <div className="grid gap-3 sm:grid-cols-2">
-                            <Field label={t('edu.f.code')} id="k-c"><TextInput id="k-c" required value={form.v.code} onChange={(e) => set('code', e.target.value)} /></Field>
-                            <Field label={t('edu.f.category')} id="k-k"><SelectInput id="k-k" value={form.v.category_id} onChange={(e) => set('category_id', e.target.value)}>{(sc.company?.categories ?? []).map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
+                            {form.id ? <Field label={t('edu.f.code')} id="k-c"><TextInput id="k-c" required value={form.v.code} onChange={(e) => set('code', e.target.value)} /></Field> : <p className="self-end text-xs text-muted" data-testid="auto-code">{t('edu.f.codeAuto')}</p>}
+                            <div>
+                                <Field label={t('edu.f.category')} id="k-k"><SelectInput id="k-k" value={form.v.category_id} onChange={(e) => set('category_id', e.target.value)}>{(sc.company?.categories ?? []).map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
+                                {sc.company?.can_manage_categories && (nc === null
+                                    ? <button type="button" className="mt-1 text-xs text-link hover:underline" onClick={() => { setNc(''); setNcErr(''); }} data-testid="add-category">{t('edu.cat.addInline')}</button>
+                                    : <div className="mt-1 flex gap-2"><TextInput aria-label={t('edu.f.name')} value={nc} onChange={(e) => setNc(e.target.value)} data-testid="new-category-name" /><Button type="button" variant="secondary" loading={busy} onClick={() => void addCategory()} data-testid="save-category">{t('common.save')}</Button></div>)}
+                                {ncErr && <p role="alert" className="mt-1 text-xs text-danger-fg">{ncErr}</p>}
+                            </div>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-3">
                             <Field label={t('edu.f.duration')} id="k-d"><TextInput id="k-d" inputMode="numeric" value={form.v.duration_value} onChange={(e) => set('duration_value', e.target.value.replace(/\D/g, ''))} /></Field>
