@@ -10,6 +10,6 @@ class UserPreference extends Model
 
     protected function casts(): array
     {
-        return ['sidebar_collapsed' => 'boolean'];
+        return ['sidebar_collapsed' => 'boolean', 'dashboard_layout' => 'array'];
     }
 }

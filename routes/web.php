@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Accounting;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
+use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\CompanySettingsController;
 use App\Http\Controllers\Api\V1\ModuleController;
@@ -33,6 +34,14 @@ Route::prefix('api/v1')->group(function () {
         Route::put('/me/preferences', [MeController::class, 'updatePreferences']);
         Route::post('/me/context', [MeController::class, 'setContext']);
 
+        // CEO / Super Admin business overview (read-only aggregation of authorised data).
+        Route::prefix('ceo/overview')->middleware('permission:dashboard.ceo.view,dashboard.admin.view')->group(function () {
+            Route::get('/', [CeoOverviewController::class, 'show'])->middleware('throttle:60,1');
+            Route::get('/filters', [CeoOverviewController::class, 'filters']);
+            Route::get('/preferences', [CeoOverviewController::class, 'preferences']);
+            Route::put('/preferences', [CeoOverviewController::class, 'savePreferences'])->middleware('throttle:30,1');
+            Route::delete('/preferences', [CeoOverviewController::class, 'resetPreferences'])->middleware('throttle:30,1');
+        });
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->middleware('permission:dashboard.ceo.view,dashboard.admin.view,dashboard.manager.view,dashboard.employee.view');
 
