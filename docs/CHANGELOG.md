@@ -5,6 +5,9 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Sidebar order
+- Sidebar sections reordered: Dashboard, Accounting, Management Tracking, Company Assets, Total Customer, Complaints, User and Roles, then Organization, Operations, HR, Reporting, System. Company Assets, Total Customer and Complaints are planned (no module yet) and show only under "Planned modules".
+
 ### Phase 04A — CEO business intelligence and full company overview (v0.4.1, sandbox build, NOT deployed)
 - New read-only aggregation layer for `/ceo` (and Super Admin): `GET /api/v1/ceo/overview`, `/ceo/overview/filters`, `/ceo/overview/preferences` (GET/PUT/DELETE). No new business tables; one additive migration `2026_12_13_000001` adds nullable `user_preferences.dashboard_layout`.
 - Financials come only from the Phase 04 ledger (revenue != collection, owner investment and internal transfers are not revenue, unconfirmed books -> not_configured / partially_available, no invented consolidated profit).

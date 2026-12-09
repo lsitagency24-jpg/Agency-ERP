@@ -338,15 +338,10 @@ return [
 
     // Navigation. Items with status "planned" are never clickable.
     'navigation' => [
-        ['group' => 'workspace', 'items' => [
+        ['group' => 'overview', 'items' => [
             ['key' => 'dashboard', 'path' => 'HOME', 'permission' => null, 'status' => 'implemented'],
-            ['key' => 'companies', 'path' => '/companies', 'permission' => 'organization.company.view', 'status' => 'implemented'],
-            ['key' => 'branches', 'path' => '/branches', 'permission' => 'organization.branch.view', 'status' => 'implemented'],
-            ['key' => 'business_types', 'path' => '/business-types', 'permission' => 'organization.business_type.view', 'status' => 'implemented'],
-            ['key' => 'managers', 'path' => '/managers', 'permission' => 'workforce.manager.view', 'status' => 'implemented'],
-            ['key' => 'manager_control', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 9],
         ]],
-        ['group' => 'finance', 'items' => [
+        ['group' => 'accounting', 'items' => [
             ['key' => 'accounting_overview', 'path' => '/accounting', 'permission' => 'accounting.chart.view', 'status' => 'implemented'],
             ['key' => 'chart_of_accounts', 'path' => '/accounting/accounts', 'permission' => 'accounting.chart.view', 'status' => 'implemented'],
             ['key' => 'cash_bank_accounts', 'path' => '/accounting/financial-accounts', 'permission' => 'accounting.cashbank.view', 'status' => 'implemented'],
@@ -362,8 +357,32 @@ return [
             ['key' => 'approvals', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 7],
             ['key' => 'daily_closing', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 7],
         ]],
-        ['group' => 'operations', 'items' => [
+        ['group' => 'management', 'items' => [
+            ['key' => 'managers', 'path' => '/managers', 'permission' => 'workforce.manager.view', 'status' => 'implemented'],
+            ['key' => 'manager_control', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 9],
+        ]],
+        ['group' => 'assets', 'items' => [
+            ['key' => 'assets_inventory', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
+            ['key' => 'office_devices', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 18],
+        ]],
+        ['group' => 'customers', 'items' => [
+            ['key' => 'customers', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
             ['key' => 'crm', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
+        ]],
+        ['group' => 'complaints', 'items' => [
+            ['key' => 'complaints', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => null],
+        ]],
+        ['group' => 'access', 'items' => [
+            ['key' => 'user_management', 'path' => '/users', 'permission' => 'identity.user.view', 'status' => 'implemented'],
+            ['key' => 'roles_permissions', 'path' => '/roles', 'permission' => 'access.role.view', 'status' => 'implemented'],
+            ['key' => 'active_sessions', 'path' => '/sessions', 'permission' => 'identity.session.view', 'status' => 'implemented'],
+        ]],
+        ['group' => 'organization', 'items' => [
+            ['key' => 'companies', 'path' => '/companies', 'permission' => 'organization.company.view', 'status' => 'implemented'],
+            ['key' => 'branches', 'path' => '/branches', 'permission' => 'organization.branch.view', 'status' => 'implemented'],
+            ['key' => 'business_types', 'path' => '/business-types', 'permission' => 'organization.business_type.view', 'status' => 'implemented'],
+        ]],
+        ['group' => 'operations', 'items' => [
             ['key' => 'students_courses', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
             ['key' => 'projects_tasks', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
             ['key' => 'driving_academy', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 12],
@@ -377,8 +396,6 @@ return [
             ['key' => 'payroll', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 14],
         ]],
         ['group' => 'office', 'items' => [
-            ['key' => 'assets_inventory', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
-            ['key' => 'office_devices', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 18],
             ['key' => 'targets_notices', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 9],
         ]],
         ['group' => 'reporting', 'items' => [
@@ -387,9 +404,6 @@ return [
             ['key' => 'import_export', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 16],
         ]],
         ['group' => 'system', 'items' => [
-            ['key' => 'user_management', 'path' => '/users', 'permission' => 'identity.user.view', 'status' => 'implemented'],
-            ['key' => 'roles_permissions', 'path' => '/roles', 'permission' => 'access.role.view', 'status' => 'implemented'],
-            ['key' => 'active_sessions', 'path' => '/sessions', 'permission' => 'identity.session.view', 'status' => 'implemented'],
             ['key' => 'modules', 'path' => '/modules', 'permission' => 'organization.company_module.view', 'status' => 'implemented'],
             ['key' => 'audit_logs', 'path' => '/audit-logs', 'permission' => 'system.audit.view', 'status' => 'implemented'],
             ['key' => 'settings', 'path' => '/settings', 'permission' => 'system.settings.view', 'status' => 'implemented'],
