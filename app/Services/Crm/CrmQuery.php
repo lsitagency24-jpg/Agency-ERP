@@ -164,6 +164,7 @@ class CrmQuery
             'company_id' => \App\Models\Company::query()->whereKey($l->company_id)->value('uuid'),
             'branch' => ['id' => $l->branch?->uuid, 'name' => $l->branch?->name, 'name_bn' => $l->branch?->name_bn],
             'source' => ['id' => $l->source?->uuid, 'name' => $l->source?->name, 'name_bn' => $l->source?->name_bn, 'color' => $l->source?->color, 'canonical' => $l->source?->canonical],
+            'campaign' => $l->campaign_id ? (($cp = \App\Models\CrmCampaign::query()->withoutGlobalScopes()->find($l->campaign_id)) ? ['id' => $cp->uuid, 'campaign_no' => $cp->campaign_no, 'name' => $cp->name] : null) : null,
             'channel' => $l->channel, 'priority' => $l->priority, 'status' => $l->status, 'review_status' => $l->review_status,
             'category' => $l->category ? ['id' => $l->category->uuid, 'name' => $l->category->name, 'name_bn' => $l->category->name_bn] : null,
             'course' => $l->course ? ['id' => $l->course->uuid, 'name' => $l->course->name, 'name_bn' => $l->course->name_bn, 'code' => $l->course->code] : null,

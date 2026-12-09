@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CrmController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\FinanceController;
@@ -61,6 +62,19 @@ Route::prefix('api/v1')->group(function () {
         // Phase 10B CRM (company module `education_crm` must be on; CrmService re-checks company, branch and own-record scope).
         Route::prefix('crm')->middleware('permission:crm.lead.view_assigned')->group(function () {
             Route::get('/options', [CrmController::class, 'options']);
+            // Marketing campaigns (step 3)
+            Route::prefix('campaigns')->middleware('permission:crm.campaign.view')->group(function () {
+                Route::get('/', [CampaignController::class, 'index']);
+                Route::get('/analytics', [CampaignController::class, 'analytics']);
+                Route::get('/options', [CampaignController::class, 'options']);
+                Route::post('/', [CampaignController::class, 'store'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::get('/{uuid}', [CampaignController::class, 'show']);
+                Route::match(['put', 'patch'], '/{uuid}', [CampaignController::class, 'update'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::post('/{uuid}/status', [CampaignController::class, 'status'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::post('/{uuid}/expenses', [CampaignController::class, 'expenseStore'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::post('/{uuid}/expenses/link', [CampaignController::class, 'expenseLink'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+                Route::delete('/{uuid}/expenses/{entry}', [CampaignController::class, 'expenseUnlink'])->middleware(['permission:crm.campaign.manage', 'throttle:30,1']);
+            });
             Route::get('/overview', [CrmController::class, 'overview'])->middleware('permission:crm.dashboard.view');
             Route::get('/leads', [CrmController::class, 'leads']);
             Route::post('/leads', [CrmController::class, 'leadStore'])->middleware(['permission:crm.lead.create', 'throttle:60,1']);

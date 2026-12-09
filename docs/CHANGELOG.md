@@ -5,6 +5,11 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10B step 3 — marketing campaigns (sandbox, branch `phase-10b-step3`, NOT deployed)
+- Additive migration `2026_12_20_000001`: `crm_campaigns`, `crm_campaign_expenses` (one expense can link to one campaign only); foreign key on `crm_leads.campaign_id` on MariaDB.
+- `CampaignService` + `/api/v1/crm/campaigns` (list, analytics, options, create, edit, status, add/link/unlink expense). Spend is a normal Phase 05 expense (`FinanceService::record`, idempotency key, manager limit applies); only recorded expenses count as spent, waiting ones show as pending. Cost per lead appears only when recorded spend and at least one lead exist.
+- Leads can carry a campaign; lead form, edit and lead profile show it. Screens `/education/marketing` and `/education/marketing/:id`; sidebar "Marketing" is now live. Tests `CrmMarketingTest` (6), browser check `tests/e2e/marketing-check.cjs`.
+
 ### Phase 10B step 2 — CRM screens (sandbox, branch `phase-10b-crm`, NOT deployed)
 - New page `/education/crm` (tabs: overview, leads, visitors, follow-ups, sources, pipeline) and lead profile `/education/crm/leads/:id` (overview, course interest, follow-ups, communication timeline, assignment history, admission status, status history).
 - Workspace sidebar item "Visitors and leads" now links to the CRM; "Marketing" stays Planned. English and Bangla texts in `i18n/crm.ts`. Browser check `tests/e2e/crm-check.cjs`.

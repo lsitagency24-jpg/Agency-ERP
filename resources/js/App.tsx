@@ -41,6 +41,7 @@ import EduCoursesPage from '@/pages/education/EduCoursesPage';
 import EduBatchesPage from '@/pages/education/EduBatchesPage';
 import CrmPage from '@/pages/crm/CrmPage';
 import LeadPage from '@/pages/crm/LeadPage';
+import MarketingPage, { CampaignPage } from '@/pages/crm/MarketingPage';
 import InvoicesPage from '@/pages/billing/InvoicesPage';
 import PaymentsPage from '@/pages/billing/PaymentsPage';
 import ReceivablesPage from '@/pages/billing/ReceivablesPage';
@@ -150,6 +151,8 @@ export default function App() {
                             <Route path="/education/batches" element={<Allowed path="/education/batches"><EduBatchesPage /></Allowed>} />
                             <Route path="/education/crm" element={<Allowed path="/education/crm"><CrmPage /></Allowed>} />
                             <Route path="/education/crm/leads/:id" element={<Allowed path="/education/crm"><LeadPage /></Allowed>} />
+                            <Route path="/education/marketing" element={<Allowed path="/education/marketing"><MarketingPage /></Allowed>} />
+                            <Route path="/education/marketing/:id" element={<Allowed path="/education/marketing"><CampaignPage /></Allowed>} />
                             <Route path="/finance/parties" element={<Allowed path="/finance/parties"><PartiesPage /></Allowed>} />
                             <Route path="/finance/invoices" element={<Allowed path="/finance/invoices"><InvoicesPage /></Allowed>} />
                             <Route path="/finance/invoices/:id/print" element={<Allowed path="/finance/invoices"><InvoicePrintPage /></Allowed>} />

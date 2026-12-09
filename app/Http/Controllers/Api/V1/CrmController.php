@@ -75,6 +75,7 @@ class CrmController extends Controller
                 'courses' => Course::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('name')->get()->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn, 'code' => $x->code, 'category_id' => CourseCategory::query()->whereKey($x->category_id)->value('uuid'), 'all_branches' => (bool) $x->all_branches,
                     'branches' => $x->all_branches ? [] : Branch::query()->whereIn('id', DB::table('course_branches')->where('course_id', $x->id)->pluck('branch_id'))->pluck('uuid')->values()])->values(),
                 'batches' => ClassBatch::query()->where('company_id', $c->id)->whereNotIn('status', ['cancelled', 'archived'])->orderBy('name')->get()->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'branch_id' => Branch::query()->whereKey($x->branch_id)->value('uuid'), 'course_id' => Course::query()->whereKey($x->course_id)->value('uuid')])->values(),
+                'campaigns' => \App\Models\CrmCampaign::query()->withoutGlobalScopes()->where('company_id', $c->id)->whereIn('status', ['draft', 'active', 'paused'])->orderByDesc('id')->limit(200)->get()->map(fn ($x) => ['id' => $x->uuid, 'campaign_no' => $x->campaign_no, 'name' => $x->name])->values(),
                 'staff' => $staff];
         }
 

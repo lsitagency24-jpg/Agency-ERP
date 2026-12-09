@@ -8,6 +8,7 @@ use App\Models\ClassBatch;
 use App\Models\Company;
 use App\Models\Course;
 use App\Models\CrmActivity;
+use App\Models\CrmCampaign;
 use App\Models\CrmFollowup;
 use App\Models\CrmLead;
 use App\Models\CrmSource;
@@ -200,6 +201,20 @@ class CrmService
         $this->log('crm.source.'.($status === 'archived' ? 'archived' : 'restored'), 'crm_source', $src->uuid, $company->id, null, ['status' => $status]);
 
         return $src;
+    }
+
+    /** Campaign attribution for a lead: same company, not cancelled. */
+    private function campaignId(Company $c, ?string $uuid): ?int
+    {
+        if (! $uuid) {
+            return null;
+        }
+        $camp = CrmCampaign::query()->withoutGlobalScopes()->where(['uuid' => $uuid, 'company_id' => $c->id])->first();
+        if (! $camp || $camp->status === 'cancelled') {
+            throw new RuleViolation('invalid_campaign', 'Choose a valid campaign.', 422);
+        }
+
+        return $camp->id;
     }
 
     private function activeSource(Company $c, ?string $uuid): CrmSource
@@ -400,7 +415,7 @@ class CrmService
         $lead = DB::transaction(function () use ($actor, $c, $b, $in, $name, $phone, $alt, $wa, $email, $source, $channel, $priority, $assignee, $dups) {
             $lead = new CrmLead(['company_id' => $c->id, 'branch_id' => $b->id, 'lead_no' => $this->nextNo($c), 'name' => $name, 'name_bn' => $this->text($in['name_bn'] ?? '', 160),
                 'phone' => Phone::display($phone), 'phone_norm' => $phone, 'alt_phone' => $alt ? Phone::display($alt) : null, 'alt_phone_norm' => $alt, 'email' => $email,
-                'whatsapp' => $wa ? Phone::display($wa) : null, 'area' => $this->text($in['area'] ?? '', 160), 'source_id' => $source->id, 'channel' => $channel, 'priority' => $priority,
+                'whatsapp' => $wa ? Phone::display($wa) : null, 'area' => $this->text($in['area'] ?? '', 160), 'source_id' => $source->id, 'campaign_id' => $this->campaignId($c, $in['campaign'] ?? null), 'channel' => $channel, 'priority' => $priority,
                 'status' => 'new', 'assigned_user_id' => $assignee?->id, 'responsible_user_id' => $assignee ? $actor->id : null, 'created_by' => $actor->id,
                 'notes' => $this->text($in['notes'] ?? '', 4000), 'last_activity_at' => now()]);
             $lead->forceFill($this->applyInterest($lead, $c, $b, $in))->save();
@@ -517,6 +532,9 @@ class CrmService
         }
         if (array_key_exists('channel', $in)) {
             $data['channel'] = $this->oneOf($in['channel'], self::METHODS, 'invalid_channel', 'Contact channel');
+        }
+        if (array_key_exists('campaign', $in)) {
+            $data['campaign_id'] = $this->campaignId($c, $in['campaign'] ?: null);
         }
         if (! empty($in['source']) && $in['source'] !== CrmSource::query()->whereKey($lead->source_id)->value('uuid')) {
             $data['source_id'] = $this->activeSource($c, $in['source'])->id;

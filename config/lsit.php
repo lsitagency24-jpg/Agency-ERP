@@ -130,7 +130,7 @@ return [
             ]],
             ['group' => 'edu_crm', 'items' => [
                 ['key' => 'edu_visitors', 'path' => '/education/crm', 'permission' => 'crm.lead.view_assigned', 'status' => 'implemented', 'module' => 'education_crm'],
-                ['key' => 'edu_marketing', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
+                ['key' => 'edu_marketing', 'path' => '/education/marketing', 'permission' => 'crm.campaign.view', 'status' => 'implemented', 'module' => 'education_crm'],
             ]],
             ['group' => 'edu_students', 'items' => [
                 ['key' => 'edu_admission', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],

@@ -24,7 +24,7 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 06 (invoices, payments, dues, treasury): owner-approved, delivered in three steps on Simple Accounts. Step 1 (customers, invoices, payments, receivables) is **live** (v0.6.0-step1).
 - Phase 06 step 2: backend built on branch `phase-06-step2` (unmerged, no screens yet). Step 3 not started.
 - Phase 10A (education foundation for Life Support IT Institute): v0.10.0-step1 **live** (pushed on the owner's "live push"). Students, admission, attendance, exams, certificates are planned.
-- Phase 10B (CRM, visitors, follow-ups, marketing for Life Support IT): step 1 backend built on branch `phase-10b-crm`, **not deployed**; screens, marketing, dashboards, CEO provider and reports still to do.
+- Phase 10B (CRM, visitors, follow-ups, marketing for Life Support IT): steps 1-3 (backend, screens, marketing campaigns) built on branches `phase-10b-crm` / `phase-10b-step3`, **not deployed**; notifications, dashboards, CEO provider and reports still to do.
 - Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
@@ -141,6 +141,7 @@ Do not treat Proposed or Planned items as built or as final.
 - Staff never edit or delete posted financial records. A manager's expense authority (default 3,000 BDT) is never inherited by staff. Company managers cannot grant beyond their own delegation, cannot create CEO, Super Admin or unrestricted manager accounts, and cannot touch other companies.
 - Do not impose one company's workflow on another. Wait for the owner's sector instructions. Status of this architecture: see the gap table in `docs/ROLE_PERMISSION_MATRIX.md`.
 
-## Phase 10B conventions (step 1 implemented)
+## Phase 10B conventions (steps 1-3 implemented)
+- Campaign spend is never stored in the CRM: add it through `CampaignService::addExpense` (Phase 05 `FinanceService::record`); one expense links to one campaign. Cost per lead only with recorded spend and at least one lead.
 - CRM lives in `App\Services\Crm` (`CrmService` writes, `CrmQuery` reads and the single metric definition, `CrmDefaults`). Every route needs module `education_crm` ON for the company plus the matching `crm.*` permission; own-record rule via `CrmQuery::leads()`.
 - Never create leads outside `CrmService::createLead`/`recordVisitor`; never count visits or activities as leads; one primary source per lead; sources are archived, never deleted. Dashboards must call `CrmQuery::metrics`, not their own queries.

@@ -94,7 +94,7 @@ export default function LeadPage() {
                     <ol className="space-y-2 text-sm" data-testid="lead-timeline">{d.data!.timeline.map((x) => (
                         <li key={x.id} className="rounded-lg border border-border p-2"><span className="font-medium">{f.dt(x.occurred_at)}</span> · {x.type.replace(/_/g, ' ')} · <span className="text-muted">{x.is_communication ? t('crm.p.comm') : t('crm.p.noteOnly')}{x.by ? ` · ${x.by}` : ''}</span>
                             {x.description && <p>{x.description}</p>}</li>))}</ol>)}</Card>)}
-            {tab === 'attribution' && <Card><p className="text-sm">{t('crm.p.attrib')}</p><dl className="mt-2"><Row k={t('crm.p.primarySource')} v={nm(l.source, locale)} /></dl></Card>}
+            {tab === 'attribution' && <Card><p className="text-sm">{t('crm.p.attrib')}</p><dl className="mt-2"><Row k={t('crm.p.primarySource')} v={nm(l.source, locale)} /><Row k={t('crm.form.campaign')} v={l.campaign ? `${l.campaign.campaign_no} · ${l.campaign.name}` : t('crm.mk.noCampaign')} /></dl></Card>}
             {tab === 'assignment' && (
                 <Card>{d.data!.assignments.length === 0 ? <p className="text-sm text-muted">{t('crm.p.noAssign')}</p> : (
                     <ul className="space-y-2 text-sm">{d.data!.assignments.map((a, i) => <li key={i} className="rounded-lg border border-border p-2">{f.dt(a.at)} · {a.from ?? t('crm.unassigned')} → <b>{a.to}</b> <span className="text-muted">({a.by})</span>{a.note && <p className="text-muted">{a.note}</p>}</li>)}</ul>)}</Card>)}
@@ -143,12 +143,12 @@ function StatusDialog({ current, options, onClose, onSubmit }: { current: string
 
 function EditDialog({ lead, company, onClose, onDone }: { lead: Lead; company: NonNullable<ReturnType<typeof useCrmScope>['company']>; onClose: () => void; onDone: () => void }) {
     const { t, locale, toast } = useApp();
-    const [v, setV] = useState({ name: lead.name, phone: lead.phone, priority: lead.priority, course: lead.course?.id ?? '', source: lead.source.id, notes: lead.notes ?? '', area: lead.area ?? '' });
+    const [v, setV] = useState({ name: lead.name, phone: lead.phone, priority: lead.priority, course: lead.course?.id ?? '', source: lead.source.id, campaign: lead.campaign?.id ?? '', notes: lead.notes ?? '', area: lead.area ?? '' });
     const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
     const courses = company.courses.filter((c) => c.all_branches || c.branches.includes(lead.branch.id));
     return (
         <Dialog open title={t('crm.act.edit')} onClose={onClose}>
-            <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { await api('PUT', `/crm/leads/${lead.id}`, { ...v, course: v.course || null }); toast('success', t('crm.saved')); onDone(); } catch (x) { setErr(apiFail(x, t('crm.failed'))); } finally { setBusy(false); } }}>
+            <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { await api('PUT', `/crm/leads/${lead.id}`, { ...v, course: v.course || null, campaign: v.campaign || null }); toast('success', t('crm.saved')); onDone(); } catch (x) { setErr(apiFail(x, t('crm.failed'))); } finally { setBusy(false); } }}>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Field label={t('crm.form.name')} id="e-n"><TextInput id="e-n" required value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
                     <Field label={t('crm.form.phone')} id="e-p"><TextInput id="e-p" required value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} /></Field>
@@ -158,6 +158,7 @@ function EditDialog({ lead, company, onClose, onDone }: { lead: Lead; company: N
                     <Field label={t('crm.form.course')} id="e-c"><SelectInput id="e-c" value={v.course} onChange={(e) => setV({ ...v, course: e.target.value })}><option value="">—</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
                 </div>
                 <Field label={t('crm.p.primarySource')} id="e-s"><SelectInput id="e-s" value={v.source} onChange={(e) => setV({ ...v, source: e.target.value })}>{company.sources.map((s) => <option key={s.id} value={s.id}>{nm(s, locale)}</option>)}</SelectInput></Field>
+                {company.campaigns.length > 0 && <Field label={t('crm.form.campaign')} id="e-cp"><SelectInput id="e-cp" value={v.campaign} onChange={(e) => setV({ ...v, campaign: e.target.value })}><option value="">—</option>{company.campaigns.map((c) => <option key={c.id} value={c.id}>{c.campaign_no} · {c.name}</option>)}</SelectInput></Field>}
                 <Field label={t('crm.form.area')} id="e-a"><TextInput id="e-a" value={v.area} onChange={(e) => setV({ ...v, area: e.target.value })} /></Field>
                 <Field label={t('crm.form.notes')} id="e-no"><TextArea id="e-no" rows={3} value={v.notes} onChange={(e) => setV({ ...v, notes: e.target.value })} /></Field>
                 {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}

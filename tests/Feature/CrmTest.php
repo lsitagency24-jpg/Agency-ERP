@@ -309,6 +309,7 @@ class CrmTest extends TestCase
         $ws = collect($me['workspaces']['education'])->flatMap(fn ($g) => $g['items'])->keyBy('key');
         $this->assertSame('/education/crm', $ws['edu_visitors']['path']);
         $this->assertSame('implemented', $ws['edu_visitors']['status']);
-        $this->assertSame('planned', $ws['edu_marketing']['status']);
+        $this->assertSame('/education/marketing', $ws['edu_marketing']['path']);
+        $this->assertSame('implemented', $ws['edu_marketing']['status']);
     }
 }
