@@ -79,7 +79,8 @@ class CrmOverviewIntegrationTest extends TestCase
     {
         $this->lead('01733333333', 'Facebook / Instagram');
         $rows = collect($this->getJson('/api/v1/crm/overview?company='.$this->company('LSIT-IT')->uuid)->assertOk()->json('sources'));
-        $active = \App\Models\CrmSource::withoutGlobalScopes()->where(['company_id' => $this->company('LSIT-IT')->id, 'status' => 'active'])->count();
+        // the catch-all "Unknown" source is shown only once it has leads
+        $active = \App\Models\CrmSource::withoutGlobalScopes()->where(['company_id' => $this->company('LSIT-IT')->id, 'status' => 'active'])->where('canonical', '!=', 'unknown')->count();
         $this->assertCount($active, $rows);
         $this->assertSame(1, $rows->firstWhere('name', 'Facebook / Instagram')['leads']);
         $this->assertSame(0, $rows->firstWhere('name', 'WhatsApp')['leads']);

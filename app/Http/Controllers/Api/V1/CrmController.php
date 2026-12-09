@@ -272,7 +272,7 @@ class CrmController extends Controller
         $counted = collect($this->q->bySource($base))->map(fn ($x) => (array) $x);
         $zero = \App\Models\CrmSource::query()
             ->when($r->query('company'), fn ($q, $c) => $q->where('company_id', \App\Models\Company::query()->where('uuid', (string) $c)->value('id') ?: 0))
-            ->where('status', 'active')->whereNotIn('uuid', $counted->pluck('id')->all())->orderBy('sort_order')->orderBy('name')->get()
+            ->where('status', 'active')->where('canonical', '!=', 'unknown')->whereNotIn('uuid', $counted->pluck('id')->all())->orderBy('sort_order')->orderBy('name')->get()
             ->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn, 'canonical' => $x->canonical, 'color' => $x->color, 'leads' => 0]);
 
         return response()->json(['data' => $this->q->metrics($base), 'sources' => $counted->concat($zero)->values()]);

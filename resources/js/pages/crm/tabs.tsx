@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Dialog } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
-import { apiFail, FollowupDialog, LeadFormDialog, LeadStatusBadge, nm, PriorityBadge, TextDialog, useFmt, type CrmCompany, type Followup, type Lead, type Page, type Src } from './kit';
+import { apiFail, dhakaNow, FollowupDialog, LeadFormDialog, LeadStatusBadge, nm, PriorityBadge, TextDialog, useFmt, type CrmCompany, type Followup, type Lead, type Page, type Src } from './kit';
 
 const qsOf = (o: Record<string, string | undefined>) => new URLSearchParams(Object.entries(o).filter(([, v]) => v) as [string, string][]).toString();
 
@@ -22,7 +22,7 @@ type Tone = 'success' | 'danger' | 'warning' | 'info' | 'primary';
 
 /** Summary card: coloured top edge, big coloured number, soft round mark (same look as the owner's reference). */
 function Kpi({ label, value, to, testId, tone = 'primary', color }: { label: string; value: number | string; to?: string; testId: string; tone?: Tone; color?: string }) {
-    const body = (<><p className="tnum text-xl font-bold leading-tight" style={{ color: 'var(--tone)' }} data-testid={testId}>{value}</p><p className="mt-0.5 truncate text-xs text-muted">{label}</p></>);
+    const body = (<><p className="tnum text-lg font-bold leading-tight" style={{ color: 'var(--tone)' }} data-testid={testId}>{value}</p><p className="truncate text-[11px] text-muted">{label}</p></>);
     return (
         <div className="kpi-card" style={{ ['--tone' as string]: color ?? (tone === 'primary' ? 'var(--primary)' : `var(--${tone}-fg)`), ['--tone-soft' as string]: color ? `color-mix(in srgb, ${color} 14%, transparent)` : `var(--${tone}-soft, var(--primary-soft))` }}>
             {to ? <Link to={to} className="relative z-10 block hover:underline">{body}</Link> : <div className="relative z-10">{body}</div>}
@@ -39,32 +39,56 @@ function Section({ title, children, testId }: { title: string; children: React.R
     );
 }
 
+const PERIODS = ['all', 'today', 'week', 'month', 'year'] as const;
+type Period = (typeof PERIODS)[number];
+
+/** From and to dates (Bangladesh calendar) for a period; the week starts on Saturday. */
+function periodRange(p: Period): { from?: string; to?: string } {
+    if (p === 'all') return {};
+    const today = dhakaNow().slice(0, 10);
+    const d = new Date(`${today}T00:00:00Z`);
+    const iso = (x: Date) => x.toISOString().slice(0, 10);
+    if (p === 'today') return { from: today, to: today };
+    if (p === 'week') { const back = (d.getUTCDay() + 1) % 7; const st = new Date(d.getTime() - back * 86400000); return { from: iso(st), to: today }; }
+    if (p === 'month') return { from: `${today.slice(0, 8)}01`, to: today };
+    return { from: `${today.slice(0, 4)}-01-01`, to: today };
+}
+
 export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: string, extra?: Record<string, string>) => void }) {
     const { t, locale } = useApp();
+    const f = useFmt();
     const [mine, setMine] = useState(false);
-    const ov = useFetch<Ov>(`/crm/overview?${qsOf({ company: company.id, mine: mine ? '1' : undefined })}`, []);
+    const [period, setPeriod] = useState<Period>('all');
+    const [newest, setNewest] = useState(false);
+    const r = periodRange(period);
+    const ov = useFetch<Ov>(`/crm/overview?${qsOf({ company: company.id, mine: mine ? '1' : undefined, from: r.from, to: r.to })}`, [period, mine]);
+    const list = useFetch<Page<Lead>>(`/crm/leads?${qsOf({ company: company.id, tab: 'all', from: r.from, to: r.to, sort: newest ? '-created' : 'created', per_page: '100' })}`, [period, newest]);
     if (ov.error && !ov.data) return <ErrorState onRetry={ov.reload} title={t('crm.loadError')} />;
     const m = ov.data?.data;
     if (!m) return <Card><p className="text-sm text-muted">{t('common.loading')}</p></Card>;
     const L = (v: string) => `/education/crm?tab=leads&view=${v}`;
+    const rows = list.data?.data ?? [];
     return (
         <div className="space-y-3" data-testid="crm-overview">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t('crm.ov.mine')}</label>
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('crm.ov.period')}>
+                    {PERIODS.map((p) => <button key={p} type="button" role="tab" aria-selected={period === p} className={`rounded-full border px-3 py-1 text-xs ${period === p ? 'border-primary bg-primary text-primary-fg' : 'border-border hover:bg-surface-2'}`} onClick={() => setPeriod(p)} data-testid={`period-${p}`}>{t(`crm.pe.${p}` as MessageKey)}</button>)}
+                </div>
+                <label className="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t('crm.ov.mine')}</label>
+            </div>
             <Section title={t('crm.ov.summary')}>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     <Kpi tone="success" label={t('crm.kpi.total')} value={m.total} to={L('all')} testId="kpi-total" />
                     <Kpi tone="danger" label={t('crm.kpi.new')} value={m.new} to={L('new')} testId="kpi-new" />
                     <Kpi tone="info" label={t('crm.kpi.today')} value={m.today} testId="kpi-today" />
                     <Kpi tone="warning" label={t('crm.kpi.active')} value={m.active} testId="kpi-active" />
-                    <Kpi tone="danger" label={t('crm.kpi.unassigned')} value={m.unassigned} to={L('unassigned')} testId="kpi-unassigned" />
                 </div>
             </Section>
             <Section title={t('crm.ov.priority')}>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-2 sm:grid-cols-3">
                     <Kpi tone="danger" label={t('crm.kpi.hot')} value={m.hot} testId="kpi-hot" />
                     <Kpi tone="warning" label={t('crm.kpi.warm')} value={m.warm} testId="kpi-warm" />
                     <Kpi tone="info" label={t('crm.kpi.cool')} value={m.cool} testId="kpi-cool" />
-                    <Kpi tone="success" label={t('crm.kpi.rate')} value={m.conversion_rate === null ? '—' : `${m.conversion_rate}%`} testId="kpi-rate" />
                 </div>
             </Section>
             <Section title={t('crm.ov.followups')}>
@@ -75,21 +99,35 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
                     <Kpi tone="danger" label={t('crm.kpi.fuOverdueLeads')} value={m.followups_overdue_leads} to={L('overdue')} testId="kpi-fu-overdue-leads" />
                 </div>
             </Section>
-            <Section title={t('crm.ov.outcome')}>
-                <div className="grid gap-2 sm:grid-cols-3">
-                    <Kpi tone="primary" label={t('crm.kpi.ready')} value={m.ready_for_admission} to={L('ready')} testId="kpi-ready" />
-                    <Kpi tone="success" label={t('crm.kpi.enrolled')} value={m.enrolled} to={L('converted')} testId="kpi-enrolled" />
-                    <Kpi tone="danger" label={t('crm.kpi.lost')} value={m.lost} to={L('lost')} testId="kpi-lost" />
-                </div>
-            </Section>
-            <p className="text-xs text-muted">{t('crm.ov.note')} {m.conversion_rate === null && t('crm.kpi.rateNone')}</p>
+            <p className="text-xs text-muted">{t('crm.ov.note')}</p>
             <Section title={t('crm.ov.sources')} testId="crm-sources-chart">
                 {ov.data!.sources.length === 0 ? <Card><p className="text-sm text-muted">{t('crm.none')}</p></Card> : (
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">{ov.data!.sources.map((s) => (
+                    <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{ov.data!.sources.map((s) => (
                         <button key={s.id} type="button" className="text-left" onClick={() => go('leads', { source: s.id })}>
                             <Kpi label={nm(s, locale)} value={s.leads} testId={`src-${s.id}`} color={s.color ?? '#4f46e5'} />
                         </button>))}
                     </div>)}
+            </Section>
+            <Section title={t('crm.ov.entries')} testId="crm-entries">
+                <div className="mb-2 flex items-center justify-between text-xs text-muted">
+                    <span>{list.data ? `${rows.length} / ${list.data.meta.total}` : ''}</span>
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={newest} onChange={(e) => setNewest(e.target.checked)} data-testid="entries-newest" /> {t('crm.ov.newest')}</label>
+                </div>
+                <Card flush>
+                    <DataTable caption={t('crm.ov.entries')} loading={list.loading && !list.data} rows={rows} rowKey={(x) => x.id} pageSize={1000}
+                        empty={{ title: t('crm.none'), icon: 'users' }}
+                        columns={[
+                            { key: 'no', header: t('crm.col.no'), render: (x) => <Link className="text-link hover:underline" to={`/education/crm/leads/${x.id}`}>{x.lead_no}</Link> },
+                            { key: 'n', header: t('crm.col.name'), render: (x) => <span className="font-medium">{locale === 'bn' && x.name_bn ? x.name_bn : x.name}</span> },
+                            { key: 'p', header: t('crm.col.phone'), render: (x) => <a className="text-link hover:underline" href={`tel:${x.phone_tel}`}>{x.phone}</a> },
+                            { key: 'c', header: t('crm.col.course'), render: (x) => (x.course ? nm(x.course, locale) : x.category ? nm(x.category, locale) : '—') },
+                            { key: 's', header: t('crm.col.source'), render: (x) => nm(x.source, locale) },
+                            { key: 'b', header: t('crm.col.branch'), render: (x) => nm(x.branch, locale) },
+                            { key: 'pr', header: t('crm.col.priority'), render: (x) => <PriorityBadge p={x.priority} /> },
+                            { key: 'cr', header: t('crm.p.created'), render: (x) => f.dt(x.created_at) },
+                        ]} />
+                </Card>
+                {list.data && list.data.meta.total > rows.length && <p className="mt-2 text-xs text-muted">{t('crm.ov.more')} <button type="button" className="text-link hover:underline" onClick={() => go('leads')}>{t('crm.tab.leads')}</button></p>}
             </Section>
         </div>
     );
