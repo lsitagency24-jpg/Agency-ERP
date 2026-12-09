@@ -282,7 +282,7 @@ class CrmQuery
     {
         return (clone $base)->where('crm_leads.status', '!=', 'archived')->join('crm_sources', 'crm_sources.id', '=', 'crm_leads.source_id')
             ->groupBy('crm_sources.id', 'crm_sources.uuid', 'crm_sources.name', 'crm_sources.name_bn', 'crm_sources.canonical', 'crm_sources.color')
-            ->selectRaw('crm_sources.uuid as id, crm_sources.name, crm_sources.name_bn, crm_sources.canonical, crm_sources.color, count(*) as leads')->orderByDesc('leads')->get()
+            ->selectRaw('crm_sources.uuid as id, crm_sources.name, crm_sources.name_bn, crm_sources.canonical, crm_sources.color, count(*) as leads')->orderByDesc('leads')->toBase()->get()
             ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'name_bn' => $r->name_bn, 'canonical' => $r->canonical, 'color' => $r->color, 'leads' => (int) $r->leads])->all();
     }
 }

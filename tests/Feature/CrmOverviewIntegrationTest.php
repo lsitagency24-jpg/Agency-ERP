@@ -75,6 +75,17 @@ class CrmOverviewIntegrationTest extends TestCase
         $this->assertSame(1, $this->ov()['leads']['metrics']['awaiting_first_contact']);
     }
 
+    public function test_crm_overview_lists_every_active_source_including_zero_lead_ones(): void
+    {
+        $this->lead('01733333333', 'Facebook / Instagram');
+        $rows = collect($this->getJson('/api/v1/crm/overview?company='.$this->company('LSIT-IT')->uuid)->assertOk()->json('sources'));
+        $active = \App\Models\CrmSource::withoutGlobalScopes()->where(['company_id' => $this->company('LSIT-IT')->id, 'status' => 'active'])->count();
+        $this->assertCount($active, $rows);
+        $this->assertSame(1, $rows->firstWhere('name', 'Facebook / Instagram')['leads']);
+        $this->assertSame(0, $rows->firstWhere('name', 'WhatsApp')['leads']);
+        $this->assertSame($this->src('Facebook / Instagram'), $rows->firstWhere('name', 'Facebook / Instagram')['id']);
+    }
+
     public function test_cost_per_lead_on_ceo_overview_needs_real_spend_and_campaign_leads(): void
     {
         $camp = $this->postJson('/api/v1/crm/campaigns', ['company' => $this->company('LSIT-IT')->uuid, 'branch' => $this->branch('RAMGANJ')->uuid, 'name' => 'C', 'starts_on' => '2026-01-01', 'budget' => '5000'])->assertCreated()->json('data.id');

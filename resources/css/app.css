@@ -406,5 +406,5 @@ main:has(> .ceo-glass), main:has(.ceo-glass) {
 }
 
 /* CRM summary cards (coloured top edge, big number, soft round mark) */
-.kpi-card { position: relative; overflow: hidden; min-height: 84px; padding: 0.9rem 1rem; border: 1px solid var(--border); border-top: 3px solid var(--tone); border-radius: 0.75rem; background: var(--surface); }
-.kpi-card::after { content: ''; position: absolute; right: -14px; top: -14px; width: 64px; height: 64px; border-radius: 9999px; background: var(--tone-soft); }
+.kpi-card { position: relative; overflow: hidden; min-height: 0; padding: 0.55rem 0.8rem; border: 1px solid var(--border); border-top: 3px solid var(--tone); border-radius: 0.75rem; background: var(--surface); }
+.kpi-card::after { content: ''; position: absolute; right: -10px; top: -10px; width: 44px; height: 44px; border-radius: 9999px; background: var(--tone-soft); }
