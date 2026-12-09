@@ -302,4 +302,13 @@ class CrmTest extends TestCase
         }
         $this->assertNull(app(AuditLogger::class)->verify());
     }
+
+    public function test_crm_nav_item_is_linked_for_crm_staff_only(): void
+    {
+        $me = $this->getJson('/api/v1/me')->assertOk()->json();
+        $ws = collect($me['workspaces']['education'])->flatMap(fn ($g) => $g['items'])->keyBy('key');
+        $this->assertSame('/education/crm', $ws['edu_visitors']['path']);
+        $this->assertSame('implemented', $ws['edu_visitors']['status']);
+        $this->assertSame('planned', $ws['edu_marketing']['status']);
+    }
 }

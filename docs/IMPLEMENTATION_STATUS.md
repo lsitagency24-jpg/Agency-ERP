@@ -94,7 +94,8 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
 
 
-## Phase 10B - CRM engine for Life Support IT (step 1 backend, sandbox, not deployed)
+## Phase 10B - CRM engine for Life Support IT (steps 1-2: backend + screens, sandbox, not deployed)
+- Step 2 screens: CRM page and lead profile implemented (marketing, notifications, reports, CEO provider still Planned).
 - Implemented and tested: sources, leads, office visitors, duplicate warning, assignment with history, pipeline and priority, follow-ups, timeline, overview metrics, `/api/v1/crm`, permissions and roles.
 - Planned (not built): screens and sidebar activation (Visitors and Follow-up, Marketing stay Planned), marketing campaigns and expense link, notifications, Education and CEO dashboard integration, CRM reports and CSV export, review workflow, duplicate merge, admission handoff UI.
 

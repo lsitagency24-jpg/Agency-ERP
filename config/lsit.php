@@ -129,7 +129,7 @@ return [
                 ['key' => 'edu_dashboard', 'path' => '/education', 'permission' => 'education.dashboard.view', 'status' => 'implemented', 'module' => 'education'],
             ]],
             ['group' => 'edu_crm', 'items' => [
-                ['key' => 'edu_visitors', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
+                ['key' => 'edu_visitors', 'path' => '/education/crm', 'permission' => 'crm.lead.view_assigned', 'status' => 'implemented', 'module' => 'education_crm'],
                 ['key' => 'edu_marketing', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 11],
             ]],
             ['group' => 'edu_students', 'items' => [

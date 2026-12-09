@@ -5,6 +5,10 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10B step 2 — CRM screens (sandbox, branch `phase-10b-crm`, NOT deployed)
+- New page `/education/crm` (tabs: overview, leads, visitors, follow-ups, sources, pipeline) and lead profile `/education/crm/leads/:id` (overview, course interest, follow-ups, communication timeline, assignment history, admission status, status history).
+- Workspace sidebar item "Visitors and leads" now links to the CRM; "Marketing" stays Planned. English and Bangla texts in `i18n/crm.ts`. Browser check `tests/e2e/crm-check.cjs`.
+
 ### Phase 10B step 1 — CRM engine backend (sandbox, branch `phase-10b-crm`, NOT deployed, no screens yet)
 - Additive migration `2026_12_19_000001`: `crm_sources`, `crm_leads`, `crm_lead_courses`, `crm_visits`, `crm_followups`, `crm_activities`, `crm_assignments`, `crm_status_history`.
 - New company module `education_crm` (implemented); switched on once by `lsit:setup` only for `config('lsit.crm_authorised_companies')` = Life Support IT. Not in any template, so other companies are untouched.

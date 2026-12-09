@@ -5,6 +5,7 @@ import { simpleBn } from './simple';
 import { financeBn } from './finance';
 import { billingBn } from './billing';
 import { educationBn } from './education';
+import { crmBn } from './crm';
 import { peopleBn } from './people';
 
 const bn: Record<MessageKey, string> = {
@@ -15,6 +16,7 @@ const bn: Record<MessageKey, string> = {
     ...financeBn,
     ...billingBn,
     ...educationBn,
+    ...crmBn,
     'app.name': 'এলএসআইটি বিজনেস ওএস',
     'app.subtitle': 'কেন্দ্রীভূত ব্যবসা ব্যবস্থাপনা প্ল্যাটফর্ম',
     'common.loading': 'লোড হচ্ছে…',
