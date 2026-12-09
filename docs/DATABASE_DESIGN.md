@@ -159,6 +159,7 @@ Retention: nothing is physically deleted; archive is the removal mechanism. Audi
 ## Phase 10B CRM tables (migrations 2026_12_19..21)
 - `crm_sources`, `crm_leads` (one primary source; `phone_norm`; `review_status`; `campaign_id`), `crm_lead_courses`, `crm_visits`, `crm_followups`, `crm_activities` (`is_communication` only for staff-recorded contact), `crm_assignments`, `crm_status_history`.
 - `crm_campaign_messages` (uuid, company_id, branch_id null, campaign_id null, sent_on, messages count, note, created_by): SMS count records only; no money is stored here.
+- `edu_students` (uuid, company_id, branch_id, student_code unique per company, lead_id, source_id, course_id, batch_id, st_batch, admission_date, personal fields, photo_path (private disk), party_id, invoice_id, fee_minor snapshot, next_payment_date, status active|completed|dropped). Money lives in the linked Phase 06 invoice/receipts only.
 - `crm_campaigns` (budget in minor units, status draft/active/paused/completed/cancelled), `crm_campaign_expenses` (unique `simple_entry_id`: one expense, one campaign).
 - `crm_notifications` (unique `user_id + dedupe_key`), `crm_reviews` (review history).
 - The foreign key `crm_leads.campaign_id -> crm_campaigns` is added on MariaDB only (SQLite cannot add it); the tests ran on SQLite.

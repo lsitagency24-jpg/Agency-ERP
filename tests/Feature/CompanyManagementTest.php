@@ -228,7 +228,7 @@ class CompanyManagementTest extends TestCase
         $res = $this->ceo()->getJson('/api/v1/companies/'.$it->uuid)->assertOk();
         $this->assertSame(2, $res->json('data.branches_count'));
         $this->assertSame(2, $res->json('data.assigned_users_count'));
-        $this->assertSame(5, $res->json('data.operational_modules_count') - 5, 'accounting, the three education modules (education, courses, batches) and the Education CRM are operational beyond the core set for Life Support IT');
+        $this->assertSame(7, $res->json('data.operational_modules_count') - 5, 'accounting, the five education modules (education, courses, batches, students, admissions) and the Education CRM are operational beyond the core set for Life Support IT');
         $this->assertGreaterThan(5, $res->json('data.enabled_modules_count'));
         $this->assertArrayNotHasKey('revenue', $res->json('data'));
         $this->assertTrue($res->json('data.abilities.update'));

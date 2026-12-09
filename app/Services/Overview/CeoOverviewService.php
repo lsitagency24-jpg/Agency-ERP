@@ -318,7 +318,7 @@ class CeoOverviewService
         }
 
         return ['availability' => $p->availability($c), 'metrics' => $p->metrics($c, $f), 'categories' => $p->categories($c),
-            'unavailable' => ['students_total', 'admissions_new', 'fees_outstanding', 'attendance_rate', 'certificates'], 'drilldown' => ['to' => '/education']];
+            'unavailable' => ['fees_outstanding', 'attendance_rate', 'certificates'], 'drilldown' => ['to' => '/education']];
     }
 
     private function categories($companies, array $enabled): array

@@ -95,6 +95,7 @@ Implemented and tested: delete for business types, companies, branches, users, d
 
 
 ## Phase 10B - CRM engine for Life Support IT (steps 1-3: backend, screens, marketing campaigns; sandbox, not deployed)
+- Phase 10A admission + students (form, camera photo, profile, fee invoice and payments, CRM source link) implemented in the sandbox; attendance, exams, certificates still planned. Not deployed.
 - Marketing dashboard (today/month/total cards, charts, SMS count records) implemented in the sandbox; not deployed.
 - Step 4b: notifications (in-app), reports + CSV, manager review implemented. Phase 10B complete in the sandbox; see the completion report. Not deployed.
 - Step 4a: CEO overview provider, Education dashboard cards and quick actions implemented. Notifications, CRM reports/CSV, review workflow, completion report still Planned.

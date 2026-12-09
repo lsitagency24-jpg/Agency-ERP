@@ -5,6 +5,14 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Education — admission and student profile (sandbox, NOT deployed)
+- New admission form (student ID auto serial e.g. LSITMS-0001, photo by file or device camera, personal details, course, fee, advance, next payment date, lead source) and Students list / CV-style profile with payment history and "Collect payment".
+- Money: the course fee becomes ONE issued invoice (customer = the student), the advance and later payments are normal receipts allocated to it. Nothing is stored twice.
+- Lead source: the lead is marked Enrolled (existing lead chosen, or same phone, or a new lead created from the chosen source), so the CRM source cards and overview count it automatically.
+- CEO/Education dashboards now show real student and admission counts. Modules `students` and `admissions` are implemented.
+- Security header changed from `camera=()` to `camera=(self)` so the photo camera can open (only on the button press; no microphone/geolocation).
+- New table `edu_students`; permissions `education.student.view|manage`; Admission Officer role also gets `simple.entry.view|record` and the three finance income permissions (Proposed, see DECISION_LOG A-P10A-1).
+
 ### Education — courses: auto code, category inside Courses (sandbox, NOT deployed)
 - Course code is created automatically (0001, 0002, ...) when empty; the Course form no longer asks for it on create.
 - Categories are added from inside the Course form ("+ New category"); the separate "Course categories" sidebar item is removed (the API and permissions stay).

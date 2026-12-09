@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 export type Ref = { id: string; name: string; name_bn: string | null; code?: string };
 export type EduCompany = {
-    id: string; name: string; name_bn: string | null; can_manage_categories: boolean; can_manage_courses: boolean; can_manage_batches: boolean;
+    id: string; name: string; name_bn: string | null; can_manage_categories: boolean; can_manage_courses: boolean; can_manage_batches: boolean; can_manage_students: boolean;
     branches: Ref[]; categories: Ref[]; courses: Ref[]; instructors: Ref[];
 };
 export type EduOpts = { data: { companies: EduCompany[]; days: string[] } };

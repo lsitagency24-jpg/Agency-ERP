@@ -575,6 +575,47 @@ class CrmService
         }
     }
 
+    /**
+     * Called by the admission form so the lead source reaches the CRM dashboards by itself. An existing lead (chosen, or found by the
+     * same phone) is marked Enrolled; otherwise a lead is created from the chosen source and enrolled. Returns null when the CRM is off.
+     */
+    public function enrollFromAdmission(User $actor, Company $c, Branch $b, array $s): ?CrmLead
+    {
+        if (! $this->crmEnabled($c)) {
+            return null;
+        }
+        $lead = null;
+        if (! empty($s['lead'])) {
+            $lead = $this->lead((string) $s['lead']);
+            if ($lead->company_id !== $c->id) {
+                throw new RuleViolation('not_found', 'Lead not found.', 404);
+            }
+        } else {
+            $norm = Phone::normalize($s['phone'] ?? null);
+            if ($norm) {
+                $lead = $this->query->leads()->where('crm_leads.company_id', $c->id)->where(fn ($x) => $x->where('crm_leads.phone_norm', $norm)->orWhere('crm_leads.alt_phone_norm', $norm))
+                    ->whereNotIn('crm_leads.status', ['archived', 'enrolled', 'lost'])->orderBy('crm_leads.id')->first();
+            }
+        }
+        if (! $lead) {
+            $made = $this->createLead($actor, ['company' => $c->uuid, 'branch' => $b->uuid, 'name' => $s['name'], 'phone' => $s['phone'], 'source' => $s['source'] ?? null, 'area' => $s['area'] ?? null,
+                'course' => $s['course'] ?? null, 'confirm_duplicate' => true, 'notes' => 'Created from an admission.']);
+            $lead = $made['lead'];
+        }
+        $this->need('crm.lead.edit', $c, $lead->branch_id);
+        $this->assertOpen($lead);
+
+        return DB::transaction(function () use ($actor, $lead, $s) {
+            $from = $lead->status;
+            $lead->forceFill(['status' => 'enrolled', 'conversion_ref' => $s['ref'], 'converted_at' => now()])->save();
+            DB::table('crm_status_history')->insert(['lead_id' => $lead->id, 'company_id' => $lead->company_id, 'from_status' => $from, 'to_status' => 'enrolled', 'reason' => 'Admission', 'actor_user_id' => $actor->id, 'created_at' => now()]);
+            $this->act($lead, 'enrolled', $actor, 'Admitted as a student ('.$s['code'].').', false, ['from' => $from, 'to' => 'enrolled']);
+            $this->log('crm.lead.enrolled', 'crm_lead', $lead->uuid, $lead->company_id, $lead->branch_id, ['student' => $s['code']]);
+
+            return $lead->refresh();
+        });
+    }
+
     /** Pipeline status (separate from priority). Enrolled needs a valid admission and is never set by hand. */
     public function setStatus(User $actor, CrmLead $lead, string $to, ?string $reason = null): CrmLead
     {

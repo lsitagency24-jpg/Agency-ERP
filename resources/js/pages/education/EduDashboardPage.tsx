@@ -14,7 +14,7 @@ type Count = { state: 'count'; value: number };
 type Pipe = { state: 'ok'; pipeline: Record<string, number>; ready_for_admission: number };
 type Work = { state: 'ok'; followups_today: number; followups_overdue: number; new_today: number; unassigned: number };
 type Dash = { data: {
-    cards: { students_total: Planned; admissions_today: Planned; leads_total: Planned | Count; leads_today: Planned | Count; collection_total: Money; due_total: Money };
+    cards: { students_total: Planned | Count; admissions_today: Planned | Count; leads_total: Planned | Count; leads_today: Planned | Count; collection_total: Money; due_total: Money };
     education: { courses_active: number; categories_active: number; batches_running: number; batches_planned: number; batches_upcoming: number };
     twelve_months: { month: string; collected: string; expenses: string }[];
     upcoming_payments: { id: string; number: string | null; due_date: string | null; outstanding: string }[];
