@@ -96,7 +96,7 @@ class CrmQuery
         $dir = str_starts_with($sort, '-') ? 'desc' : 'asc';
         $cols = ['created' => 'crm_leads.created_at', 'name' => 'crm_leads.name', 'priority' => 'crm_leads.priority', 'status' => 'crm_leads.status', 'activity' => 'crm_leads.last_activity_at', 'followup' => 'next_followup_at', 'number' => 'crm_leads.lead_no'];
 
-        return $q->orderBy($cols[$col] ?? 'crm_leads.created_at', $dir)->orderByDesc('crm_leads.id');
+        return $q->orderBy($cols[$col] ?? 'crm_leads.created_at', $dir)->orderBy('crm_leads.id', $dir);
     }
 
     public function filters(Builder $q, array $f): Builder
