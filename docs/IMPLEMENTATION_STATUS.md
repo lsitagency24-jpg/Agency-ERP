@@ -94,6 +94,10 @@ Implemented: design tokens, light/dark themes, typography scale, app shell (side
 Implemented and tested: delete for business types, companies, branches, users, departments, designations with in-use protection, audit and CEO-only permissions. **Deployment: not done**, awaiting owner approval.
 
 
+## Phase 10B - CRM engine for Life Support IT (step 1 backend, sandbox, not deployed)
+- Implemented and tested: sources, leads, office visitors, duplicate warning, assignment with history, pipeline and priority, follow-ups, timeline, overview metrics, `/api/v1/crm`, permissions and roles.
+- Planned (not built): screens and sidebar activation (Visitors and Follow-up, Marketing stay Planned), marketing campaigns and expense link, notifications, Education and CEO dashboard integration, CRM reports and CSV export, review workflow, duplicate merge, admission handoff UI.
+
 ## Phase 10A - Education workspace foundation (v0.10.0-step1, sandbox, not deployed)
 - Implemented: course categories (CRUD, archive, Bangla names), courses (fee in minor units, duration, branches, archive), class batches (branch isolated, instructor from staff, class days and time, capacity), education dashboard (real figures, unbuilt modules marked Planned), company workspace sidebar, CEO overview education block, audit logs.
 - Planned (not built): students, admission, attendance, exams and results, certificates, leads and follow-ups, marketing, complaints, tasks, assets, class routine, IT plans.

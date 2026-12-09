@@ -162,3 +162,10 @@ Recorded as **Proposed-and-implemented** where the owner prompt was silent; the 
 - Not claimed: MFA, verified backup/restore test and a MariaDB concurrency run for these paths; real financial posting is not declared ready.
 
 - Unresolved (needs owner): whether each company is a separate legal entity (`legal_entity_status` stays `unconfirmed`); inter-book transfer accounting; fiscal-year dates per company (user supplies them).
+
+## Phase 10B (CRM) decisions
+- A-P10B-1: the CRM is a reusable engine switched on per company through module `education_crm`; only Life Support IT is authorised (owner prompt LSIT-010B). Other sectors need separate instructions.
+- A-P10B-2: `crm.lead.view_assigned` lets staff enter the CRM and see leads assigned to or created by them; `crm.lead.view` shows every lead in the granted company or branch.
+- A-P10B-3: total leads = every lead that is not archived; pipeline groups (hot, warm, cool of open leads, enrolled, lost) add up to that total. Follow-up counts are records; `*_leads` counts are distinct leads.
+- A-P10B-4 (Unresolved): the Phase 07 approval workflow is not built. Marketing expenses will use the existing Phase 05 expense approval gate (BDT 3,000 manager limit) until Phase 07 exists.
+- A-P10B-5 (Unresolved): duplicate-lead merge is not built; duplicates are warned about, linked to the existing lead, or confirmed as separate people.

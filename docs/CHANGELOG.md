@@ -5,6 +5,14 @@ Versioning begins when the first application release exists (semantic versioning
 
 ## [Unreleased]
 
+### Phase 10B step 1 — CRM engine backend (sandbox, branch `phase-10b-crm`, NOT deployed, no screens yet)
+- Additive migration `2026_12_19_000001`: `crm_sources`, `crm_leads`, `crm_lead_courses`, `crm_visits`, `crm_followups`, `crm_activities`, `crm_assignments`, `crm_status_history`.
+- New company module `education_crm` (implemented); switched on once by `lsit:setup` only for `config('lsit.crm_authorised_companies')` = Life Support IT. Not in any template, so other companies are untouched.
+- API `/api/v1/crm` (options, overview, leads, visitors, sources, follow-ups). 14 `crm.*` permissions; roles Receptionist, Admission Officer, Customer Support Officer, Marketing Officer, Follow-up Officer added; managers get CRM rights.
+- Rules: phone normalised (8801XXXXXXXXX), duplicate warning with hidden-record count only, returning visitor linked to the existing lead (source kept), priority separate from status, Enrolled impossible without admission, follow-ups keep history on reschedule, overdue derived, Dhaka dates stored as UTC, one metric definition in `CrmQuery::metrics`.
+- Tests: `CrmTest` (14). Three old tests updated for the new module and roles.
+- Not built yet: screens, marketing, notifications, dashboards and CEO provider, reports, review workflow, duplicate merge.
+
 ### Mobile Point education workspace authorised and seeded (NOT deployed)
 - Owner authorised Mobile Point as the second education company (same engine as Life Support IT). Four editable starter categories are seeded for it (Mobile Servicing, Practical Training, Software and Flashing, Other Courses) by the idempotent `lsit:setup`.
 - No new tables, no code-path change. Dashboard, courses, batches and CEO overview already work per company. Admission, students, attendance, exams and certificates stay planned for both companies.

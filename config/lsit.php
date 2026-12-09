@@ -83,6 +83,7 @@ return [
         'devices' => ['Office Devices', 'অফিস ডিভাইস', false, 'planned', 18, 'common'],
         // Education
         'education' => ['Education Management', 'শিক্ষা ব্যবস্থাপনা', false, 'implemented', 10, 'education'],
+        'education_crm' => ['Education CRM', 'এডুকেশন সিআরএম', false, 'implemented', 11, 'education'],
         'students' => ['Students', 'শিক্ষার্থী', false, 'planned', 10, 'education'],
         'courses' => ['Courses', 'কোর্স', false, 'implemented', 10, 'education'],
         'batches' => ['Batches', 'ব্যাচ', false, 'implemented', 10, 'education'],
@@ -163,6 +164,9 @@ return [
             ]],
         ],
     ],
+
+    // Companies where the Education CRM (Phase 10B) is authorised by the owner. Applied once by lsit:setup; later toggles are never overridden.
+    'crm_authorised_companies' => ['LSIT-IT'],
 
     // Editable starting course categories, seeded only for the listed company codes and only while the company has none.
     // Mobile Point was authorised by the owner on 2026-12-10 (same education engine as Life Support IT).
@@ -278,6 +282,20 @@ return [
         'education.course.manage' => ['education', 'Create, edit and archive courses', true],
         'education.batch.view' => ['education', 'View class batches', false],
         'education.batch.manage' => ['education', 'Create, edit and archive class batches', false],
+        'crm.dashboard.view' => ['crm', 'View the CRM overview and work queue', false],
+        'crm.lead.view' => ['crm', 'View all leads in the granted company or branch', false],
+        'crm.lead.view_assigned' => ['crm', 'Enter the CRM; see leads assigned to or created by oneself', false],
+        'crm.lead.create' => ['crm', 'Create leads and record visitors', false],
+        'crm.lead.edit' => ['crm', 'Edit leads, record communication, change priority and status', false],
+        'crm.lead.archive' => ['crm', 'Archive and restore leads, resolve duplicates', false],
+        'crm.lead.assign' => ['crm', 'Assign and reassign leads to staff', false],
+        'crm.followup.manage' => ['crm', 'Schedule, complete, reschedule and cancel follow-ups', false],
+        'crm.source.manage' => ['crm', 'Create, edit and archive lead sources', false],
+        'crm.campaign.view' => ['crm', 'View marketing campaigns', false],
+        'crm.campaign.manage' => ['crm', 'Create and manage marketing campaigns', false],
+        'crm.report.view' => ['crm', 'View CRM reports and analytics', false],
+        'crm.report.export' => ['crm', 'Export CRM reports', true],
+        'crm.review.manage' => ['crm', 'Review staff CRM work (review, approve, return)', false],
         // Planned permissions: listed so the matrix is complete, but they cannot be granted until their module exists.
         'accounting.record.view' => ['accounting', 'View financial records', true, 'planned'],
         'accounting.income.record' => ['accounting', 'Record income', true, 'planned'],
@@ -324,6 +342,7 @@ return [
             'simple.entry.view', 'simple.entry.record', 'simple.entry.void', 'simple.category.manage', 'simple.account.manage', 'simple.entry.approve', 'simple.recurring.manage',
             'education.dashboard.view', 'education.category.view', 'education.category.manage', 'education.course.view', 'education.course.manage', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
+            'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'super_admin' => ['Super Admin', 'সুপার অ্যাডমিন', [
             'dashboard.admin.view',
@@ -344,6 +363,7 @@ return [
             'simple.entry.view', 'simple.entry.record', 'simple.entry.void', 'simple.category.manage', 'simple.account.manage', 'simple.entry.approve', 'simple.recurring.manage',
             'education.dashboard.view', 'education.category.view', 'education.category.manage', 'education.course.view', 'education.course.manage', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
+            'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'company_manager' => ['Company Manager', 'কোম্পানি ম্যানেজার', [
             'dashboard.manager.view', 'organization.company.view', 'organization.branch.view', 'identity.user.view',
@@ -352,12 +372,14 @@ return [
             'simple.entry.view', 'simple.entry.record', 'simple.entry.void', 'simple.category.manage', 'simple.account.manage', 'simple.recurring.manage',
             'education.dashboard.view', 'education.category.view', 'education.category.manage', 'education.course.view', 'education.course.manage', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
+            'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'branch_manager' => ['Branch Manager', 'শাখা ম্যানেজার', [
             'dashboard.manager.view', 'organization.company.view', 'organization.branch.view',
             'simple.entry.view', 'simple.entry.record',
             'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view', 'education.batch.manage',
             'finance.party.manage', 'finance.invoice.manage', 'finance.payment.record',
+            'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.campaign.view', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'accountant' => ['Accountant', 'হিসাবরক্ষক', [
             'dashboard.employee.view', 'organization.company.view', 'organization.branch.view',
@@ -369,6 +391,26 @@ return [
         'hr_manager' => ['HR Manager', 'এইচআর ম্যানেজার', [
             'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'identity.user.view',
             'workforce.employee.view', 'workforce.employee.manage', 'workforce.department.manage', 'workforce.designation.manage', 'workforce.employment.view',
+        ]],
+        'receptionist' => ['Receptionist', 'রিসেপশনিস্ট', [
+            'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
+            'crm.lead.view_assigned', 'crm.lead.view', 'crm.lead.create', 'crm.dashboard.view', 'crm.followup.manage',
+        ]],
+        'admission_officer' => ['Admission Officer', 'ভর্তি কর্মকর্তা', [
+            'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
+            'crm.lead.view_assigned', 'crm.lead.view', 'crm.lead.create', 'crm.lead.edit', 'crm.followup.manage', 'crm.dashboard.view', 'crm.report.view',
+        ]],
+        'customer_support' => ['Customer Support Officer', 'কাস্টমার সাপোর্ট কর্মকর্তা', [
+            'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
+            'crm.lead.view_assigned', 'crm.lead.view', 'crm.lead.create', 'crm.lead.edit', 'crm.followup.manage', 'crm.dashboard.view',
+        ]],
+        'marketing_officer' => ['Marketing Officer', 'মার্কেটিং কর্মকর্তা', [
+            'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
+            'crm.lead.view_assigned', 'crm.lead.view', 'crm.lead.create', 'crm.dashboard.view', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view',
+        ]],
+        'followup_officer' => ['Follow-up Officer', 'ফলো-আপ কর্মকর্তা', [
+            'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
+            'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.followup.manage', 'crm.dashboard.view',
         ]],
         'employee' => ['Employee', 'কর্মচারী', [
             'dashboard.employee.view', 'organization.company.view', 'organization.branch.view',
