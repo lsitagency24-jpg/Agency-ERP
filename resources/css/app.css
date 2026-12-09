@@ -404,3 +404,7 @@ main:has(> .ceo-glass), main:has(.ceo-glass) {
 @media (min-width: 1024px) {
     .sb-glass { margin: 12px 0 12px 12px; height: calc(100vh - 24px); top: 12px; border-radius: 26px; }
 }
+
+/* CRM summary cards (coloured top edge, big number, soft round mark) */
+.kpi-card { position: relative; overflow: hidden; min-height: 84px; padding: 0.9rem 1rem; border: 1px solid var(--border); border-top: 3px solid var(--tone); border-radius: 0.75rem; background: var(--surface); }
+.kpi-card::after { content: ''; position: absolute; right: -14px; top: -14px; width: 64px; height: 64px; border-radius: 9999px; background: var(--tone-soft); }

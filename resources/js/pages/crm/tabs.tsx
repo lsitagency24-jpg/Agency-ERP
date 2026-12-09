@@ -18,9 +18,25 @@ type Metrics = {
 };
 type Ov = { data: Metrics; sources: (Src & { leads: number })[] };
 
-function Kpi({ label, value, to, testId }: { label: string; value: number | string; to?: string; testId: string }) {
-    const body = (<><p className="text-xs text-muted">{label}</p><p className="mt-1 text-xl font-semibold tnum" data-testid={testId}>{value}</p></>);
-    return <Card className="min-h-[76px]">{to ? <Link to={to} className="block hover:underline">{body}</Link> : body}</Card>;
+type Tone = 'success' | 'danger' | 'warning' | 'info' | 'primary';
+
+/** Summary card: coloured top edge, big coloured number, soft round mark (same look as the owner's reference). */
+function Kpi({ label, value, to, testId, tone = 'primary', color }: { label: string; value: number | string; to?: string; testId: string; tone?: Tone; color?: string }) {
+    const body = (<><p className="tnum text-2xl font-bold" style={{ color: 'var(--tone)' }} data-testid={testId}>{value}</p><p className="mt-1 text-xs text-muted">{label}</p></>);
+    return (
+        <div className="kpi-card" style={{ ['--tone' as string]: color ?? (tone === 'primary' ? 'var(--primary)' : `var(--${tone}-fg)`), ['--tone-soft' as string]: color ? `color-mix(in srgb, ${color} 14%, transparent)` : `var(--${tone}-soft, var(--primary-soft))` }}>
+            {to ? <Link to={to} className="relative z-10 block hover:underline">{body}</Link> : <div className="relative z-10">{body}</div>}
+        </div>
+    );
+}
+
+function Section({ title, children, testId }: { title: string; children: React.ReactNode; testId?: string }) {
+    return (
+        <section data-testid={testId}>
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="inline-block h-4 w-1 rounded-full bg-[var(--danger)]" aria-hidden="true" />{title}</h3>
+            {children}
+        </section>
+    );
 }
 
 export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: string, extra?: Record<string, string>) => void }) {
@@ -31,41 +47,50 @@ export function OverviewTab({ company, go }: { company: CrmCompany; go: (tab: st
     const m = ov.data?.data;
     if (!m) return <Card><p className="text-sm text-muted">{t('common.loading')}</p></Card>;
     const L = (v: string) => `/education/crm?tab=leads&view=${v}`;
-    const max = Math.max(1, ...ov.data!.sources.map((s) => s.leads));
     return (
         <div className="space-y-4" data-testid="crm-overview">
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t('crm.ov.mine')}</label>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Kpi label={t('crm.kpi.total')} value={m.total} to={L('all')} testId="kpi-total" />
-                <Kpi label={t('crm.kpi.new')} value={m.new} to={L('new')} testId="kpi-new" />
-                <Kpi label={t('crm.kpi.today')} value={m.today} testId="kpi-today" />
-                <Kpi label={t('crm.kpi.active')} value={m.active} testId="kpi-active" />
-                <Kpi label={t('crm.kpi.hot')} value={m.hot} testId="kpi-hot" />
-                <Kpi label={t('crm.kpi.warm')} value={m.warm} testId="kpi-warm" />
-                <Kpi label={t('crm.kpi.cool')} value={m.cool} testId="kpi-cool" />
-                <Kpi label={t('crm.kpi.unassigned')} value={m.unassigned} to={L('unassigned')} testId="kpi-unassigned" />
-                <Kpi label={t('crm.kpi.fuToday')} value={m.followups_today} to="/education/crm?tab=followups&view=today" testId="kpi-fu-today" />
-                <Kpi label={t('crm.kpi.fuUpcoming')} value={m.followups_upcoming} to="/education/crm?tab=followups&view=upcoming" testId="kpi-fu-upcoming" />
-                <Kpi label={t('crm.kpi.fuOverdue')} value={m.followups_overdue} to="/education/crm?tab=followups&view=overdue" testId="kpi-fu-overdue" />
-                <Kpi label={t('crm.kpi.fuOverdueLeads')} value={m.followups_overdue_leads} to={L('overdue')} testId="kpi-fu-overdue-leads" />
-                <Kpi label={t('crm.kpi.ready')} value={m.ready_for_admission} to={L('ready')} testId="kpi-ready" />
-                <Kpi label={t('crm.kpi.enrolled')} value={m.enrolled} to={L('converted')} testId="kpi-enrolled" />
-                <Kpi label={t('crm.kpi.lost')} value={m.lost} to={L('lost')} testId="kpi-lost" />
-                <Kpi label={t('crm.kpi.rate')} value={m.conversion_rate === null ? '—' : `${m.conversion_rate}%`} testId="kpi-rate" />
-            </div>
+            <Section title={t('crm.ov.summary')}>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <Kpi tone="success" label={t('crm.kpi.total')} value={m.total} to={L('all')} testId="kpi-total" />
+                    <Kpi tone="danger" label={t('crm.kpi.new')} value={m.new} to={L('new')} testId="kpi-new" />
+                    <Kpi tone="info" label={t('crm.kpi.today')} value={m.today} testId="kpi-today" />
+                    <Kpi tone="warning" label={t('crm.kpi.active')} value={m.active} testId="kpi-active" />
+                    <Kpi tone="danger" label={t('crm.kpi.unassigned')} value={m.unassigned} to={L('unassigned')} testId="kpi-unassigned" />
+                </div>
+            </Section>
+            <Section title={t('crm.ov.priority')}>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <Kpi tone="danger" label={t('crm.kpi.hot')} value={m.hot} testId="kpi-hot" />
+                    <Kpi tone="warning" label={t('crm.kpi.warm')} value={m.warm} testId="kpi-warm" />
+                    <Kpi tone="info" label={t('crm.kpi.cool')} value={m.cool} testId="kpi-cool" />
+                    <Kpi tone="success" label={t('crm.kpi.rate')} value={m.conversion_rate === null ? '—' : `${m.conversion_rate}%`} testId="kpi-rate" />
+                </div>
+            </Section>
+            <Section title={t('crm.ov.followups')}>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <Kpi tone="warning" label={t('crm.kpi.fuToday')} value={m.followups_today} to="/education/crm?tab=followups&view=today" testId="kpi-fu-today" />
+                    <Kpi tone="info" label={t('crm.kpi.fuUpcoming')} value={m.followups_upcoming} to="/education/crm?tab=followups&view=upcoming" testId="kpi-fu-upcoming" />
+                    <Kpi tone="danger" label={t('crm.kpi.fuOverdue')} value={m.followups_overdue} to="/education/crm?tab=followups&view=overdue" testId="kpi-fu-overdue" />
+                    <Kpi tone="danger" label={t('crm.kpi.fuOverdueLeads')} value={m.followups_overdue_leads} to={L('overdue')} testId="kpi-fu-overdue-leads" />
+                </div>
+            </Section>
+            <Section title={t('crm.ov.outcome')}>
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <Kpi tone="primary" label={t('crm.kpi.ready')} value={m.ready_for_admission} to={L('ready')} testId="kpi-ready" />
+                    <Kpi tone="success" label={t('crm.kpi.enrolled')} value={m.enrolled} to={L('converted')} testId="kpi-enrolled" />
+                    <Kpi tone="danger" label={t('crm.kpi.lost')} value={m.lost} to={L('lost')} testId="kpi-lost" />
+                </div>
+            </Section>
             <p className="text-xs text-muted">{t('crm.ov.note')} {m.conversion_rate === null && t('crm.kpi.rateNone')}</p>
-            <Card title={t('crm.ov.sources')}>
-                {ov.data!.sources.length === 0 ? <p className="text-sm text-muted">{t('crm.none')}</p> : (
-                    <ul className="space-y-2" data-testid="crm-sources-chart">{ov.data!.sources.map((s) => (
-                        <li key={s.id} className="text-sm">
-                            <button type="button" className="flex w-full items-center gap-2 text-left hover:underline" onClick={() => go('leads', { source: s.id })}>
-                                <span className="w-44 shrink-0 truncate">{nm(s, locale)}</span>
-                                <span className="h-3 rounded" style={{ width: `${Math.max(4, (s.leads / max) * 60)}%`, background: s.color ?? '#6945d8' }} />
-                                <span className="tnum font-medium">{s.leads}</span>
-                            </button>
-                        </li>))}
-                    </ul>)}
-            </Card>
+            <Section title={t('crm.ov.sources')} testId="crm-sources-chart">
+                {ov.data!.sources.length === 0 ? <Card><p className="text-sm text-muted">{t('crm.none')}</p></Card> : (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">{ov.data!.sources.map((s) => (
+                        <button key={s.id} type="button" className="text-left" onClick={() => go('leads', { source: s.id })}>
+                            <Kpi label={nm(s, locale)} value={s.leads} testId={`src-${s.id}`} color={s.color ?? '#4f46e5'} />
+                        </button>))}
+                    </div>)}
+            </Section>
         </div>
     );
 }
