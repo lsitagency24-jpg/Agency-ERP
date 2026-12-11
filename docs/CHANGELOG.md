@@ -216,3 +216,6 @@ Not done by design: accounting, expense workflow, payroll, attendance, 2FA, emai
 
 ## Unreleased - admission without batch, coloured sections
 - Students can be admitted with no batch and given one later: new "Give batch" box on the student profile, "Waiting for batch" filter and badge in the students list (`GET /education/students?no_batch=1`). Empty-batch message explains this. Admission form sections each have one soft colour. No database change.
+
+## Unreleased - batch list and course completed fixes
+- Admission/profile: the batch payload now sends class days as a list (it crashed the admission form once a batch was picked) and the branch name; batches of the course in OTHER branches are listed disabled under a heading so it is clear why the branch has none. Profile header gets "Mark course completed" / "Mark running again" buttons. A status-only, batch-only or payment-date-only update no longer re-validates old stored values (could block saving). No database change.

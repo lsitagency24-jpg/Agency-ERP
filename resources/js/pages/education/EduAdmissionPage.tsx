@@ -11,7 +11,7 @@ import { apiFail, CompanyPicker, nm, useEduScope, type Ref } from './kit';
 import { PhotoPicker } from './studentKit';
 
 type Opts = { data: { crm: boolean; sources: Ref[]; leads: { id: string; lead_no: string; name: string; phone: string; source_id: string | null; address: string | null }[];
-    accounts: { id: string; name: string; name_bn: string | null; type: string; branch_id: string | null }[]; batches: (Ref & { course_id: string; branch_id: string; start_date: string | null; class_days: string[] | null; time_start: string | null; time_end: string | null })[]; courses_fee: Record<string, string> } };
+    accounts: { id: string; name: string; name_bn: string | null; type: string; branch_id: string | null }[]; batches: (Ref & { course_id: string; branch_id: string; branch_name?: string; start_date: string | null; class_days: string[] | null; time_start: string | null; time_end: string | null })[]; courses_fee: Record<string, string> } };
 const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other'];
 const money = (s: string) => Math.round(parseFloat(s || '0') * 100) || 0;
 const fmt = (m: number) => (m / 100).toFixed(2);
@@ -46,6 +46,7 @@ export default function EduAdmissionPage() {
     const branch = v.branch || co?.branches[0]?.id || '';
     const courses = co?.courses ?? [];
     const batches = useMemo(() => (d?.batches ?? []).filter((b) => b.course_id === v.course && b.branch_id === branch), [d, v.course, branch]);
+    const otherBatches = useMemo(() => (d?.batches ?? []).filter((b) => b.course_id === v.course && b.branch_id !== branch), [d, v.course, branch]);
     const picked = batches.find((b) => b.id === v.batch);
     const accounts = useMemo(() => (d?.accounts ?? []).filter((a) => !a.branch_id || a.branch_id === branch), [d, branch]);
     const fee = v.fee !== '' ? v.fee : (v.course && d?.courses_fee[v.course]) || '0';
@@ -91,7 +92,7 @@ export default function EduAdmissionPage() {
                         <Field label={t('adm.studentId')} id="a-id" hint={t('adm.idHint')}><TextInput id="a-id" placeholder="Auto" value={v.student_code} onChange={(e) => set('student_code', e.target.value)} data-testid="adm-code" /></Field>
                         <div />
                         <Field label={t('adm.course')} id="a-c"><SelectInput id="a-c" required value={v.course} onChange={(e) => pickCourse(e.target.value)} data-testid="adm-course"><option value="">{t('adm.pickCourse')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
-                        <Field label={t('adm.batch')} id="a-cb" hint={!v.course ? t('adm.pickCourseFirst') : batches.length === 0 ? t('adm.noBatchForCourse') : t('adm.batchLaterHint')}><SelectInput id="a-cb" disabled={!v.course} value={v.batch} onChange={(e) => set('batch', e.target.value)} data-testid="adm-batch"><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
+                        <Field label={t('adm.batch')} id="a-cb" hint={!v.course ? t('adm.pickCourseFirst') : batches.length === 0 ? t('adm.noBatchForCourse') : t('adm.batchLaterHint')}><SelectInput id="a-cb" disabled={!v.course} value={v.batch} onChange={(e) => set('batch', e.target.value)} data-testid="adm-batch"><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}{otherBatches.length > 0 && <optgroup label={t('adm.otherBranchBatches')}>{otherBatches.map((b) => <option key={b.id} value={b.id} disabled>{nm(b, locale)} — {b.branch_name}</option>)}</optgroup>}</SelectInput></Field>
                         <Field label={t('adm.classStart')} id="a-cs" hint={t('adm.classStartHint')}><TextInput id="a-cs" type="date" readOnly value={picked?.start_date ?? ''} data-testid="adm-class-start" /></Field>
                         {picked && (picked.class_days?.length || picked.time_start) ? <p className="col-span-full text-xs text-muted" data-testid="adm-class-info">{t('adm.classDays')}: {(picked.class_days ?? []).map((x) => L(`edu.day.${x}`)).join(', ')}{picked.time_start ? ` · ${picked.time_start}–${picked.time_end ?? ''}` : ''}</p> : null}
                     </div>

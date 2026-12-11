@@ -12,7 +12,7 @@ import { StudentExams } from './StudentExams';
 import { StudentCertificates } from './StudentCertificates';
 import { PhotoPicker, photoUrl, type StudentDetail } from './studentKit';
 
-type Opts = { data: { accounts: { id: string; name: string; name_bn: string | null; branch_id: string | null }[]; batches: { start_date?: string | null; id: string; name: string; name_bn: string | null; course_id: string; branch_id: string }[] } };
+type Opts = { data: { accounts: { id: string; name: string; name_bn: string | null; branch_id: string | null }[]; batches: { start_date?: string | null; branch_name?: string; id: string; name: string; name_bn: string | null; course_id: string; branch_id: string }[] } };
 const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other'];
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
@@ -38,6 +38,12 @@ export default function EduStudentProfilePage() {
     const accounts = (opts.data?.data.accounts ?? []).filter((a) => !a.branch_id || a.branch_id === s.branch?.id);
     const batches = (opts.data?.data.batches ?? []).filter((b) => b.course_id === s.course?.id && b.branch_id === s.branch?.id);
 
+    const otherBatches = (opts.data?.data.batches ?? []).filter((b) => b.course_id === s.course?.id && b.branch_id !== s.branch?.id);
+    const setStatus = async (to: 'completed' | 'active') => {
+        if (!window.confirm(t(to === 'completed' ? 'stu.confirmComplete' : 'stu.confirmReopen'))) return;
+        setBusy(true); setErr('');
+        try { const f = new FormData(); f.append('status', to); await api('POST', `/education/students/${s.id}`, f); toast('success', t('stu.saved')); st.reload(); } catch (x) { setErr(apiFail(x, t('edu.failed'))); toast('error', apiFail(x, t('edu.failed'))); } finally { setBusy(false); }
+    };
     const giveBatch = async () => {
         if (!pickBatch) return; setBusy(true); setErr('');
         try { const f = new FormData(); f.append('batch', pickBatch); await api('POST', `/education/students/${s.id}`, f); toast('success', t('stu.saved')); setPickBatch(''); st.reload(); } catch (x) { setErr(apiFail(x, t('edu.failed'))); } finally { setBusy(false); }
@@ -61,14 +67,14 @@ export default function EduStudentProfilePage() {
         <div className="mx-auto max-w-4xl space-y-4" data-testid="student-profile">
             <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
                 <Link to="/education/students" className="text-sm text-link hover:underline">← {t('stu.back')}</Link>
-                <div className="flex gap-2"><Button variant="secondary" onClick={() => window.print()}>{t('stu.print')}</Button><Button variant="secondary" onClick={openEdit} data-testid="stu-edit">{t('stu.edit')}</Button>{due && <Button onClick={() => { setErr(''); setPay({ amount: '', paid_on: today(), account_id: '', payment_method: 'cash', note: '' }); }} data-testid="stu-collect">{t('stu.collect')}</Button>}</div>
+                <div className="flex gap-2"><Button variant="secondary" onClick={() => window.print()}>{t('stu.print')}</Button><Button variant="secondary" onClick={openEdit} data-testid="stu-edit">{t('stu.edit')}</Button>{s.status === 'active' && <Button variant="secondary" loading={busy} onClick={() => setStatus('completed')} data-testid="stu-complete">{t('stu.a.complete')}</Button>}{s.status === 'completed' && <Button variant="secondary" loading={busy} onClick={() => setStatus('active')} data-testid="stu-reopen">{t('stu.a.reopen')}</Button>}{due && <Button onClick={() => { setErr(''); setPay({ amount: '', paid_on: today(), account_id: '', payment_method: 'cash', note: '' }); }} data-testid="stu-collect">{t('stu.collect')}</Button>}</div>
             </div>
 
             {!s.batch && s.status === 'active' && (
                 <Card className="border-l-4 !border-l-amber-500 bg-amber-500/5 print:hidden" data-testid="stu-nobatch-banner">
                     <p className="mb-2 text-sm font-medium">{t('stu.noBatchNote')}</p>
                     <div className="flex flex-wrap items-center gap-2">
-                        <SelectInput value={pickBatch} onChange={(x) => setPickBatch(x.target.value)} className="max-w-xs" data-testid="stu-give-batch-select"><option value="">{batches.length ? t('adm.noBatch') : t('adm.noBatchForCourse')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}{b.start_date ? ` · ${b.start_date}` : ''}</option>)}</SelectInput>
+                        <SelectInput value={pickBatch} onChange={(x) => setPickBatch(x.target.value)} className="max-w-xs" data-testid="stu-give-batch-select"><option value="">{batches.length ? t('adm.noBatch') : t('adm.noBatchForCourse')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}{b.start_date ? ` · ${b.start_date}` : ''}</option>)}{otherBatches.length > 0 && <optgroup label={t('adm.otherBranchBatches')}>{otherBatches.map((b) => <option key={b.id} value={b.id} disabled>{nm(b, locale)} — {b.branch_name}</option>)}</optgroup>}</SelectInput>
                         <Button onClick={giveBatch} disabled={!pickBatch} loading={busy} data-testid="stu-give-batch">{t('stu.a.giveBatch')}</Button>
                     </div>
                     {err && <p role="alert" className="mt-2 text-sm text-danger-fg">{err}</p>}
@@ -129,7 +135,7 @@ export default function EduStudentProfilePage() {
                         <Field key={k} label={L(l)} id={`e-${k}`}><TextInput id={`e-${k}`} value={edit[k]} onChange={(x) => e(k, x.target.value)} /></Field>))}
                     <Field label={t('adm.dob')} id="e-dob"><TextInput id="e-dob" type="date" max={today()} value={edit.date_of_birth} onChange={(x) => e('date_of_birth', x.target.value)} /></Field>
                     <Field label={t('adm.address')} id="e-ad"><TextArea id="e-ad" rows={2} value={edit.address} onChange={(x) => e('address', x.target.value)} /></Field>
-                    <Field label={t('adm.batch')} id="e-b"><SelectInput id="e-b" value={edit.batch} onChange={(x) => e('batch', x.target.value)}><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
+                    <Field label={t('adm.batch')} id="e-b"><SelectInput id="e-b" value={edit.batch} onChange={(x) => e('batch', x.target.value)}><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}{otherBatches.length > 0 && <optgroup label={t('adm.otherBranchBatches')}>{otherBatches.map((b) => <option key={b.id} value={b.id} disabled>{nm(b, locale)} — {b.branch_name}</option>)}</optgroup>}</SelectInput></Field>
                     <Field label={t('adm.next')} id="e-n"><TextInput id="e-n" type="date" value={edit.next_payment_date} onChange={(x) => e('next_payment_date', x.target.value)} /></Field>
                     <Field label={t('stu.statusL')} id="e-s"><SelectInput id="e-s" value={edit.status} onChange={(x) => e('status', x.target.value)}>{['active', 'completed', 'dropped'].map((x) => <option key={x} value={x}>{L(`stu.status.${x}`)}</option>)}</SelectInput></Field>
                     {err && <p role="alert" className="text-sm text-danger-fg">{err}</p>}
