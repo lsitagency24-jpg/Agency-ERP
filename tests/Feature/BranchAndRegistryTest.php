@@ -204,7 +204,7 @@ class BranchAndRegistryTest extends TestCase
             $this->assertSame('planned', $rows->firstWhere('key', $k)['status'], $k);
         }
         // Phase 04: accounting is real; Phase 10A adds education, courses, batches. Every other non-core module is still planned.
-        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting', 'finance', 'education', 'courses', 'batches', 'education_crm', 'students', 'admissions', 'student_attendance'], $rows->where('status', 'implemented')->pluck('key')->all());
+        $this->assertEqualsCanonicalizing(['dashboard', 'organization', 'access', 'audit', 'settings', 'accounting', 'finance', 'education', 'courses', 'batches', 'education_crm', 'students', 'admissions', 'student_attendance', 'examinations'], $rows->where('status', 'implemented')->pluck('key')->all());
         $this->assertSame('implemented', $rows->firstWhere('key', 'finance')['status']);
     }
 

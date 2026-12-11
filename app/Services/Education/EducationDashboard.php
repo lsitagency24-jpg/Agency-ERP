@@ -23,7 +23,7 @@ use Carbon\CarbonImmutable;
  */
 class EducationDashboard
 {
-    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing, private CrmQuery $crmQuery, private CrmService $crm, private AccessService $access, private AttendanceService $attendance) {}
+    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing, private CrmQuery $crmQuery, private CrmService $crm, private AccessService $access, private AttendanceService $attendance, private ExamInsights $exams) {}
 
     /** Real CRM figures (CrmQuery definition) when the CRM is on for the company and the user may enter it; null otherwise (cards stay Planned, never zero). */
     private function crmBlock(Company $c, ?Branch $branch): ?array
@@ -99,6 +99,7 @@ class EducationDashboard
             'todays_work' => $crm ? ['state' => 'ok', 'followups_today' => $crm['metrics']['followups_today'], 'followups_overdue' => $crm['metrics']['followups_overdue'], 'new_today' => $crm['metrics']['today'], 'unassigned' => $crm['metrics']['unassigned']] : $planned,
             'crm' => $crm ? ['can' => $crm['can']] : null,
             'attendance' => $this->attendance->visibleTo($c) ? ['state' => 'ok'] + $this->attendance->dashboard($c, $branch) + ['can_take' => $this->attendance->options($c)['can']['take']] : ['state' => 'planned'],
+            'exams' => $this->exams->dashboardBlock($c, $branch) ?? ['state' => 'planned'],
             'branches' => $branches,
             'money_scope' => 'company_wide',
         ];
