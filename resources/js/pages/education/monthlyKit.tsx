@@ -97,8 +97,6 @@ export function liveRows(d: Detail, edits: Edits): Record<string, Row[]> {
     return out;
 }
 
-/** Width of an input, sized to what goes in it (not stretched to the page). */
-const WIDTH: Record<string, string> = { integer: '!w-24', decimal: '!w-24', percentage: '!w-24', currency: '!w-32', date: '!w-40', dropdown: '!w-44', text: '!w-56', long_text: '!w-72', staff: '!w-48', course: '!w-48' };
 const showNum = (col: Col, sec: Sec, v: Cell | undefined) => {
     if (v === null || v === undefined || v === '') return '—';
     const ty = shape(sec, col);
@@ -116,41 +114,40 @@ export function ReportGrid({ d, edits, onEdit, editable, canRows, onAdd, onRemov
                 const rows = live[s.key] ?? [];
                 const orig = d.data[s.key]?.rows ?? [];
                 return (
-                    <section key={s.key} className="w-full max-w-4xl overflow-hidden rounded-lg border border-border" data-testid={`rep-sec-${s.key}`}>
-                        <h3 className="px-3 py-2 text-sm font-semibold text-white" style={{ background: s.color }}>{i + 1}. {lbl(s, locale)}</h3>
-                        <div className="overflow-x-auto"><table className="w-full text-sm">
-                            <thead><tr className="text-left text-muted">{s.columns.map((c) => <th key={c.key} className="whitespace-nowrap px-2 py-1 font-medium">{lbl(c, locale)}{c.required && <span className="text-danger"> *</span>}</th>)}{editable && canRows && s.allow_add_rows && <th />}</tr></thead>
+                    <section key={s.key} className="w-full max-w-4xl" data-testid={`rep-sec-${s.key}`}>
+                        <h3 className="rounded-t-md px-3 py-2 text-sm font-bold" style={{ color: s.color, background: `${s.color}1f` }}>{i + 1}. {lbl(s, locale)}</h3>
+                        <div className="overflow-x-auto"><table className="w-full border-collapse border border-slate-400 bg-white text-sm text-slate-900">
+                            <thead><tr className="text-left text-white" style={{ background: s.color }}>{s.columns.map((c) => <th key={c.key} className={`whitespace-nowrap border border-slate-400 px-2 py-1.5 font-semibold ${NUMERIC.includes(c.type) ? 'text-right' : ''}`}>{lbl(c, locale)}{c.required && <span className="text-danger"> *</span>}</th>)}{editable && canRows && s.allow_add_rows && <th />}</tr></thead>
                             <tbody>
                                 {rows.length === 0 && <tr><td colSpan={s.columns.length + 1} className="px-2 py-2 text-muted">{t('rep.noRows')}</td></tr>}
                                 {rows.map((row, ri) => (
-                                    <tr key={row.key} className={`border-t border-border ${row.kind === 'total' ? 'bg-slate-100 font-semibold' : ''}`}>
+                                    <tr key={row.key} className={row.kind === 'total' ? 'bg-slate-100 font-semibold' : ''}>
                                         {s.columns.map((c) => {
                                             const p = path(s.key, row.key, c.key);
                                             const src = d.sources[p];
                                             const val = row.cells[c.key];
                                             const isLabel = c.role === 'label' && !row.custom;
                                             const canType = editable && c.type !== 'calculated' && row.kind !== 'total' && !isLabel;
-                                            if (isLabel) return <td key={c.key} className="whitespace-nowrap px-2 py-1">{lbl(row, locale)}</td>;
-                                            if (!canType) return <td key={c.key} className="whitespace-nowrap px-2 py-1 text-right tabular-nums" data-testid={`cell-${p}`}>{NUMERIC.includes(c.type) ? showNum(c, s, val) : (val ?? '—')}
+                                            if (isLabel) return <td key={c.key} className="whitespace-nowrap border border-slate-300 px-2 py-1.5">{lbl(row, locale)}</td>;
+                                            if (!canType) return <td key={c.key} className="whitespace-nowrap border border-slate-300 px-2 py-1.5 text-right tabular-nums" data-testid={`cell-${p}`}>{NUMERIC.includes(c.type) ? showNum(c, s, val) : (val ?? '—')}
                                                 {src && src !== 'manual' && row.kind !== 'total' && <span className="ml-1 text-xs font-normal text-muted">{t(k(SRC[src] ?? 'rep.src.manual'))}</span>}</td>;
                                             const cur = p in edits ? edits[p] : shown(c, orig[ri]?.cells[c.key]);
                                             const set = (v: string) => onEdit?.(p, v);
-                                            const w = WIDTH[c.type] ?? 'w-40';
                                             const num = ['integer', 'currency', 'decimal', 'percentage'].includes(c.type);
-                                            const cls = `${w} !h-8 !px-2 ${num ? 'text-right tabular-nums' : ''}`;
+                                            const cls = `min-w-0 flex-1 !h-9 !rounded-none !border-0 !bg-transparent !px-2 !shadow-none focus:!bg-indigo-50 ${num ? 'text-right tabular-nums' : ''}`;
                                             return (
-                                                <td key={c.key} className="px-2 py-1 align-middle">
-                                                    <div className={`flex items-center gap-2`}>
+                                                <td key={c.key} className="border border-slate-300 p-0 align-middle">
+                                                    <div className="flex items-center">
                                                         {c.type === 'dropdown' ? <SelectInput className={cls} aria-label={lbl(c, locale)} value={cur} onChange={(e) => set(e.target.value)}><option value="" />{(c.options ?? []).map((o) => <option key={o}>{o}</option>)}</SelectInput>
-                                                            : c.type === 'long_text' ? <TextArea className={`${w} !min-h-12`} aria-label={lbl(c, locale)} rows={2} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />
+                                                            : c.type === 'long_text' ? <TextArea className="min-w-0 flex-1 !min-h-12 !rounded-none !border-0 !bg-transparent !shadow-none" aria-label={lbl(c, locale)} rows={2} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />
                                                                 : <TextInput className={cls} aria-label={lbl(c, locale)} type={c.type === 'date' ? 'date' : 'text'} inputMode={num ? 'decimal' : undefined} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />}
-                                                        {src === 'system' && !(p in edits) && <span className="whitespace-nowrap text-xs text-muted">{t('rep.src.system')}</span>}
-                                                        {src === 'unavailable' && val == null && !(p in edits) && <span className="whitespace-nowrap text-xs text-warning">{t('rep.src.unavailable')}</span>}
+                                                        {src === 'system' && !(p in edits) && <span className="whitespace-nowrap pr-2 text-[11px] text-slate-500">{t('rep.src.system')}</span>}
+                                                        {src === 'unavailable' && val == null && !(p in edits) && <span className="whitespace-nowrap pr-2 text-[11px] text-warning">{t('rep.src.unavailable')}</span>}
                                                     </div>
                                                 </td>
                                             );
                                         })}
-                                        {editable && canRows && s.allow_add_rows && <td className="px-2">{row.kind !== 'total' && <Button variant="secondary" onClick={() => onRemove?.(s.key, row.key)} aria-label={t('rep.removeRow')}>×</Button>}</td>}
+                                        {editable && canRows && s.allow_add_rows && <td className="border border-slate-300 px-1 text-center">{row.kind !== 'total' && <Button variant="secondary" onClick={() => onRemove?.(s.key, row.key)} aria-label={t('rep.removeRow')}>×</Button>}</td>}
                                     </tr>
                                 ))}
                             </tbody>
