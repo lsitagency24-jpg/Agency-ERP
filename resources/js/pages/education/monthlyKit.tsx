@@ -3,7 +3,7 @@ import { basePath } from '@/lib/api';
 import type { MessageKey } from '@/i18n';
 import { useApp } from '@/state/AppContext';
 
-export type Col = { key: string; title_bn: string; title_en: string; type: string; required?: boolean; options?: string[]; role?: string };
+export type Col = { key: string; title_bn: string; title_en: string; type: string; required?: boolean; options?: string[]; role?: string; calc?: { op: 'add' | 'sub'; cols: string[] } };
 export type Sec = { key: string; title_bn: string; title_en: string; color: string; columns: Col[]; allow_add_rows?: boolean };
 export type Row = { key: string; custom?: boolean; label_bn: string; label_en: string; kind: string | null; cells: Record<string, string | number | null>; ref?: string | null };
 export type Decl = { key: string; text_bn: string; text_en: string };
@@ -51,41 +51,100 @@ export function opsFrom(d: Detail, edits: Edits, override: boolean): Op[] {
 
 const SRC: Record<string, string> = { system: 'rep.src.system', manual: 'rep.src.manual', ceo: 'rep.src.ceo', unavailable: 'rep.src.unavailable' };
 
+const NUMERIC = ['integer', 'decimal', 'currency', 'percentage', 'calculated'];
+type Cell = string | number | null;
+
+/** What a calculated column looks like on screen: money if it is built from money columns, otherwise a plain number. */
+function shape(sec: Sec, col: Col, depth = 0): string {
+    if (col.type !== 'calculated' || !col.calc || depth > 5) return col.type;
+    const first = sec.columns.find((x) => x.key === col.calc!.cols[0]);
+    return first ? shape(sec, first, depth + 1) : 'integer';
+}
+const fmtNum = (v: number, type: string): number | string => ((type === 'integer' || type === 'currency' || type === 'calculated') && Math.floor(v) === v ? v : Math.round(v * 100) / 100);
+const toNum = (v: Cell | undefined): number | null => { if (v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
+
+/** Same arithmetic as the server (ReportTemplates::calc), run on what is typed right now so totals update instantly. The server stays the judge on save. */
+export function liveRows(d: Detail, edits: Edits): Record<string, Row[]> {
+    const out: Record<string, Row[]> = {};
+    for (const sec of d.structure.sections) {
+        const rows: Row[] = (d.data[sec.key]?.rows ?? []).map((r) => ({ ...r, cells: { ...r.cells } }));
+        for (const r of rows) {
+            for (const c of sec.columns) {
+                const p = path(sec.key, r.key, c.key);
+                if (p in edits && c.type !== 'calculated') {
+                    const api = toApi(c, edits[p]);
+                    r.cells[c.key] = api === null ? null : NUMERIC.includes(c.type) ? toNum(api) : api;
+                }
+            }
+            for (const c of sec.columns) {
+                if (c.type !== 'calculated' || !c.calc) continue;
+                const vals = c.calc.cols.map((x) => toNum(r.cells[x]));
+                if (vals.every((v) => v === null)) { r.cells[c.key] = null; continue; }
+                const n = vals.map((v) => v ?? 0);
+                const res = c.calc.op === 'add' ? n.reduce((a, b) => a + b, 0) : n[0] - n.slice(1).reduce((a, b) => a + b, 0);
+                r.cells[c.key] = fmtNum(res, shape(sec, sec.columns.find((x) => x.key === c.calc!.cols[0]) ?? c));
+            }
+        }
+        for (const t of rows.filter((r) => r.kind === 'total')) {
+            for (const c of sec.columns) {
+                if (!NUMERIC.includes(c.type)) continue;
+                const vals = rows.filter((o) => o !== t && o.kind !== 'total').map((o) => toNum(o.cells[c.key])).filter((v): v is number => v !== null);
+                t.cells[c.key] = vals.length === 0 ? null : fmtNum(vals.reduce((a, b) => a + b, 0), c.type === 'calculated' ? shape(sec, c) : c.type);
+            }
+        }
+        out[sec.key] = rows;
+    }
+    return out;
+}
+
+/** Width of an input, sized to what goes in it (not stretched to the page). */
+const WIDTH: Record<string, string> = { integer: 'w-24', decimal: 'w-24', percentage: 'w-24', currency: 'w-32', date: 'w-40', dropdown: 'w-44', text: 'w-56', long_text: 'w-72', staff: 'w-48', course: 'w-48' };
+const showNum = (col: Col, sec: Sec, v: Cell | undefined) => {
+    if (v === null || v === undefined || v === '') return '—';
+    const ty = shape(sec, col);
+    return ty === 'currency' ? money(v) : NUMERIC.includes(ty) ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v);
+};
+
 export function ReportGrid({ d, edits, onEdit, editable, canRows, onAdd, onRemove }: {
     d: Detail; edits: Edits; onEdit?: (p: string, v: string) => void; editable: boolean; canRows: boolean; onAdd?: (s: string) => void; onRemove?: (s: string, r: string) => void;
 }) {
     const { t, locale } = useApp();
+    const live = liveRows(d, edits);
     return (
         <div className="space-y-5" data-testid="rep-grid">
             {d.structure.sections.map((s, i) => {
-                const rows = d.data[s.key]?.rows ?? [];
+                const rows = live[s.key] ?? [];
+                const orig = d.data[s.key]?.rows ?? [];
                 return (
-                    <section key={s.key} className="overflow-hidden rounded-lg border border-border" data-testid={`rep-sec-${s.key}`}>
+                    <section key={s.key} className="w-fit max-w-full overflow-hidden rounded-lg border border-border" data-testid={`rep-sec-${s.key}`}>
                         <h3 className="px-3 py-2 text-sm font-semibold text-white" style={{ background: s.color }}>{i + 1}. {lbl(s, locale)}</h3>
-                        <div className="overflow-x-auto"><table className="w-full text-sm">
-                            <thead><tr className="text-left text-muted">{s.columns.map((c) => <th key={c.key} className="px-2 py-1 font-medium">{lbl(c, locale)}{c.required && <span className="text-danger"> *</span>}</th>)}{editable && canRows && s.allow_add_rows && <th />}</tr></thead>
+                        <div className="overflow-x-auto"><table className="w-auto text-sm">
+                            <thead><tr className="text-left text-muted">{s.columns.map((c) => <th key={c.key} className="whitespace-nowrap px-2 py-1 font-medium">{lbl(c, locale)}{c.required && <span className="text-danger"> *</span>}</th>)}{editable && canRows && s.allow_add_rows && <th />}</tr></thead>
                             <tbody>
                                 {rows.length === 0 && <tr><td colSpan={s.columns.length + 1} className="px-2 py-2 text-muted">{t('rep.noRows')}</td></tr>}
-                                {rows.map((row) => (
-                                    <tr key={row.key} className={`border-t border-border ${row.kind === 'total' ? 'font-semibold' : ''}`}>
+                                {rows.map((row, ri) => (
+                                    <tr key={row.key} className={`border-t border-border ${row.kind === 'total' ? 'bg-slate-100 font-semibold' : ''}`}>
                                         {s.columns.map((c) => {
                                             const p = path(s.key, row.key, c.key);
                                             const src = d.sources[p];
                                             const val = row.cells[c.key];
                                             const isLabel = c.role === 'label' && !row.custom;
                                             const canType = editable && c.type !== 'calculated' && row.kind !== 'total' && !isLabel;
-                                            if (isLabel) return <td key={c.key} className="px-2 py-1">{lbl(row, locale)}</td>;
-                                            if (!canType) return <td key={c.key} className="px-2 py-1 tabular-nums" data-testid={`cell-${p}`}>{c.type === 'currency' || c.type === 'calculated' ? money(val as number | null) : (val ?? '—')}
-                                                {src && src !== 'manual' && <span className="ml-1 text-xs text-muted">{t(k(SRC[src] ?? 'rep.src.manual'))}</span>}</td>;
-                                            const cur = p in edits ? edits[p] : shown(c, val);
+                                            if (isLabel) return <td key={c.key} className="whitespace-nowrap px-2 py-1">{lbl(row, locale)}</td>;
+                                            if (!canType) return <td key={c.key} className="whitespace-nowrap px-2 py-1 text-right tabular-nums" data-testid={`cell-${p}`}>{NUMERIC.includes(c.type) ? showNum(c, s, val) : (val ?? '—')}
+                                                {src && src !== 'manual' && row.kind !== 'total' && <span className="ml-1 text-xs font-normal text-muted">{t(k(SRC[src] ?? 'rep.src.manual'))}</span>}</td>;
+                                            const cur = p in edits ? edits[p] : shown(c, orig[ri]?.cells[c.key]);
                                             const set = (v: string) => onEdit?.(p, v);
+                                            const w = WIDTH[c.type] ?? 'w-40';
+                                            const num = ['integer', 'currency', 'decimal', 'percentage'].includes(c.type);
+                                            const cls = `${w} !h-8 !px-2 ${num ? 'text-right tabular-nums' : ''}`;
                                             return (
-                                                <td key={c.key} className="px-2 py-1">
-                                                    {c.type === 'dropdown' ? <SelectInput aria-label={lbl(c, locale)} value={cur} onChange={(e) => set(e.target.value)}><option value="" />{(c.options ?? []).map((o) => <option key={o}>{o}</option>)}</SelectInput>
-                                                        : c.type === 'long_text' ? <TextArea aria-label={lbl(c, locale)} rows={2} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />
-                                                            : <TextInput aria-label={lbl(c, locale)} type={c.type === 'date' ? 'date' : 'text'} inputMode={['integer', 'currency', 'decimal', 'percentage'].includes(c.type) ? 'decimal' : undefined} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />}
-                                                    {src === 'system' && !(p in edits) && <span className="text-xs text-muted">{t('rep.src.system')}</span>}
-                                                    {src === 'unavailable' && val == null && !(p in edits) && <span className="text-xs text-warning">{t('rep.src.unavailable')}</span>}
+                                                <td key={c.key} className="px-2 py-1 align-top">
+                                                    {c.type === 'dropdown' ? <SelectInput className={cls} aria-label={lbl(c, locale)} value={cur} onChange={(e) => set(e.target.value)}><option value="" />{(c.options ?? []).map((o) => <option key={o}>{o}</option>)}</SelectInput>
+                                                        : c.type === 'long_text' ? <TextArea className={`${w} !min-h-12`} aria-label={lbl(c, locale)} rows={2} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />
+                                                            : <TextInput className={cls} aria-label={lbl(c, locale)} type={c.type === 'date' ? 'date' : 'text'} inputMode={num ? 'decimal' : undefined} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />}
+                                                    {src === 'system' && !(p in edits) && <span className="block text-xs text-muted">{t('rep.src.system')}</span>}
+                                                    {src === 'unavailable' && val == null && !(p in edits) && <span className="block text-xs text-warning">{t('rep.src.unavailable')}</span>}
                                                 </td>
                                             );
                                         })}
