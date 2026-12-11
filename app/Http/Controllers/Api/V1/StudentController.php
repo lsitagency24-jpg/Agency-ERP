@@ -40,8 +40,8 @@ class StudentController extends Controller
         $leads = $crm ? $this->query->leads()->where('crm_leads.company_id', $c->id)->whereIn('crm_leads.status', ['new', 'contacted', 'interested', 'follow_up_required', 'admission_pending'])
             ->orderByDesc('crm_leads.id')->limit(300)->get()->map(fn ($l) => ['id' => $l->uuid, 'lead_no' => $l->lead_no, 'name' => $l->name, 'phone' => $l->phone, 'source_id' => $l->source_id ? CrmSource::query()->whereKey($l->source_id)->value('uuid') : null, 'address' => $l->area])->values() : [];
         $batches = \App\Models\ClassBatch::query()->where('company_id', $c->id)->whereIn('status', ['planned', 'running'])->orderBy('name')->get()
-            ->map(fn ($b) => ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn, 'course_id' => \App\Models\Course::query()->whereKey($b->course_id)->value('uuid'), 'branch_id' => \App\Models\Branch::query()->whereKey($b->branch_id)->value('uuid'),
-                'start_date' => $b->start_date?->toDateString(), 'class_days' => $b->class_days, 'time_start' => $b->class_time_start, 'time_end' => $b->class_time_end])->values();
+            ->map(fn ($b) => ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn, 'course_id' => \App\Models\Course::query()->whereKey($b->course_id)->value('uuid'), 'branch_id' => \App\Models\Branch::query()->whereKey($b->branch_id)->value('uuid'), 'branch_name' => \App\Models\Branch::query()->whereKey($b->branch_id)->value('name'),
+                'start_date' => $b->start_date?->toDateString(), 'class_days' => $b->class_days ? explode(',', $b->class_days) : [], 'time_start' => $b->class_time_start, 'time_end' => $b->class_time_end])->values();
 
         return response()->json(['data' => ['crm' => $crm, 'sources' => $sources, 'leads' => $leads, 'accounts' => $this->students->accountsFor($c), 'batches' => $batches,
             'courses_fee' => \App\Models\Course::query()->where('company_id', $c->id)->where('status', 'active')->get()->mapWithKeys(fn ($x) => [$x->uuid => \App\Support\Money::format((int) $x->fee_minor)])]]);

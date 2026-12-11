@@ -283,8 +283,8 @@ class StudentService
         }
         $base = $s->only(['name', 'name_bn', 'father_name', 'mother_name', 'address', 'gender', 'religion', 'mobile', 'guardian_mobile', 'email', 'education', 'st_batch']);
         $base['date_of_birth'] = $s->date_of_birth?->toDateString();
-        $p = $this->personal(array_merge($base, array_map(fn ($v) => $v ?? '', array_intersect_key($in, $base))));
-        $data = $p;
+        // A status-only, batch-only or payment-date-only change must not fail because an OLD stored value no longer passes today's rules.
+        $data = array_intersect_key($in, $base) === [] ? [] : $this->personal(array_merge($base, array_map(fn ($v) => $v ?? '', array_intersect_key($in, $base))));
         if (array_key_exists('batch', $in)) {
             $course = Course::query()->findOrFail($s->course_id);
             $data['batch_id'] = $this->batch(Company::query()->findOrFail($s->company_id), Branch::query()->findOrFail($s->branch_id), $course, $in['batch'] ?: null)?->id;
