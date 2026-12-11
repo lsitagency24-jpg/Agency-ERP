@@ -84,7 +84,7 @@ class StaffAttendanceService
     public function day(Company $c, Branch $b, string $date): array
     {
         $this->checkDate($date);
-        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id])->orderByDesc('status')->orderBy('id')->get();
+        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'is_manager' => false])->orderByDesc('status')->orderBy('id')->get();
         $users = User::withoutGlobalScopes()->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
         $att = EduStaffAttendance::query()->whereIn('staff_id', $rows->pluck('id'))->where('work_date', $date)->get()->keyBy('staff_id');
         $list = $rows->map(fn (EduStaff $s) => ['id' => $s->uuid, 'name' => $users[$s->user_id]->name ?? '', 'name_bn' => $users[$s->user_id]->name_bn ?? null, 'title' => $s->title, 'staff_status' => $s->status,
@@ -102,7 +102,7 @@ class StaffAttendanceService
         }
         $from = CarbonImmutable::create($year, $month, 1, 0, 0, 0, 'Asia/Dhaka');
         $to = $from->endOfMonth();
-        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id])->orderByDesc('status')->orderBy('id')->get();
+        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'is_manager' => false])->orderByDesc('status')->orderBy('id')->get();
         $users = User::withoutGlobalScopes()->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
         $att = EduStaffAttendance::query()->whereIn('staff_id', $rows->pluck('id'))->whereBetween('work_date', [$from->toDateString(), $to->toDateString()])->get()->groupBy('staff_id');
         $out = $rows->map(function (EduStaff $s) use ($att, $users) {

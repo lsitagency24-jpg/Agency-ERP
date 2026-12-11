@@ -146,6 +146,7 @@ return [
                 ['key' => 'edu_expense', 'path' => '/finance/expenses', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
             ]],
             ['group' => 'edu_management', 'items' => [
+                ['key' => 'edu_tracking', 'path' => '/education/tracking', 'permission' => 'education.tracking.view', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_assign', 'path' => '/education/assignments', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_mgmt_attendance', 'path' => '/education/attendance', 'permission' => 'education.attendance.manage', 'status' => 'implemented', 'module' => 'student_attendance'],
                 ['key' => 'edu_complaints', 'path' => '/education/complaints', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
@@ -344,6 +345,7 @@ return [
         'education.staff_attendance.self' => ['education', 'Give your own daily attendance (arrived / leaving) from your own account', false],
         'education.cash.manage' => ['education', 'Close the daily cash and keep the list of cash given to people', true],
         'education.office.manage' => ['education', 'Give work to staff, record complaints and assets, plan the monthly budget and read daily staff reports', true],
+        'education.tracking.view' => ['education', 'See how each branch manager is doing: own attendance, staff attendance, daily reports, cash closing and follow-up', true],
         'education.office.self' => ['education', 'See the work given to you and write your own daily report', false],
         'education.attendance.manage' => ['education', 'Review attendance, approve corrections and take attendance for any batch in scope', true],
         'crm.dashboard.view' => ['crm', 'View the CRM overview and work queue', false],
@@ -386,7 +388,7 @@ return [
     // Default role bundles. These are data: administrators can change them later.
     'roles' => [
         'ceo' => ['CEO', 'সিইও', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.tracking.view', 'education.office.manage', 'education.office.self',
             'dashboard.ceo.view',
             'organization.company.view', 'organization.company.manage', 'organization.branch.view', 'organization.branch.manage',
             'organization.company.create', 'organization.company.update', 'organization.company.archive',
@@ -410,7 +412,7 @@ return [
             'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'super_admin' => ['Super Admin', 'সুপার অ্যাডমিন', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.tracking.view', 'education.office.manage', 'education.office.self',
             'dashboard.admin.view',
             'organization.company.view', 'organization.company.manage', 'organization.branch.view', 'organization.branch.manage',
             'organization.company.create', 'organization.company.update', 'organization.company.archive',
@@ -432,7 +434,7 @@ return [
             'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'company_manager' => ['Company Manager', 'কোম্পানি ম্যানেজার', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.tracking.view', 'education.office.manage', 'education.office.self',
             'dashboard.manager.view', 'organization.company.view', 'organization.branch.view', 'identity.user.view',
             'organization.company_module.view', 'organization.company_settings.view', 'organization.activity.view',
             'workforce.manager.view', 'workforce.employee.view',
@@ -520,6 +522,7 @@ return [
         '/education/budget' => 'education.office.manage',
         '/education/daily-reports' => 'education.office.manage',
         '/education/my-work' => 'education.office.self',
+        '/education/tracking' => 'education.tracking.view',
         '/ceo' => 'dashboard.ceo.view',
         '/admin' => 'dashboard.admin.view',
         '/manager' => 'dashboard.manager.view',

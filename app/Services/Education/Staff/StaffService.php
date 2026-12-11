@@ -51,7 +51,8 @@ class StaffService
     public function find(string $uuid, string $perm): EduStaff
     {
         $s = EduStaff::query()->where('uuid', $uuid)->first();
-        if (! $s || ! $this->access->can($perm, $s->company_id, $s->branch_id)) {
+        // A manager's own attendance row is never managed through the staff screens (a manager cannot edit their own attendance).
+        if (! $s || $s->is_manager || ! $this->access->can($perm, $s->company_id, $s->branch_id)) {
             throw new RuleViolation('not_found', 'Staff member not found.', 404);
         }
 
@@ -61,12 +62,37 @@ class StaffService
     /** The signed-in user's own staff row (for the "I have arrived" button). */
     public function mine(): ?EduStaff
     {
-        return EduStaff::query()->where(['user_id' => $this->me()->id, 'status' => 'active'])->first();
+        $me = $this->me();
+        $row = EduStaff::query()->where(['user_id' => $me->id, 'status' => 'active'])->first();
+        if ($row) {
+            return $row;
+        }
+        if (EduStaff::query()->where('user_id', $me->id)->exists()) {
+            return null; // a stopped staff member
+        }
+
+        return $this->managerRow($me);
+    }
+
+    /** A branch manager has no hired-staff row: make a hidden one (first use) so their own attendance and daily report can be recorded and tracked. */
+    private function managerRow(User $me): ?EduStaff
+    {
+        $ids = $this->access->branchIds('education.staff.manage');
+        if (! is_array($ids) || $ids === []) {
+            return null; // CEO / company-wide roles do not give a daily attendance
+        }
+        $b = Branch::withoutGlobalScopes()->whereIn('id', $ids)->orderBy('id')->first();
+        if (! $b) {
+            return null;
+        }
+        $this->edu->requireWorkspace(Company::withoutGlobalScopes()->findOrFail($b->company_id));
+
+        return EduStaff::query()->create(['company_id' => $b->company_id, 'branch_id' => $b->id, 'user_id' => $me->id, 'title' => 'Manager', 'status' => 'active', 'is_manager' => true, 'created_by' => $me->id]);
     }
 
     public function list(Company $c, Branch $b, bool $withSalary): array
     {
-        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id])->orderByDesc('status')->orderBy('id')->get();
+        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'is_manager' => false])->orderByDesc('status')->orderBy('id')->get();
         $users = User::withoutGlobalScopes()->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
 
         return $rows->map(fn (EduStaff $s) => $this->present($s, $users[$s->user_id] ?? null, $withSalary))->values()->all();

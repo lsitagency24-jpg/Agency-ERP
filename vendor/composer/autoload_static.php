@@ -696,6 +696,7 @@ class ComposerStaticInitd171b69b8d6ff809c5ee0b42ad18b739
         'App\\Services\\Education\\MonthlyReport\\ReportPresenter' => __DIR__ . '/../..' . '/app/Services/Education/MonthlyReport/ReportPresenter.php',
         'App\\Services\\Education\\MonthlyReport\\ReportTemplates' => __DIR__ . '/../..' . '/app/Services/Education/MonthlyReport/ReportTemplates.php',
         'App\\Services\\Education\\Office\\OfficeService' => __DIR__ . '/../..' . '/app/Services/Education/Office/OfficeService.php',
+        'App\\Services\\Education\\Office\\TrackingService' => __DIR__ . '/../..' . '/app/Services/Education/Office/TrackingService.php',
         'App\\Services\\Education\\ResultCalculator' => __DIR__ . '/../..' . '/app/Services/Education/ResultCalculator.php',
         'App\\Services\\Education\\Staff\\CashService' => __DIR__ . '/../..' . '/app/Services/Education/Staff/CashService.php',
         'App\\Services\\Education\\Staff\\SalaryService' => __DIR__ . '/../..' . '/app/Services/Education/Staff/SalaryService.php',

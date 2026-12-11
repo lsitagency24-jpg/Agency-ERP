@@ -88,7 +88,7 @@ class OfficeService
             return null;
         }
 
-        return EduStaff::query()->where(['uuid' => $uuid, 'company_id' => $c->id, 'branch_id' => $b->id, 'status' => 'active'])->first()
+        return EduStaff::query()->where(['uuid' => $uuid, 'company_id' => $c->id, 'branch_id' => $b->id, 'status' => 'active', 'is_manager' => false])->first()
             ?: throw new RuleViolation('invalid_staff', 'Choose a staff member of this branch.', 422);
     }
 
@@ -142,7 +142,7 @@ class OfficeService
         $d = $this->date($date, 'Date') ?? $this->today();
         $rows = EduOfficeRecord::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'kind' => 'daily_report', 'on_date' => $d])->orderBy('id')->get();
         $names = $this->names($rows);
-        $active = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'status' => 'active'])->get();
+        $active = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'status' => 'active', 'is_manager' => false])->get();
         $by = $rows->pluck('staff_id')->all();
         $users = User::withoutGlobalScopes()->whereIn('id', $active->pluck('user_id'))->get()->keyBy('id');
         $missing = $active->filter(fn ($s) => ! in_array($s->id, $by, true))->map(fn ($s) => $users[$s->user_id]?->name_bn ?: $users[$s->user_id]?->name)->values()->all();

@@ -182,6 +182,7 @@ return array(
     'App\\Services\\Education\\MonthlyReport\\ReportPresenter' => $baseDir . '/app/Services/Education/MonthlyReport/ReportPresenter.php',
     'App\\Services\\Education\\MonthlyReport\\ReportTemplates' => $baseDir . '/app/Services/Education/MonthlyReport/ReportTemplates.php',
     'App\\Services\\Education\\Office\\OfficeService' => $baseDir . '/app/Services/Education/Office/OfficeService.php',
+    'App\\Services\\Education\\Office\\TrackingService' => $baseDir . '/app/Services/Education/Office/TrackingService.php',
     'App\\Services\\Education\\ResultCalculator' => $baseDir . '/app/Services/Education/ResultCalculator.php',
     'App\\Services\\Education\\Staff\\CashService' => $baseDir . '/app/Services/Education/Staff/CashService.php',
     'App\\Services\\Education\\Staff\\SalaryService' => $baseDir . '/app/Services/Education/Staff/SalaryService.php',
