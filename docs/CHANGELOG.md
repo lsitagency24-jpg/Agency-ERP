@@ -3,6 +3,14 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## LSIT-010H-01 Monthly management report, CEO submission and locking (sandbox, NOT deployed)
+- New: database-driven, versioned report template (the 9 sections of the owner's paper report), manager page `/education/reports/monthly`, CEO inbox `/ceo/monthly-reports`, CEO template builder `/ceo/report-templates`.
+- Figures are collected from the system (admissions, visits, leads, invoices, payments, cash, expenses) with a source label per cell; unavailable values stay empty (never zero); equipment, attendance, skills and departed customers are manual.
+- Submit to CEO is transactional and idempotent, makes an immutable snapshot (SHA-256), locks the report for managers and staff on the server, and notifies the CEO. Managers must tick a declaration checklist (banking, bKash, damaged equipment, no personal cash, accuracy, plus balance check, all-sections review and lock acknowledgement) before submitting; the ticks are stored and printed on the last PDF page.
+- Only the CEO can correct a submitted report: numbered revisions with a reason, original preserved, ledger/students/invoices untouched. Approve, comment, archive, history.
+- A4 PDF (mPDF, Hind Siliguri, Bangla shaping verified) with Draft watermark, original/current/approved versions, and a print view.
+- New migration `2026_12_28_000001_phase10h_monthly_reports` (additive), permissions `education.monthly_report.*` and `ceo.monthly_report.*`, report notifications (`mr_*`, kept out of the CRM bell). Docs: `PHASE_10H_01_MONTHLY_MANAGEMENT_REPORT_COMPLETION.md`.
+
 ## Certificates: Bangla names no longer block generation
 - Students whose name or parents' names are in Bangla are now eligible. The Generate step asks for the English spelling (stored only in the certificate, the student profile is unchanged). Eligibility returns `needs_english`; draft accepts `english.{name,father,mother}`. Test added in `CertificateTest`.
 

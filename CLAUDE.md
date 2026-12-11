@@ -29,6 +29,7 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - LSIT-010E student attendance: implemented in the sandbox (`/education/attendance`, `AttendanceService`), not deployed until the owner types "live push".
 - LSIT-010F-01 exams and results: implemented in the sandbox (`/education/exams`, `ExamService`, `ResultCalculator`), not deployed until the owner types "live push". 
 - LSIT-010F-02 certificates: implemented in the sandbox (`/education/certificates`, `CertificateService`, `CertificatePdf`), not deployed until the owner types "live push". STOP after 010F-02.
+- LSIT-010H-01 monthly management report: implemented in the sandbox (`/education/reports/monthly`, `/ceo/monthly-reports`, `/ceo/report-templates`), not deployed until the owner types "live push".
 - Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
@@ -164,3 +165,7 @@ Do not treat Proposed or Planned items as built or as final.
 - Certificates live in `App\Services\Education\Certificates` (`CertificateService` workflow and scope, `CertificatePdf` renderer, `CertificateLayout` field map, `CertificateFormat`). The locked master `resources/certificate/master-v1.pdf` is the owner's original design with sample text removed; never cover text with white boxes and never commit the original PDF (it holds a real student's data). Rebuild only with `scripts/certificate/build_master.py`, then run `scripts/certificate/compare.py`.
 - Number and public token exist only after issue (same transaction as the PDF). Downloads serve the stored PDF (hash-checked); never regenerate an issued certificate. Corrections create a new certificate; the public page shows only number, name, course, duration, date and status.
 - `CertificateService::dashboardBlock` is the reusable provider for a future CEO integration (not wired).
+
+## Monthly report conventions (LSIT-010H-01, implemented)
+- Lives in `App\Services\Education\MonthlyReport` (`MonthlyReportService` workflow and scope, `ReportCollector` system figures, `ReportTemplates` versioned structure, `ReportPresenter`, `ReportDocument` PDF/print). Template versions are immutable; reports keep their version. Unavailable values stay empty, never zero.
+- Submit is transactional and idempotent, needs every declaration ticked, and locks on the server. Only the CEO corrects (numbered revision plus reason); never touch ledger, students, invoices or attendance from the report.

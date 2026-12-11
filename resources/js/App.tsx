@@ -43,6 +43,9 @@ import EduStudentsPage from '@/pages/education/EduStudentsPage';
 import EduAttendancePage from '@/pages/education/EduAttendancePage';
 import EduExamsPage from '@/pages/education/EduExamsPage';
 import EduCertificatesPage from '@/pages/education/EduCertificatesPage';
+import EduMonthlyReportPage from '@/pages/education/EduMonthlyReportPage';
+import CeoMonthlyReportsPage from '@/pages/ceo/CeoMonthlyReportsPage';
+import CeoReportTemplatePage from '@/pages/ceo/CeoReportTemplatePage';
 import EduExamDetailPage from '@/pages/education/EduExamDetailPage';
 import EduExamMarksPage from '@/pages/education/EduExamMarksPage';
 import EduMarksheetPage from '@/pages/education/EduMarksheetPage';
@@ -159,6 +162,9 @@ export default function App() {
                             <Route path="/education/courses" element={<Allowed path="/education/courses"><EduCoursesPage /></Allowed>} />
                             <Route path="/education/admission" element={<Allowed path="/education/admission"><EduAdmissionPage /></Allowed>} />
                             <Route path="/education/attendance" element={<Allowed path="/education/attendance"><EduAttendancePage /></Allowed>} />
+                            <Route path="/education/reports/monthly" element={<Allowed path="/education/reports/monthly"><EduMonthlyReportPage /></Allowed>} />
+                            <Route path="/ceo/monthly-reports" element={<Allowed path="/ceo/monthly-reports"><CeoMonthlyReportsPage /></Allowed>} />
+                            <Route path="/ceo/report-templates" element={<Allowed path="/ceo/report-templates"><CeoReportTemplatePage /></Allowed>} />
                             <Route path="/education/certificates" element={<Allowed path="/education/certificates"><EduCertificatesPage /></Allowed>} />
                             <Route path="/education/exams" element={<Allowed path="/education/exams"><EduExamsPage /></Allowed>} />
                             <Route path="/education/exams/:id" element={<Allowed path="/education/exams"><EduExamDetailPage /></Allowed>} />
