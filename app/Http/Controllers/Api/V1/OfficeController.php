@@ -83,8 +83,8 @@ class OfficeController extends Controller
 
     public function tracking(Request $r): JsonResponse
     {
-        $r->validate(['company' => ['required', 'string', 'size:26'], 'date' => ['nullable', 'date_format:Y-m-d']]);
+        $r->validate(['company' => ['required', 'string', 'size:26'], 'date' => ['nullable', 'date_format:Y-m-d'], 'month' => ['nullable', 'string', 'max:7']]);
 
-        return $this->ok($this->tracking->overview((string) $r->query('company'), $r->query('date')));
+        return $this->ok($this->tracking->overview((string) $r->query('company'), $r->query('date'), $r->query('month')));
     }
 }

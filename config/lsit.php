@@ -123,6 +123,10 @@ return [
 
     // Company workspace menus (Phase 10A). Shown instead of the global sidebar while the user is inside /education.
     // Items marked planned are listed disabled; nothing planned is ever linkable.
+    // Centre office hours (LSIT-010I-5): arriving after `start` (Asia/Dhaka) is recorded as "late"; `weekly_off` are days of the week
+    // (Carbon dayOfWeek, 5 = Friday) that are not counted as missed days in the tracking summaries. Display and tracking only.
+    'education_office' => ['start' => '10:30', 'weekly_off' => [5]],
+
     'workspaces' => [
         'education' => [
             ['group' => 'edu_dashboard', 'items' => [

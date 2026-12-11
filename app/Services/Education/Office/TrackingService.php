@@ -38,7 +38,7 @@ class TrackingService
         return $d;
     }
 
-    public function overview(string $companyUuid, ?string $date): array
+    public function overview(string $companyUuid, ?string $date, ?string $month = null): array
     {
         $c = $this->edu->company($companyUuid, 'education.tracking.view');
         $d = $this->day($date);
@@ -46,7 +46,19 @@ class TrackingService
         $branches = Branch::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('id')->get()
             ->filter(fn (Branch $b) => $this->access->can('education.tracking.view', $c->id, $b->id));
 
-        return ['date' => $d, 'days' => $days, 'branches' => $branches->map(fn (Branch $b) => $this->branch($c, $b, $d, $days))->values()->all()];
+        $ym = null;
+        if ($month !== null && $month !== '') {
+            if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
+                throw new RuleViolation('invalid_month', 'Month must be YYYY-MM.', 422);
+            }
+            if ($month > CarbonImmutable::now('Asia/Dhaka')->format('Y-m')) {
+                throw new RuleViolation('future_date', 'You cannot use a month that has not come yet.', 422);
+            }
+            $ym = $month;
+        }
+
+        return ['date' => $d, 'days' => $days, 'month' => $ym, 'office_start' => (string) config('lsit.education_office.start', '10:30'),
+            'branches' => $branches->map(fn (Branch $b) => $this->branch($c, $b, $d, $days) + ($ym ? ['month_summary' => $this->monthSummary($c, $b, $ym)] : []))->values()->all()];
     }
 
     private function branch(Company $c, Branch $b, string $d, array $days): array
@@ -87,5 +99,77 @@ class TrackingService
             'student_attendance_sessions' => $sessions,
             'week' => collect($days)->map(fn ($day) => ['date' => $day, 'manager_present' => $mgrPresent($day), 'cash_closed' => isset($closings[$day]), 'staff_present' => $present($day), 'reports' => $sent($day)])->all(),
         ];
+    }
+
+    /** Days of the month up to today (or month end) that are not a weekly off day. */
+    private function workingDays(string $ym): array
+    {
+        $first = CarbonImmutable::parse($ym.'-01', 'Asia/Dhaka');
+        $end = min($first->endOfMonth()->toDateString(), CarbonImmutable::now('Asia/Dhaka')->toDateString());
+        $off = (array) config('lsit.education_office.weekly_off', [5]);
+        $out = [];
+        for ($x = $first; $x->toDateString() <= $end; $x = $x->addDay()) {
+            if (! in_array($x->dayOfWeek, $off, true)) {
+                $out[] = $x->toDateString();
+            }
+        }
+
+        return $out;
+    }
+
+    /** Month figures for the pie charts and the monthly report: manager and staff attendance, reports, cash, work and complaints. */
+    private function monthSummary(Company $c, Branch $b, string $ym): array
+    {
+        $work = $this->workingDays($ym);
+        $from = $ym.'-01';
+        $to = CarbonImmutable::parse($from)->endOfMonth()->toDateString();
+        $staff = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id])->get();
+        $users = User::withoutGlobalScopes()->whereIn('id', $staff->pluck('user_id'))->get()->keyBy('id');
+        $att = EduStaffAttendance::query()->whereIn('staff_id', $staff->pluck('id'))->whereBetween('work_date', [$from, $to])->get();
+        $count = function (bool $manager) use ($staff, $att, $work) {
+            $c = ['present' => 0, 'late' => 0, 'absent' => 0, 'leave' => 0, 'not_marked' => 0];
+            foreach ($staff->where('is_manager', $manager) as $s) {
+                $mine = $att->where('staff_id', $s->id)->keyBy(fn ($x) => $x->work_date->toDateString());
+                $start = $s->joined_on?->toDateString() ?? $s->created_at->setTimezone('Asia/Dhaka')->toDateString();
+                foreach ($work as $day) {
+                    if ($day < $start) {
+                        continue;
+                    }
+                    $st = $mine[$day]->status ?? null;
+                    $c[$st ?? 'not_marked']++;
+                }
+                // A day worked on a weekly off day is still counted as present/late.
+                foreach ($mine as $day => $row) {
+                    if (! in_array($day, $work, true) && in_array($row->status, ['present', 'late'], true)) {
+                        $c[$row->status]++;
+                    }
+                }
+            }
+
+            return $c;
+        };
+        $mgrIds = $staff->where('is_manager', true)->pluck('id');
+        $late = $att->filter(fn ($x) => $x->status === 'late')->sortByDesc('work_date')->take(30)->map(function ($x) use ($staff, $users, $mgrIds) {
+            $u = $users[$staff->firstWhere('id', $x->staff_id)?->user_id ?? 0] ?? null;
+
+            return ['name' => $u?->name_bn ?: $u?->name, 'is_manager' => $mgrIds->contains($x->staff_id), 'date' => $x->work_date->toDateString(), 'check_in' => $x->check_in_at?->setTimezone('Asia/Dhaka')->format('H:i')];
+        })->values()->all();
+        $team = $staff->where('is_manager', false)->where('status', 'active');
+        $expectedReports = 0;
+        foreach ($team as $s) {
+            $start = $s->joined_on?->toDateString() ?? $s->created_at->setTimezone('Asia/Dhaka')->toDateString();
+            $expectedReports += count(array_filter($work, fn ($d) => $d >= $start));
+        }
+        $reports = EduOfficeRecord::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'kind' => 'daily_report'])->whereBetween('on_date', [$from, $to])->whereIn('staff_id', $team->pluck('id'))->count();
+        $closed = EduCashClosing::query()->where(['company_id' => $c->id, 'branch_id' => $b->id])->whereBetween('close_date', [$from, $to])->count();
+        $assign = EduOfficeRecord::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'kind' => 'assignment'])->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])->get();
+        $today = CarbonImmutable::now('Asia/Dhaka')->toDateString();
+        $comp = EduOfficeRecord::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'kind' => 'complaint'])->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])->get();
+
+        return ['month' => $ym, 'working_days' => count($work), 'manager' => $count(true), 'staff' => $count(false), 'late_list' => $late,
+            'reports' => ['received' => $reports, 'expected' => $expectedReports], 'cash' => ['closed_days' => $closed, 'working_days' => count($work)],
+            'work' => ['given' => $assign->count(), 'done' => $assign->where('status', 'done')->count(), 'open' => $assign->where('status', 'open')->count(),
+                'late_open' => $assign->filter(fn ($r) => $r->status === 'open' && $r->on_date !== null && $r->on_date->toDateString() < $today)->count()],
+            'complaints' => ['received' => $comp->count(), 'solved' => $comp->where('status', 'resolved')->count()]];
     }
 }
