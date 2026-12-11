@@ -681,6 +681,15 @@
                 0 => '4.10.0',
             ),
         ),
+        'setasign/fpdi' => array(
+            'pretty_version' => 'v2.6.11',
+            'version' => '2.6.11.0',
+            'reference' => '86bed1cb94302017c5730ce0c3cbcac4aa26d138',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../setasign/fpdi',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'spatie/once' => array(
             'dev_requirement' => false,
             'replaced' => array(
@@ -993,6 +1002,15 @@
             'reference' => '04112d9b77043f1ffb2d70d78aaf09c067c80079',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/var-dumper',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'tecnickcom/tcpdf' => array(
+            'pretty_version' => '6.11.4',
+            'version' => '6.11.4.0',
+            'reference' => 'fbbaf14cfae8fe646f154f7c530d15ec25764040',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../tecnickcom/tcpdf',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
