@@ -45,6 +45,7 @@ import EduExamsPage from '@/pages/education/EduExamsPage';
 import EduCertificatesPage from '@/pages/education/EduCertificatesPage';
 import ManagerFormPage from '@/pages/people/ManagerFormPage';
 import EduMonthlyReportPage from '@/pages/education/EduMonthlyReportPage';
+import { TrackingPage } from '@/pages/education/TrackingPage';
 import { AssetsPage, AssignmentsPage, BudgetPage, ComplaintsPage, DailyReportsPage, MyWorkPage } from '@/pages/education/OfficePages';
 import { CashPage, MyAttendancePage, StaffAttendancePage, StaffFormPage, StaffListPage, StaffSalaryPage } from '@/pages/education/StaffPages';
 import CeoMonthlyReportsPage from '@/pages/ceo/CeoMonthlyReportsPage';
@@ -167,6 +168,7 @@ export default function App() {
                             <Route path="/education/admission" element={<Allowed path="/education/admission"><EduAdmissionPage /></Allowed>} />
                             <Route path="/education/attendance" element={<Allowed path="/education/attendance"><EduAttendancePage /></Allowed>} />
                             <Route path="/education/reports/monthly" element={<Allowed path="/education/reports/monthly"><EduMonthlyReportPage /></Allowed>} />
+                            <Route path="/education/tracking" element={<Allowed path="/education/tracking"><TrackingPage /></Allowed>} />
                             <Route path="/education/assignments" element={<Allowed path="/education/assignments"><AssignmentsPage /></Allowed>} />
                             <Route path="/education/complaints" element={<Allowed path="/education/complaints"><ComplaintsPage /></Allowed>} />
                             <Route path="/education/assets" element={<Allowed path="/education/assets"><AssetsPage /></Allowed>} />

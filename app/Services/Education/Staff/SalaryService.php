@@ -49,7 +49,7 @@ class SalaryService
     {
         $this->period($year, $month);
         $from = CarbonImmutable::create($year, $month, 1, 0, 0, 0, 'Asia/Dhaka');
-        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id])->orderByDesc('status')->orderBy('id')->get();
+        $rows = EduStaff::query()->where(['company_id' => $c->id, 'branch_id' => $b->id, 'is_manager' => false])->orderByDesc('status')->orderBy('id')->get();
         $users = User::withoutGlobalScopes()->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
         $pay = EduSalaryPayment::query()->whereIn('staff_id', $rows->pluck('id'))->where(['period_year' => $year, 'period_month' => $month])->get()->keyBy('staff_id');
         $entries = SimpleEntry::withoutGlobalScopes()->whereIn('id', $pay->pluck('entry_id'))->get()->keyBy('id');

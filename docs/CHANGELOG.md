@@ -3,6 +3,10 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## LSIT-010I-4 Manager tracking (sandbox, NOT deployed)
+- New CEO / company-manager page `/education/tracking` ("Manager tracking"): per branch and day it shows whether the branch manager came (check-in/out), sent their own daily report, how many staff came, how many staff reports were received, whether the daily cash was closed (with difference), student attendance sheets submitted, open and late assignments, unsolved complaints, and a 7-day strip. Read-only; every figure comes from records the branch already keeps. Permission `education.tracking.view` (CEO, Super Admin, Company Manager; not Branch Manager).
+- A branch manager can now press "I have arrived / I am leaving" and write a daily report like staff. This uses a hidden staff row (`edu_staff.is_manager`, new additive migration `2026_12_31_000001_phase10i4_manager_tracking`) created on first use; it never appears in My staff, the salary sheet or staff attendance, and a manager cannot edit or reset it. Tests added to `OfficeDeskTest`.
+
 ## LSIT-010I-3 Staff sign-in name and password reset (sandbox, NOT deployed)
 - A manager can choose the staff sign-in name when hiring (3-30 small letters/numbers/dot/dash/underscore); a used or invalid name is refused with a message instead of being renamed silently. Phone or email is no longer required: leaving the name empty makes one from the person's name. The name can be changed later from "My staff" (Edit).
 - New "Reset password" on "My staff": makes a new one-time password (shown once), ends the old sessions and forces a new password at the next sign-in. Audited, never logs the password; other branches answer 404, staff cannot do it. Test added to `StaffCashTest`.

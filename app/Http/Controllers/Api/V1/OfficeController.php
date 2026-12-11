@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Services\Education\Office\OfficeService;
+use App\Services\Education\Office\TrackingService;
 use App\Services\Education\Staff\StaffService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 /** LSIT-010I-2 office desk. Thin: every rule lives in OfficeService. */
 class OfficeController extends Controller
 {
-    public function __construct(private OfficeService $office, private StaffService $staff) {}
+    public function __construct(private OfficeService $office, private StaffService $staff, private TrackingService $tracking) {}
 
     private function ok($d, int $s = 200): JsonResponse
     {
@@ -78,5 +79,12 @@ class OfficeController extends Controller
         $in = $r->validate(['details' => ['required', 'string', 'max:4000']]);
 
         return $this->ok($this->office->writeReport($in['details']), 201);
+    }
+
+    public function tracking(Request $r): JsonResponse
+    {
+        $r->validate(['company' => ['required', 'string', 'size:26'], 'date' => ['nullable', 'date_format:Y-m-d']]);
+
+        return $this->ok($this->tracking->overview((string) $r->query('company'), $r->query('date')));
     }
 }

@@ -168,6 +168,7 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/cash/handouts', [StaffController::class, 'handoutGive'])->middleware(['permission:education.cash.manage', 'throttle:30,1']);
             Route::post('/cash/handouts/{id}/settle', [StaffController::class, 'handoutSettle'])->middleware(['permission:education.cash.manage', 'throttle:30,1']);
             // LSIT-010I-2 office desk: assignments, complaints, assets, budget plan (managers) + my work and daily report (staff)
+            Route::get('/tracking', [OfficeController::class, 'tracking'])->middleware('permission:education.tracking.view');
             Route::get('/office-reports', [OfficeController::class, 'reports'])->middleware('permission:education.office.manage');
             Route::get('/my-work', [OfficeController::class, 'myWork'])->middleware('permission:education.office.self');
             Route::post('/my-work/report', [OfficeController::class, 'writeReport'])->middleware(['permission:education.office.self', 'throttle:30,1']);

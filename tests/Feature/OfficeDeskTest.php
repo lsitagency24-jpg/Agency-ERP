@@ -128,8 +128,10 @@ class OfficeDeskTest extends TestCase
         $this->assertCount(1, $d['rows']);
         $this->assertSame('Took two classes and fee follow-up', $d['rows'][0]['details']);
         $this->assertCount(1, $d['not_submitted']);
-        // A manager has no staff record, so the staff-only report endpoint refuses.
+        // A CEO-level user has no branch to work in, so the report endpoint refuses them.
+        $this->actingAs($this->makeUser('ceo0@example.test', 'ceo'));
         $this->postJson(self::API.'/my-work/report', ['details' => 'x'])->assertForbidden();
+        $this->actingAs($m);
         $this->actingAs($this->manager('CHATKHIL', 'o@example.test'));
         $this->getJson(self::API.'/office-reports'.$this->q())->assertForbidden();
     }
@@ -158,5 +160,37 @@ class OfficeDeskTest extends TestCase
         $this->getJson(self::API.'/dashboard?company='.$this->co.'&branch='.$this->ram)->assertOk();
         $this->getJson(self::API.'/dashboard?company='.$this->co.'&branch='.$this->chat)->assertNotFound();
         $this->getJson(self::API.'/dashboard?company='.$this->co)->assertForbidden();
+    }
+
+    public function test_manager_gives_own_attendance_and_report_and_the_ceo_tracks_it(): void
+    {
+        $m = $this->manager();
+        [$staff] = $this->staff($m);
+        $this->actingAs($m);
+        // The manager checks in like staff, but is never part of the staff list, salary sheet or staff attendance.
+        $this->postJson(self::API.'/my-attendance/check-in')->assertOk();
+        $this->postJson(self::API.'/my-work/report', ['details' => 'Visited all classes'])->assertCreated();
+        $list = $this->getJson(self::API.'/staff?company='.$this->co.'&branch='.$this->ram)->assertOk()->json('data');
+        $this->assertCount(1, $list);
+        $day = $this->getJson(self::API.'/staff-attendance/day?company='.$this->co.'&branch='.$this->ram.'&date='.now('Asia/Dhaka')->toDateString())->assertOk()->json('data');
+        $this->assertSame(1, $day['summary']['total']);
+        $myRow = DB::table('edu_staff')->where('is_manager', true)->first();
+        $this->assertNotNull($myRow);
+        $this->postJson(self::API.'/staff-attendance/mark', ['staff' => $myRow->uuid, 'date' => now('Asia/Dhaka')->toDateString(), 'status' => 'absent'])->assertNotFound();
+        $this->postJson(self::API.'/staff/'.$myRow->uuid.'/reset-password')->assertNotFound();
+        // A branch manager cannot open the tracking page; the CEO can.
+        $this->getJson(self::API.'/tracking?company='.$this->co)->assertForbidden();
+        $this->actingAs($this->makeUser('ceo@example.test', 'ceo'));
+        $t = $this->getJson(self::API.'/tracking?company='.$this->co)->assertOk()->json('data');
+        $row = collect($t['branches'])->firstWhere('branch.id', $this->ram);
+        $this->assertSame('present', $row['managers'][0]['status']);
+        $this->assertTrue($row['managers'][0]['report']);
+        $this->assertSame(1, $row['staff']['total']);
+        $this->assertSame(0, $row['staff']['present']);
+        $this->assertFalse($row['cash']['closed']);
+        $this->assertCount(7, $row['week']);
+        $this->assertTrue($row['week'][6]['manager_present']);
+        $this->getJson(self::API.'/tracking?company='.$this->co.'&date=2999-01-01')->assertStatus(422);
+        unset($staff);
     }
 }
