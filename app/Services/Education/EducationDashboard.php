@@ -23,7 +23,17 @@ use Carbon\CarbonImmutable;
  */
 class EducationDashboard
 {
-    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing, private CrmQuery $crmQuery, private CrmService $crm, private AccessService $access, private AttendanceService $attendance, private ExamInsights $exams) {}
+    public function __construct(private SimpleAccountsService $simple, private InvoiceService $billing, private CrmQuery $crmQuery, private CrmService $crm, private AccessService $access, private AttendanceService $attendance, private ExamInsights $exams, private \App\Services\Education\Certificates\CertificateService $certs) {}
+
+    /** Certificates block: real figures when the module is on and the user may view it; planned otherwise (never an invented zero). */
+    private function certBlock(Company $c): array
+    {
+        if (! $this->certs->moduleOn($c) || (! $this->access->can('education.certificate.view', $c->id) && $this->access->branchIds('education.certificate.view') === [])) {
+            return ['state' => 'planned'];
+        }
+
+        return ['state' => 'ok'] + $this->certs->dashboardBlock($c) + ['can_generate' => $this->access->can('education.certificate.draft', $c->id) || $this->access->branchIds('education.certificate.draft') !== []];
+    }
 
     /** Real CRM figures (CrmQuery definition) when the CRM is on for the company and the user may enter it; null otherwise (cards stay Planned, never zero). */
     private function crmBlock(Company $c, ?Branch $branch): ?array
@@ -100,6 +110,7 @@ class EducationDashboard
             'crm' => $crm ? ['can' => $crm['can']] : null,
             'attendance' => $this->attendance->visibleTo($c) ? ['state' => 'ok'] + $this->attendance->dashboard($c, $branch) + ['can_take' => $this->attendance->options($c)['can']['take']] : ['state' => 'planned'],
             'exams' => $this->exams->dashboardBlock($c, $branch) ?? ['state' => 'planned'],
+            'certificates' => $this->certBlock($c),
             'branches' => $branches,
             'money_scope' => 'company_wide',
         ];

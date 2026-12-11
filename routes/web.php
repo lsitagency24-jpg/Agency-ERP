@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\CrmInsightsController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\CertificateController;
 use App\Http\Controllers\Api\V1\ExamController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
@@ -124,6 +125,32 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/courses', [EducationController::class, 'courseStore'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::put('/courses/{uuid}', [EducationController::class, 'courseUpdate'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::post('/courses/{uuid}/{to}', [EducationController::class, 'courseStatus'])->where('to', 'archive|restore')->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            // LSIT-010F-02 certificates
+            Route::prefix('certificates')->group(function () {
+                $v = 'permission:education.certificate.view';
+                Route::get('/options', [CertificateController::class, 'options'])->middleware($v);
+                Route::get('/overview', [CertificateController::class, 'overview'])->middleware($v);
+                Route::get('/students', [CertificateController::class, 'students'])->middleware('permission:education.certificate.draft');
+                Route::get('/verify', [CertificateController::class, 'verify'])->middleware([$v, 'throttle:60,1']);
+                Route::get('/report/{type}', [CertificateController::class, 'report'])->middleware(['permission:education.certificate.reports', 'throttle:60,1']);
+                Route::get('/settings', [CertificateController::class, 'settings'])->middleware('permission:education.certificate.template');
+                Route::put('/settings', [CertificateController::class, 'settingsSave'])->middleware(['permission:education.certificate.numbering', 'throttle:20,1']);
+                Route::get('/student/{id}', [CertificateController::class, 'forStudent'])->middleware($v);
+                Route::post('/bulk', [CertificateController::class, 'bulk'])->middleware(['permission:education.certificate.bulk', 'throttle:6,1']);
+                Route::post('/bulk/download', [CertificateController::class, 'bulkDownload'])->middleware(['permission:education.certificate.bulk', 'throttle:12,1']);
+                Route::post('/corrections/{id}/decide', [CertificateController::class, 'correctionDecide'])->middleware(['permission:education.certificate.correct_approve', 'throttle:30,1']);
+                Route::get('/', [CertificateController::class, 'index'])->middleware($v);
+                Route::post('/', [CertificateController::class, 'draft'])->middleware(['permission:education.certificate.draft', 'throttle:30,1']);
+                Route::get('/{id}', [CertificateController::class, 'show'])->middleware($v);
+                Route::get('/{id}/preview', [CertificateController::class, 'preview'])->middleware(['permission:education.certificate.draft', 'throttle:30,1']);
+                Route::get('/{id}/download', [CertificateController::class, 'download'])->middleware(['permission:education.certificate.download', 'throttle:60,1']);
+                Route::post('/{id}/submit', [CertificateController::class, 'submit'])->middleware(['permission:education.certificate.draft', 'throttle:30,1']);
+                Route::post('/{id}/approve', [CertificateController::class, 'approve'])->middleware(['permission:education.certificate.approve', 'throttle:30,1']);
+                Route::post('/{id}/issue', [CertificateController::class, 'issue'])->middleware(['permission:education.certificate.issue', 'throttle:20,1']);
+                Route::post('/{id}/discard', [CertificateController::class, 'discard'])->middleware(['permission:education.certificate.draft', 'throttle:30,1']);
+                Route::post('/{id}/revoke', [CertificateController::class, 'revoke'])->middleware(['permission:education.certificate.revoke', 'throttle:20,1']);
+                Route::post('/{id}/corrections', [CertificateController::class, 'correctionStore'])->middleware(['permission:education.certificate.correct', 'throttle:20,1']);
+            });
             // LSIT-010F-01 exams and results
             Route::prefix('exams')->group(function () {
                 $v = 'permission:education.exam.view';
@@ -450,6 +477,9 @@ Route::prefix('api/v1')->group(function () {
         });
     });
 });
+
+// Public certificate verification (no login; throttled; noindex). Must stay above the SPA fallback.
+Route::get('/verify/certificate/{token}', [\App\Http\Controllers\CertificateVerifyController::class, 'show'])->where('token', '[A-Za-z0-9_-]{1,80}')->middleware('throttle:30,1');
 
 // Every other page is the React shell; SpaGuard enforces login/permissions on the server first.
 Route::get('/{any?}', SpaController::class)

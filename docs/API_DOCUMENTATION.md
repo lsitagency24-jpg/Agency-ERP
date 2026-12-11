@@ -139,3 +139,6 @@ All routes need the company module `education_crm` ON and the permission shown; 
 
 ## Exams and results (LSIT-010F-01), all under `/api/v1/education/exams`
 options, overview, notifications, report/{type} (`?format=csv`), categories, grading-policies, corrections (+ `/corrections/{id}/decide`), list/create, `{id}` show/patch, roster, schedule, reschedule, cancel, start, marks (GET sheet / PATCH save with `version`, `submit`), submit, review, return, approve, publish, results, merit, marksheet/{student}, retake, `{id}/corrections`. Also `GET /education/students/{uuid}/results` and `/certificate-data`. Every call needs the `examinations` module ON and the matching `education.exam.*` permission; errors use `{code, message}`.
+
+## Certificates (LSIT-010F-02), under `/api/v1/education/certificates` (module `certificates` + `education.certificate.*`)
+`GET options|overview|students|verify|settings|report/{type}[?format=csv]|student/{studentId}`, `GET /` (list), `GET /{id}`, `GET /{id}/preview` (watermarked PDF, no number/QR), `GET /{id}/download[?print=1]` (stored PDF only), `POST /` (draft; 409 `duplicate`), `POST /{id}/submit|approve|issue|discard|revoke|corrections`, `POST /corrections/{id}/decide`, `POST /bulk`, `POST /bulk/download` (zip|pdf), `PUT /settings`. Public: `GET /verify/certificate/{token}` (HTML, no login, throttled, noindex).

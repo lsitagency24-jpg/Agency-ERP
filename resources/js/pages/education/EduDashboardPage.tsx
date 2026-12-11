@@ -25,6 +25,7 @@ type Dash = { data: {
         batch_wise: { id: string; name: string; present: number; absent: number; late: number; leave: number; rate: number | null }[]; branch_wise: { id: string | null; name: string; name_bn: string | null; present: number; absent: number; late: number; leave: number; rate: number | null }[] });
     exams?: Planned | { state: 'ok'; upcoming: number; today: number; completed: number; marks_pending: number; awaiting_approval: number; published: number; pass_rate: number | null; passed_attempts: number; failed_attempts: number;
         pending: { id: string; code: string; name: string; exam_date: string }[]; can: { create: boolean; marks: boolean; review: boolean } };
+    certificates?: Planned | { state: 'ok'; eligible_awaiting: number; issued_today: number; issued_month: number; pending_approvals: number; can_generate: boolean };
     money_scope: string;
 } };
 
@@ -103,6 +104,7 @@ export default function EduDashboardPage() {
                                 {x.attendance.state === 'ok' && x.attendance.can_take && <LinkButton to="/education/attendance?tab=take" data-testid="qa-attendance">{t('att.take')}</LinkButton>}
                                 {x.exams?.state === 'ok' && x.exams.can.create && <LinkButton to="/education/exams?tab=exams" variant="secondary" data-testid="qa-exam-create">{t('ex.a.create')}</LinkButton>}
                                 {x.exams?.state === 'ok' && x.exams.can.marks && <LinkButton to="/education/exams?tab=marks" variant="secondary" data-testid="qa-exam-marks">{t('ex.a.marks')}</LinkButton>}
+                                {x.certificates?.state === 'ok' && x.certificates.can_generate && <LinkButton to="/education/certificates?tab=generate" variant="secondary" data-testid="qa-cert-generate">{t('cert.quick')}</LinkButton>}
                                 {x.exams?.state === 'ok' && <LinkButton to="/education/exams?tab=results" variant="secondary" data-testid="qa-exam-results">{t('ex.a.results')}</LinkButton>}
                                 {x.crm?.can.lead && <LinkButton to="/education/crm?tab=leads&new=lead" variant="secondary" data-testid="qa-lead">{t('edu.qa.newLead')}</LinkButton>}
                                 {x.crm?.can.lead && <LinkButton to="/education/crm?tab=visitors&new=visitor" variant="secondary" data-testid="qa-visitor">{t('crm.add.visitor')}</LinkButton>}
@@ -153,6 +155,14 @@ export default function EduDashboardPage() {
                                 ))}
                             </div>
                             {e.pending.length > 0 && <ul className="mt-3 divide-y divide-border text-sm" data-testid="edu-exams-pending">{e.pending.map((p) => <li key={p.id} className="flex justify-between py-1.5"><Link className="text-link hover:underline" to={`/education/exams/${p.id}`}>{p.code} · {p.name}</Link><span className="text-muted">{p.exam_date}</span></li>)}</ul>}
+                        </Card>); })()}
+                    {x.certificates?.state === 'ok' && (() => { const e = x.certificates; return (
+                        <Card title={t('cert.cardTitle')} actions={<Link className="text-sm text-link hover:underline" to="/education/certificates">{t('ex.dash.open')}</Link>}>
+                            <div className="grid gap-3 sm:grid-cols-4" data-testid="edu-certs">
+                                {([['cert.dash.eligible', e.eligible_awaiting], ['cert.dash.today', e.issued_today], ['cert.dash.month', e.issued_month], ['cert.dash.pending', e.pending_approvals]] as [MessageKey, number][]).map(([kk, v]) => (
+                                    <div key={kk}><p className="text-xs text-muted">{t(kk)}</p><p className="mt-1 text-xl font-semibold">{v}</p></div>
+                                ))}
+                            </div>
                         </Card>); })()}
                     <Card title={t('edu.sec.upcomingClasses')}>
                         {x.upcoming_classes.length === 0 ? <p className="text-sm text-muted">{t('edu.noClasses')}</p> : (

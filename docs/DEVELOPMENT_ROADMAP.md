@@ -94,3 +94,5 @@ Code reviewed · migrations versioned and reversible where safe · automated tes
 
 ## Phase 04A - CEO overview (built in sandbox, awaiting owner approval to deploy)
 Every future sector module must include "CEO Overview Integration" (provider, metrics, availability states, tests) as a mandatory acceptance requirement.
+
+- LSIT-010F-02 certificates: built in the sandbox (awaiting owner "live push"). STOP: nothing after it is authorized.

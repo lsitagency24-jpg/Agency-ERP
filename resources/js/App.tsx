@@ -42,6 +42,7 @@ import EduAdmissionPage from '@/pages/education/EduAdmissionPage';
 import EduStudentsPage from '@/pages/education/EduStudentsPage';
 import EduAttendancePage from '@/pages/education/EduAttendancePage';
 import EduExamsPage from '@/pages/education/EduExamsPage';
+import EduCertificatesPage from '@/pages/education/EduCertificatesPage';
 import EduExamDetailPage from '@/pages/education/EduExamDetailPage';
 import EduExamMarksPage from '@/pages/education/EduExamMarksPage';
 import EduMarksheetPage from '@/pages/education/EduMarksheetPage';
@@ -158,6 +159,7 @@ export default function App() {
                             <Route path="/education/courses" element={<Allowed path="/education/courses"><EduCoursesPage /></Allowed>} />
                             <Route path="/education/admission" element={<Allowed path="/education/admission"><EduAdmissionPage /></Allowed>} />
                             <Route path="/education/attendance" element={<Allowed path="/education/attendance"><EduAttendancePage /></Allowed>} />
+                            <Route path="/education/certificates" element={<Allowed path="/education/certificates"><EduCertificatesPage /></Allowed>} />
                             <Route path="/education/exams" element={<Allowed path="/education/exams"><EduExamsPage /></Allowed>} />
                             <Route path="/education/exams/:id" element={<Allowed path="/education/exams"><EduExamDetailPage /></Allowed>} />
                             <Route path="/education/exams/:id/marks" element={<Allowed path="/education/exams"><EduExamMarksPage /></Allowed>} />

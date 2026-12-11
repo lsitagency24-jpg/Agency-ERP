@@ -157,3 +157,6 @@ CEO, Super Admin, Company Manager: all `crm.*`. Branch Manager: all except `crm.
 
 ## Phase 10F exam permissions (LSIT-010F-01)
 `education.exam.view|manage|settings|marks|review|approve|publish|correct|correct_approve|export`. CEO, Super Admin, Company Manager: all. Branch Manager: view, manage, marks, review, correct, export (branch only). Instructor: view, marks, correct (own batches or exams assigned to them). Approving a result needs a different user from the one who submitted it; approving a correction needs a different user from the requester. settings, approve, publish and correct_approve are sensitive.
+
+## Certificate permissions (LSIT-010F-02)
+`education.certificate.view|draft|approve*|issue*|download|bulk*|correct|correct_approve*|revoke*|template*|numbering*|reports` (* sensitive). CEO, Super Admin, Company Manager: all. Branch Manager: view, draft, approve, issue, download, bulk, correct, reports (own branches). Instructors: none. No self-approval of drafts or corrections.

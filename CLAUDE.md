@@ -27,7 +27,8 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - Phase 10B (CRM, visitors, follow-ups, marketing for Life Support IT): complete in the sandbox (backend, screens, marketing, CEO provider, dashboards, notifications, reports/CSV, review) on branches `phase-10b-crm` / `phase-10b-step3`, **not deployed**. See `docs/PHASE_10B_CRM_MARKETING_COMPLETION_REPORT.md`. STOP: Phase 10C not started.
 - **ACTIVE SECTOR (LSIT-010E scope correction):** Life Support IT Institute, workspace `/education`. All upcoming Education tasks (attendance, exams, certificates, routines) are built inside `/education`. Do NOT switch to the CEO dashboard (`/ceo`), its sidebar or its APIs, and do not start other companies, unless the owner says so. CEO integration of a new Education module is documented and deferred until the owner asks.
 - LSIT-010E student attendance: implemented in the sandbox (`/education/attendance`, `AttendanceService`), not deployed until the owner types "live push".
-- LSIT-010F-01 exams and results: implemented in the sandbox (`/education/exams`, `ExamService`, `ResultCalculator`), not deployed until the owner types "live push". Certificates are not started (STOP after 010F-01).
+- LSIT-010F-01 exams and results: implemented in the sandbox (`/education/exams`, `ExamService`, `ResultCalculator`), not deployed until the owner types "live push". 
+- LSIT-010F-02 certificates: implemented in the sandbox (`/education/certificates`, `CertificateService`, `CertificatePdf`), not deployed until the owner types "live push". STOP after 010F-02.
 - Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
 
@@ -158,3 +159,8 @@ Do not treat Proposed or Planned items as built or as final.
 - Exams live in `App\Services\Education` (`ExamService` writes and scope, `ResultCalculator` is the ONLY place that computes totals, pass and grades, `ExamInsights` reads, reports and dashboard block, `ExamSettings` categories and grading policies). Never compute results in controllers or the frontend; absent is never zero; missing required marks mean incomplete.
 - Exam lifecycle and result lifecycle are separate. No self-approval. Published results are immutable: corrections create a new revision; retakes are linked exams. The grading and component configuration is snapshotted when results start; never change it afterwards.
 - `ExamInsights::dashboardBlock` is the reusable provider for a future CEO integration (not wired). Exam notifications reuse `crm_notifications` with `exam_*` types and are excluded from the CRM bell.
+
+## Education certificates conventions (LSIT-010F-02, implemented)
+- Certificates live in `App\Services\Education\Certificates` (`CertificateService` workflow and scope, `CertificatePdf` renderer, `CertificateLayout` field map, `CertificateFormat`). The locked master `resources/certificate/master-v1.pdf` is the owner's original design with sample text removed; never cover text with white boxes and never commit the original PDF (it holds a real student's data). Rebuild only with `scripts/certificate/build_master.py`, then run `scripts/certificate/compare.py`.
+- Number and public token exist only after issue (same transaction as the PDF). Downloads serve the stored PDF (hash-checked); never regenerate an issued certificate. Corrections create a new certificate; the public page shows only number, name, course, duration, date and status.
+- `CertificateService::dashboardBlock` is the reusable provider for a future CEO integration (not wired).
