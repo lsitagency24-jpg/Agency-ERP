@@ -12,7 +12,7 @@ import { StudentExams } from './StudentExams';
 import { StudentCertificates } from './StudentCertificates';
 import { PhotoPicker, photoUrl, type StudentDetail } from './studentKit';
 
-type Opts = { data: { accounts: { id: string; name: string; name_bn: string | null; branch_id: string | null }[]; batches: { id: string; name: string; name_bn: string | null; course_id: string; branch_id: string }[] } };
+type Opts = { data: { accounts: { id: string; name: string; name_bn: string | null; branch_id: string | null }[]; batches: { start_date?: string | null; id: string; name: string; name_bn: string | null; course_id: string; branch_id: string }[] } };
 const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other'];
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
@@ -28,6 +28,7 @@ export default function EduStudentProfilePage() {
     const [edit, setEdit] = useState<Record<string, string> | null>(null);
     const [photo, setPhoto] = useState<File | null>(null);
     const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+    const [pickBatch, setPickBatch] = useState('');
     const opts = useFetch<Opts>(s ? `/education/students/options?company=${s.company}` : null, [s?.id]);
 
     if (st.error && !st.data) return <ErrorState onRetry={st.reload} title={t('edu.loadError')} />;
@@ -37,6 +38,10 @@ export default function EduStudentProfilePage() {
     const accounts = (opts.data?.data.accounts ?? []).filter((a) => !a.branch_id || a.branch_id === s.branch?.id);
     const batches = (opts.data?.data.batches ?? []).filter((b) => b.course_id === s.course?.id && b.branch_id === s.branch?.id);
 
+    const giveBatch = async () => {
+        if (!pickBatch) return; setBusy(true); setErr('');
+        try { const f = new FormData(); f.append('batch', pickBatch); await api('POST', `/education/students/${s.id}`, f); toast('success', t('stu.saved')); setPickBatch(''); st.reload(); } catch (x) { setErr(apiFail(x, t('edu.failed'))); } finally { setBusy(false); }
+    };
     const savePay = async () => {
         if (!pay) return; setBusy(true); setErr('');
         try { await api('POST', `/education/students/${s.id}/payments`, pay); toast('success', t('stu.paymentSaved')); setPay(null); st.reload(); } catch (e) { setErr(apiFail(e, t('edu.failed'))); } finally { setBusy(false); }
@@ -58,6 +63,17 @@ export default function EduStudentProfilePage() {
                 <Link to="/education/students" className="text-sm text-link hover:underline">← {t('stu.back')}</Link>
                 <div className="flex gap-2"><Button variant="secondary" onClick={() => window.print()}>{t('stu.print')}</Button><Button variant="secondary" onClick={openEdit} data-testid="stu-edit">{t('stu.edit')}</Button>{due && <Button onClick={() => { setErr(''); setPay({ amount: '', paid_on: today(), account_id: '', payment_method: 'cash', note: '' }); }} data-testid="stu-collect">{t('stu.collect')}</Button>}</div>
             </div>
+
+            {!s.batch && s.status === 'active' && (
+                <Card className="border-l-4 !border-l-amber-500 bg-amber-500/5 print:hidden" data-testid="stu-nobatch-banner">
+                    <p className="mb-2 text-sm font-medium">{t('stu.noBatchNote')}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <SelectInput value={pickBatch} onChange={(x) => setPickBatch(x.target.value)} className="max-w-xs" data-testid="stu-give-batch-select"><option value="">{batches.length ? t('adm.noBatch') : t('adm.noBatchForCourse')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}{b.start_date ? ` · ${b.start_date}` : ''}</option>)}</SelectInput>
+                        <Button onClick={giveBatch} disabled={!pickBatch} loading={busy} data-testid="stu-give-batch">{t('stu.a.giveBatch')}</Button>
+                    </div>
+                    {err && <p role="alert" className="mt-2 text-sm text-danger-fg">{err}</p>}
+                </Card>
+            )}
 
             <Card className="overflow-hidden !p-0">
                 <div className="flex flex-wrap items-center gap-5 bg-primary/10 p-5">

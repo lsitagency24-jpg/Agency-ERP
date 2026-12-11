@@ -3,7 +3,7 @@ import { Button, Card, Field, PageHeader, SelectInput, TextArea, TextInput } fro
 import { api } from '@/lib/api';
 import { useFetch } from '@/lib/useFetch';
 import { useApp } from '@/state/AppContext';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { today } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
@@ -15,6 +15,19 @@ type Opts = { data: { crm: boolean; sources: Ref[]; leads: { id: string; lead_no
 const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other'];
 const money = (s: string) => Math.round(parseFloat(s || '0') * 100) || 0;
 const fmt = (m: number) => (m / 100).toFixed(2);
+
+const TONES: Record<string, string> = {
+    sky: 'border-sky-500/40 bg-sky-500/5 [&>h2]:text-sky-700 dark:[&>h2]:text-sky-300',
+    violet: 'border-violet-500/40 bg-violet-500/5 [&>h2]:text-violet-700 dark:[&>h2]:text-violet-300',
+    emerald: 'border-emerald-500/40 bg-emerald-500/5 [&>h2]:text-emerald-700 dark:[&>h2]:text-emerald-300',
+    amber: 'border-amber-500/40 bg-amber-500/5 [&>h2]:text-amber-700 dark:[&>h2]:text-amber-300',
+    rose: 'border-rose-500/40 bg-rose-500/5 [&>h2]:text-rose-700 dark:[&>h2]:text-rose-300',
+    slate: 'border-slate-500/40 bg-slate-500/5 [&>h2]:text-slate-700 dark:[&>h2]:text-slate-300',
+};
+/** One form section: a single soft colour per section (left bar, light tint, coloured title). */
+function Section({ tone, title, children }: { tone: string; title: string; children: ReactNode }) {
+    return <section className={`space-y-3 rounded-lg border border-l-4 p-3 ${TONES[tone]}`} data-testid={`adm-sec-${tone}`}><h2 className="text-sm font-semibold">{title}</h2>{children}</section>;
+}
 
 export default function EduAdmissionPage() {
     const { t, locale, toast } = useApp();
@@ -72,18 +85,19 @@ export default function EduAdmissionPage() {
                 <label className="ov-field ov-inline">{t('adm.branch')}<SelectInput value={branch} onChange={(e) => set('branch', e.target.value)} data-testid="adm-branch">{(co?.branches ?? []).map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></label></div></div>
             <Card>
                 <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(false); }} data-testid="adm-form">
-                    <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionAdmission')}</h2>
+                    <Section tone="sky" title={t('adm.sectionAdmission')}>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.date')} id="a-d"><TextInput id="a-d" type="date" required value={v.admission_date} max={today()} onChange={(e) => set('admission_date', e.target.value)} /></Field>
                         <Field label={t('adm.studentId')} id="a-id" hint={t('adm.idHint')}><TextInput id="a-id" placeholder="Auto" value={v.student_code} onChange={(e) => set('student_code', e.target.value)} data-testid="adm-code" /></Field>
                         <div />
                         <Field label={t('adm.course')} id="a-c"><SelectInput id="a-c" required value={v.course} onChange={(e) => pickCourse(e.target.value)} data-testid="adm-course"><option value="">{t('adm.pickCourse')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
-                        <Field label={t('adm.batch')} id="a-cb" hint={!v.course ? t('adm.pickCourseFirst') : batches.length === 0 ? t('adm.noBatchForCourse') : undefined}><SelectInput id="a-cb" disabled={!v.course} value={v.batch} onChange={(e) => set('batch', e.target.value)} data-testid="adm-batch"><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
+                        <Field label={t('adm.batch')} id="a-cb" hint={!v.course ? t('adm.pickCourseFirst') : batches.length === 0 ? t('adm.noBatchForCourse') : t('adm.batchLaterHint')}><SelectInput id="a-cb" disabled={!v.course} value={v.batch} onChange={(e) => set('batch', e.target.value)} data-testid="adm-batch"><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
                         <Field label={t('adm.classStart')} id="a-cs" hint={t('adm.classStartHint')}><TextInput id="a-cs" type="date" readOnly value={picked?.start_date ?? ''} data-testid="adm-class-start" /></Field>
                         {picked && (picked.class_days?.length || picked.time_start) ? <p className="col-span-full text-xs text-muted" data-testid="adm-class-info">{t('adm.classDays')}: {(picked.class_days ?? []).map((x) => L(`edu.day.${x}`)).join(', ')}{picked.time_start ? ` · ${picked.time_start}–${picked.time_end ?? ''}` : ''}</p> : null}
                     </div>
+                    </Section>
 
-                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionPerson')}</h2>
+                    <Section tone="violet" title={t('adm.sectionPerson')}>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.name')} id="a-n"><TextInput id="a-n" required value={v.name} onChange={(e) => set('name', e.target.value)} data-testid="adm-name" /></Field>
                         <Field label={t('adm.father')} id="a-f"><TextInput id="a-f" value={v.father_name} onChange={(e) => set('father_name', e.target.value)} /></Field>
@@ -94,15 +108,17 @@ export default function EduAdmissionPage() {
                         <Field label={t('adm.education')} id="a-e"><TextInput id="a-e" value={v.education} onChange={(e) => set('education', e.target.value)} /></Field>
                         <Field label={t('adm.photo')} id="a-p"><PhotoPicker file={photo} onChange={setPhoto} /></Field>
                     </div>
+                    </Section>
 
-                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionContact')}</h2>
+                    <Section tone="emerald" title={t('adm.sectionContact')}>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.mobile')} id="a-mo"><TextInput id="a-mo" required inputMode="tel" value={v.mobile} onChange={(e) => set('mobile', e.target.value)} data-testid="adm-mobile" /></Field>
                         <Field label={t('adm.guardian')} id="a-g"><TextInput id="a-g" inputMode="tel" value={v.guardian_mobile} onChange={(e) => set('guardian_mobile', e.target.value)} /></Field>
                     </div>
                     <Field label={t('adm.address')} id="a-a"><TextArea id="a-a" rows={2} value={v.address} onChange={(e) => set('address', e.target.value)} /></Field>
+                    </Section>
 
-                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionFee')}</h2>
+                    <Section tone="amber" title={t('adm.sectionFee')}>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.fee')} id="a-fe"><TextInput id="a-fe" inputMode="decimal" value={fee} onChange={(e) => set('fee', e.target.value.replace(/[^\d.]/g, ''))} data-testid="adm-fee" /></Field>
                         <Field label={t('adm.paid')} id="a-pa"><TextInput id="a-pa" inputMode="decimal" value={v.paid} onChange={(e) => set('paid', e.target.value.replace(/[^\d.]/g, ''))} data-testid="adm-paid" /></Field>
@@ -114,18 +130,20 @@ export default function EduAdmissionPage() {
                         </>)}
                     </div>
 
-                    {d?.crm && (<>
-                        <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionSource')}</h2>
+                    </Section>
+
+                    {d?.crm && <Section tone="rose" title={t('adm.sectionSource')}>
                         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                             <Field label={t('adm.fromLead')} id="a-l"><SelectInput id="a-l" value={v.lead} onChange={(e) => pickLead(e.target.value)} data-testid="adm-lead"><option value="">{t('adm.noLead')}</option>{d.leads.map((l) => <option key={l.id} value={l.id}>{l.lead_no} · {l.name} · {l.phone}</option>)}</SelectInput></Field>
                             <Field label={t('adm.source')} id="a-s"><SelectInput id="a-s" value={v.source} onChange={(e) => set('source', e.target.value)} data-testid="adm-source" title={t('adm.sourceHint')}><option value="">{t('adm.pickSource')}</option>{d.sources.map((s) => <option key={s.id} value={s.id}>{nm(s, locale)}</option>)}</SelectInput></Field>
                         </div>
-                    </>)}
+                    </Section>}
 
-                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionExtra')}</h2>
+                    <Section tone="slate" title={t('adm.sectionExtra')}>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.stBatch')} id="a-sb" hint={t('adm.stBatchHint')}><TextInput id="a-sb" value={v.st_batch} onChange={(e) => set('st_batch', e.target.value)} data-testid="adm-stbatch" /></Field>
                     </div>
+                    </Section>
 
                     {err && <p role="alert" className="text-sm text-danger-fg" data-testid="adm-error">{err}</p>}
                     <div className="flex justify-end gap-2">

@@ -213,3 +213,6 @@ Not done by design: accounting, expense workflow, payroll, attendance, 2FA, emai
 
 ## Unreleased - impossible year guard
 - Batch dates (education) must be in 2000-2100 and student dates in 1940-2100; the batch form date pickers have the same limits. Fixes a typo such as year 0206 being saved. No database change.
+
+## Unreleased - admission without batch, coloured sections
+- Students can be admitted with no batch and given one later: new "Give batch" box on the student profile, "Waiting for batch" filter and badge in the students list (`GET /education/students?no_batch=1`). Empty-batch message explains this. Admission form sections each have one soft colour. No database change.

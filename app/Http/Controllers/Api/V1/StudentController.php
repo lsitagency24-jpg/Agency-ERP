@@ -59,6 +59,9 @@ class StudentController extends Controller
         if ($s = $r->query('status')) {
             $q->where('status', (string) $s);
         }
+        if ($r->boolean('no_batch')) {
+            $q->whereNull('batch_id')->where('status', 'active'); // admitted, waiting for a batch
+        }
         if ($s = trim((string) $r->query('q', ''))) {
             $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $s).'%';
             $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('student_code', 'like', $like)->orWhere('mobile', 'like', $like));
