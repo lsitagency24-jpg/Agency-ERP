@@ -239,14 +239,17 @@ class CertificateService
         } elseif (! $ready) {
             $reason = 'completion_not_confirmed';
         }
-        if (! $s->name || ! CertificateFormat::isSupportedName((string) $s->name)) {
-            $reason = $reason ?: 'name_unsupported';
-            $missing[] = 'name_latin';
+        // Bangla (or other non-Latin) text cannot be printed: not a blocker, the operator types the English spelling when generating.
+        $needsEnglish = [];
+        foreach (['name' => $s->name, 'father' => $s->father_name, 'mother' => $s->mother_name] as $k => $v) {
+            if ($v && ! CertificateFormat::isSupportedName(trim((string) $v))) {
+                $needsEnglish[] = $k;
+            }
         }
 
         return ['eligible' => $reason === null, 'reason' => $reason, 'evidence' => $evidence, 'missing' => array_values(array_unique($missing)),
             'can_confirm_manually' => (bool) $policy['allow_manual_confirmation'] && ! $ready && ! $missing && $s->status !== 'dropped' && ! $existing,
-            'existing' => $existing?->uuid];
+            'existing' => $existing?->uuid, 'needs_english' => $needsEnglish];
     }
 
     // ------------------------------------------------------------ build / draft
@@ -312,7 +315,7 @@ class CertificateService
             }
         }
         $course = Course::query()->findOrFail($s->course_id);
-        $snap = $this->snapshot($s, $course);
+        $snap = $this->snapshot($s, $course, (array) ($in['english'] ?? []));
         $v = $this->activeVersion($co);
 
         try {

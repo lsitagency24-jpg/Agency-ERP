@@ -56,7 +56,8 @@ class CertificateController extends Controller
 
     public function draft(Request $r): JsonResponse
     {
-        $in = $r->validate(['student' => ['required', 'string', 'size:26'], 'confirm_completion' => ['nullable', 'boolean'], 'note' => ['nullable', 'string', 'max:255']]);
+        $in = $r->validate(['student' => ['required', 'string', 'size:26'], 'confirm_completion' => ['nullable', 'boolean'], 'note' => ['nullable', 'string', 'max:255'],
+            'english' => ['nullable', 'array'], 'english.name' => ['nullable', 'string', 'max:160'], 'english.father' => ['nullable', 'string', 'max:160'], 'english.mother' => ['nullable', 'string', 'max:160']]);
 
         return $this->ok($this->svc->present($this->svc->createDraft($r->user(), $in), true), 201);
     }
