@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
+use App\Http\Controllers\Api\V1\MonthlyReportController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CrmController;
@@ -54,6 +55,27 @@ Route::prefix('api/v1')->group(function () {
             Route::get('/preferences', [CeoOverviewController::class, 'preferences']);
             Route::put('/preferences', [CeoOverviewController::class, 'savePreferences'])->middleware('throttle:30,1');
             Route::delete('/preferences', [CeoOverviewController::class, 'resetPreferences'])->middleware('throttle:30,1');
+        });
+        // LSIT-010H-01 CEO monthly report center and template builder. Each route re-checks the ceo.monthly_report.* permission in the service.
+        Route::prefix('ceo')->group(function () {
+            $v = 'permission:ceo.monthly_report.view';
+            Route::get('/monthly-reports/overview', [MonthlyReportController::class, 'ceoOverview'])->middleware($v);
+            Route::get('/monthly-reports/notifications', [MonthlyReportController::class, 'notifications'])->middleware($v);
+            Route::post('/monthly-reports/notifications/read', [MonthlyReportController::class, 'notificationsRead'])->middleware($v);
+            Route::get('/monthly-reports', [MonthlyReportController::class, 'ceoIndex'])->middleware($v);
+            Route::get('/monthly-reports/{id}', [MonthlyReportController::class, 'ceoShow'])->middleware($v);
+            Route::get('/monthly-reports/{id}/pdf', [MonthlyReportController::class, 'ceoDocument'])->middleware([$v, 'throttle:30,1']);
+            Route::get('/monthly-reports/{id}/print', [MonthlyReportController::class, 'ceoDocument'])->middleware([$v, 'throttle:30,1']);
+            Route::post('/monthly-reports/{id}/review', [MonthlyReportController::class, 'review'])->middleware([$v, 'throttle:30,1']);
+            Route::post('/monthly-reports/{id}/revise', [MonthlyReportController::class, 'revise'])->middleware(['permission:ceo.monthly_report.revise', 'throttle:30,1']);
+            Route::post('/monthly-reports/{id}/approve', [MonthlyReportController::class, 'approve'])->middleware(['permission:ceo.monthly_report.approve', 'throttle:30,1']);
+            Route::post('/monthly-reports/{id}/comment', [MonthlyReportController::class, 'comment'])->middleware(['permission:ceo.monthly_report.revise', 'throttle:30,1']);
+            Route::post('/monthly-reports/{id}/archive', [MonthlyReportController::class, 'archive'])->middleware(['permission:ceo.monthly_report.revise', 'throttle:30,1']);
+            Route::get('/report-templates', [MonthlyReportController::class, 'templates'])->middleware('permission:ceo.monthly_report.template');
+            Route::get('/report-templates/default', [MonthlyReportController::class, 'templateDefault'])->middleware('permission:ceo.monthly_report.template');
+            Route::post('/report-templates/preview', [MonthlyReportController::class, 'templatePreview'])->middleware(['permission:ceo.monthly_report.template', 'throttle:30,1']);
+            Route::post('/report-templates', [MonthlyReportController::class, 'templatePublish'])->middleware(['permission:ceo.monthly_report.template', 'throttle:20,1']);
+            Route::put('/report-templates/deadline', [MonthlyReportController::class, 'deadline'])->middleware(['permission:ceo.monthly_report.template', 'throttle:20,1']);
         });
         // Simple income / expense accounts (company-scoped by the models; writes re-check the exact company).
         Route::prefix('simple-accounts')->middleware('permission:simple.entry.view')->group(function () {
@@ -125,6 +147,20 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/courses', [EducationController::class, 'courseStore'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::put('/courses/{uuid}', [EducationController::class, 'courseUpdate'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::post('/courses/{uuid}/{to}', [EducationController::class, 'courseStatus'])->where('to', 'archive|restore')->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            // LSIT-010H-01 monthly management report (managers and assigned staff)
+            Route::prefix('monthly-reports')->group(function () {
+                $v = 'permission:education.monthly_report.view';
+                Route::get('/options', [MonthlyReportController::class, 'options'])->middleware($v);
+                Route::get('/', [MonthlyReportController::class, 'index'])->middleware($v);
+                Route::post('/', [MonthlyReportController::class, 'store'])->middleware(['permission:education.monthly_report.create', 'throttle:20,1']);
+                Route::get('/{id}', [MonthlyReportController::class, 'show'])->middleware($v);
+                Route::patch('/{id}/draft', [MonthlyReportController::class, 'saveDraft'])->middleware(['permission:education.monthly_report.edit', 'throttle:120,1']);
+                Route::post('/{id}/refresh', [MonthlyReportController::class, 'refresh'])->middleware(['permission:education.monthly_report.refresh', 'throttle:20,1']);
+                Route::post('/{id}/assign', [MonthlyReportController::class, 'assign'])->middleware(['permission:education.monthly_report.assign', 'throttle:20,1']);
+                Route::post('/{id}/submit', [MonthlyReportController::class, 'submit'])->middleware(['permission:education.monthly_report.submit', 'throttle:10,1']);
+                Route::get('/{id}/pdf', [MonthlyReportController::class, 'document'])->middleware(['permission:education.monthly_report.download', 'throttle:30,1']);
+                Route::get('/{id}/print', [MonthlyReportController::class, 'document'])->middleware(['permission:education.monthly_report.download', 'throttle:30,1']);
+            });
             // LSIT-010F-02 certificates
             Route::prefix('certificates')->group(function () {
                 $v = 'permission:education.certificate.view';

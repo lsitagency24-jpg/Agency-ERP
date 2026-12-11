@@ -63,7 +63,7 @@ class CrmNotificationService
     {
         $this->sync($user);
         $visible = $this->q->leads()->pluck('crm_leads.id')->all();
-        $rows = DB::table('crm_notifications')->where('user_id', $user->id)->where('type', 'not like', 'exam\\_%')->where(fn ($w) => $w->whereNull('lead_id')->orWhereIn('lead_id', $visible ?: [0]))->orderByDesc('id')->limit($limit)->get();
+        $rows = DB::table('crm_notifications')->where('user_id', $user->id)->where('type', 'not like', 'exam\\_%')->where('type', 'not like', 'mr\\_%')->where(fn ($w) => $w->whereNull('lead_id')->orWhereIn('lead_id', $visible ?: [0]))->orderByDesc('id')->limit($limit)->get();
         $items = $rows->map(fn ($r) => ['id' => $r->uuid, 'type' => $r->type, 'meta' => json_decode($r->meta ?: '{}', true), 'read' => $r->read_at !== null, 'at' => CarbonImmutable::parse($r->created_at)->toIso8601String()])->values()->all();
 
         return ['items' => $items, 'unread' => collect($items)->where('read', false)->count()];
@@ -71,7 +71,7 @@ class CrmNotificationService
 
     public function markRead(User $user, ?array $uuids): int
     {
-        $q = DB::table('crm_notifications')->where('user_id', $user->id)->where('type', 'not like', 'exam\\_%')->whereNull('read_at');
+        $q = DB::table('crm_notifications')->where('user_id', $user->id)->where('type', 'not like', 'exam\\_%')->where('type', 'not like', 'mr\\_%')->whereNull('read_at');
         if ($uuids !== null) {
             $q->whereIn('uuid', $uuids ?: ['-']);
         }
