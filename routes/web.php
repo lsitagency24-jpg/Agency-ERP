@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
+use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CrmController;
@@ -147,6 +148,23 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/courses', [EducationController::class, 'courseStore'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::put('/courses/{uuid}', [EducationController::class, 'courseUpdate'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::post('/courses/{uuid}/{to}', [EducationController::class, 'courseStatus'])->where('to', 'archive|restore')->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            // LSIT-010I centre staff, staff attendance, salary and daily cash (services re-check company and branch scope)
+            Route::get('/staff', [StaffController::class, 'index'])->middleware('permission:education.staff.manage');
+            Route::post('/staff', [StaffController::class, 'hire'])->middleware(['permission:education.staff.manage', 'throttle:20,1']);
+            Route::put('/staff/{id}', [StaffController::class, 'update'])->middleware(['permission:education.staff.manage', 'throttle:30,1']);
+            Route::post('/staff/{id}/{to}', [StaffController::class, 'status'])->where('to', 'stop|restart')->middleware(['permission:education.staff.manage', 'throttle:20,1']);
+            Route::get('/my-attendance', [StaffController::class, 'mine'])->middleware('permission:education.staff_attendance.self');
+            Route::post('/my-attendance/check-in', [StaffController::class, 'checkIn'])->middleware(['permission:education.staff_attendance.self', 'throttle:20,1']);
+            Route::post('/my-attendance/check-out', [StaffController::class, 'checkOut'])->middleware(['permission:education.staff_attendance.self', 'throttle:20,1']);
+            Route::get('/staff-attendance/day', [StaffController::class, 'day'])->middleware('permission:education.staff_attendance.manage');
+            Route::get('/staff-attendance/month', [StaffController::class, 'month'])->middleware('permission:education.staff_attendance.manage');
+            Route::post('/staff-attendance/mark', [StaffController::class, 'mark'])->middleware(['permission:education.staff_attendance.manage', 'throttle:60,1']);
+            Route::get('/salary', [StaffController::class, 'salarySheet'])->middleware('permission:education.salary.manage');
+            Route::post('/salary/pay', [StaffController::class, 'salaryPay'])->middleware(['permission:education.salary.manage', 'throttle:20,1']);
+            Route::get('/cash', [StaffController::class, 'cashDay'])->middleware('permission:education.cash.manage');
+            Route::post('/cash/close', [StaffController::class, 'cashClose'])->middleware(['permission:education.cash.manage', 'throttle:20,1']);
+            Route::post('/cash/handouts', [StaffController::class, 'handoutGive'])->middleware(['permission:education.cash.manage', 'throttle:30,1']);
+            Route::post('/cash/handouts/{id}/settle', [StaffController::class, 'handoutSettle'])->middleware(['permission:education.cash.manage', 'throttle:30,1']);
             // LSIT-010H-01 monthly management report (managers and assigned staff)
             Route::prefix('monthly-reports')->group(function () {
                 $v = 'permission:education.monthly_report.view';
