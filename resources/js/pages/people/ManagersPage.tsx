@@ -2,7 +2,7 @@ import { DataTable } from '@/components/DataTable';
 import { Pager, useDebounced, type Meta } from '@/components/org';
 import { RoleChips, UserStatusBadge, type PersonRow } from '@/components/people';
 import { EmptyState, ErrorState, Notice, TableSkeleton } from '@/components/States';
-import { Card, PageHeader, SelectInput, TextInput } from '@/components/ui';
+import { Card, LinkButton, PageHeader, SelectInput, TextInput } from '@/components/ui';
 import { localName } from '@/lib/format';
 import { useFetch } from '@/lib/useFetch';
 import { useApp } from '@/state/AppContext';
@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function ManagersPage() {
-    const { t, locale, me } = useApp();
+    const { t, locale, me, can } = useApp();
     const [q, setQ] = useState('');
     const [company, setCompany] = useState('');
     const [page, setPage] = useState(1);
@@ -21,7 +21,7 @@ export default function ManagersPage() {
     const list = useFetch<{ data: PersonRow[]; meta: Meta }>(`/managers?${qs}`);
     return (
         <>
-            <PageHeader title={t('mgr.title')} description={t('mgr.desc')} />
+            <PageHeader title={t('mgr.title')} description={t('mgr.desc')} actions={can('identity.user.create') ? <LinkButton to="/managers/new" data-testid="mgr-add">+ {t('mgr.new.add')}</LinkButton> : undefined} />
             <div className="mb-4"><Notice tone="info">{t('mgr.note')}</Notice></div>
             <Card>
                 <div className="mb-3 grid gap-3 sm:grid-cols-2">

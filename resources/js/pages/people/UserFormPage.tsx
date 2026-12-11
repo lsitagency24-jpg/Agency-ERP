@@ -161,7 +161,7 @@ export default function UserFormPage() {
 }
 
 /** Same as api() but adds the Idempotency-Key header that api() does not know about. */
-async function fetchCreate(body: unknown, key: string) {
+export async function fetchCreate(body: unknown, key: string) {
     const base = document.querySelector('meta[name="app-base"]')?.getAttribute('content') ?? '';
     const xsrf = decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
     const res = await fetch(`${base}/api/v1/users`, {

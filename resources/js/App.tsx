@@ -43,6 +43,7 @@ import EduStudentsPage from '@/pages/education/EduStudentsPage';
 import EduAttendancePage from '@/pages/education/EduAttendancePage';
 import EduExamsPage from '@/pages/education/EduExamsPage';
 import EduCertificatesPage from '@/pages/education/EduCertificatesPage';
+import ManagerFormPage from '@/pages/people/ManagerFormPage';
 import EduMonthlyReportPage from '@/pages/education/EduMonthlyReportPage';
 import CeoMonthlyReportsPage from '@/pages/ceo/CeoMonthlyReportsPage';
 import CeoReportTemplatePage from '@/pages/ceo/CeoReportTemplatePage';
@@ -141,6 +142,7 @@ export default function App() {
                             <Route path="/users/new" element={<Allowed path="/users"><UserFormPage /></Allowed>} />
                             <Route path="/users/:id" element={<Allowed path="/users"><UserProfilePage /></Allowed>} />
                             <Route path="/managers" element={<Allowed path="/managers"><ManagersPage /></Allowed>} />
+                            <Route path="/managers/new" element={<Allowed path="/managers"><ManagerFormPage /></Allowed>} />
                             <Route path="/managers/:id" element={<Allowed path="/managers"><UserProfilePage manager /></Allowed>} />
                             <Route path="/employees" element={<Allowed path="/employees"><EmployeesPage /></Allowed>} />
                             <Route path="/departments" element={<Allowed path="/departments"><LookupPage kind="departments" /></Allowed>} />
