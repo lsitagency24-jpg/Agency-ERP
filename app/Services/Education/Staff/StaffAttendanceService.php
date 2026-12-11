@@ -46,7 +46,7 @@ class StaffAttendanceService
         $s = $this->staff->mine();
         $date = $this->today()->toDateString();
 
-        return ['is_staff' => (bool) $s, 'date' => $date, 'today' => $s ? $this->present($this->row($s, $date)) : null,
+        return ['is_staff' => (bool) $s, 'office_start' => (string) config('lsit.education_office.start', '10:30'), 'date' => $date, 'today' => $s ? $this->present($this->row($s, $date)) : null,
             'recent' => $s ? EduStaffAttendance::query()->where('staff_id', $s->id)->orderByDesc('work_date')->limit(14)->get()->map(fn ($a) => $this->present($a))->all() : []];
     }
 
@@ -58,8 +58,10 @@ class StaffAttendanceService
             if ($this->row($s, $date)) {
                 return; // pressing twice changes nothing
             }
+            // Arriving after the office start time is recorded as late (the same rule for staff and managers, shown to them on their own page).
+            $late = $this->today()->format('H:i') > (string) config('lsit.education_office.start', '10:30');
             EduStaffAttendance::query()->create(['company_id' => $s->company_id, 'branch_id' => $s->branch_id, 'staff_id' => $s->id, 'work_date' => $date,
-                'check_in_at' => now(), 'status' => 'present', 'source' => 'self', 'updated_by' => $s->user_id]);
+                'check_in_at' => now(), 'status' => $late ? 'late' : 'present', 'source' => 'self', 'updated_by' => $s->user_id]);
         });
 
         return $this->mineToday();

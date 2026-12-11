@@ -240,7 +240,7 @@ function AttendanceBody({ co, br }: { co: string; br: string }) {
 
 // ============================================================ my attendance (staff)
 
-type MineData = { data: { is_staff: boolean; date: string; today: Mark; recent: NonNullable<Mark>[] } };
+type MineData = { data: { is_staff: boolean; office_start?: string; date: string; today: Mark; recent: NonNullable<Mark>[] } };
 
 export function MyAttendancePage() {
     const { t, toast } = useApp();
@@ -256,6 +256,7 @@ export function MyAttendancePage() {
     return (
         <div className="ceo-glass space-y-4" data-testid="mya-page">
             <PageHeader title={t('stf.my.title')} description={t('stf.my.sub')} />
+            {d.office_start && <p className="text-sm text-muted" data-testid="mya-start">{t('stf.my.officeStart', { time: d.office_start })}</p>}
             {!d.is_staff ? <Card><p className="text-sm text-muted">{t('stf.my.not')}</p></Card> : (
                 <>
                     <Card>

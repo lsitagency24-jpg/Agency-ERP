@@ -3,6 +3,11 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## LSIT-010I-5 Late arrival, monthly tracking report and pie charts (sandbox, NOT deployed)
+- Arriving after the office start time (`config('lsit.education_office.start')`, 10:30 Asia/Dhaka) is recorded as **late** for staff and managers (10:30 itself is on time). The "My attendance" page tells people the start time.
+- `/education/tracking` has a Day / Month switch. Month view per branch: pie (donut) charts of manager and staff attendance (on time / late / absent / leave / no record, with numbers and percentages), staff reports received, days the cash was closed, work given and done, complaints solved, and a list of who came late and when. Working days exclude Fridays (`weekly_off`); days before a person joined are not counted. Read-only.
+- No migration. Tests: late rule at 10:30/10:31 and the month figures in `OfficeDeskTest`.
+
 ## LSIT-010I-4 Manager tracking (sandbox, NOT deployed)
 - New CEO / company-manager page `/education/tracking` ("Manager tracking"): per branch and day it shows whether the branch manager came (check-in/out), sent their own daily report, how many staff came, how many staff reports were received, whether the daily cash was closed (with difference), student attendance sheets submitted, open and late assignments, unsolved complaints, and a 7-day strip. Read-only; every figure comes from records the branch already keeps. Permission `education.tracking.view` (CEO, Super Admin, Company Manager; not Branch Manager).
 - A branch manager can now press "I have arrived / I am leaving" and write a daily report like staff. This uses a hidden staff row (`edu_staff.is_manager`, new additive migration `2026_12_31_000001_phase10i4_manager_tracking`) created on first use; it never appears in My staff, the salary sheet or staff attendance, and a manager cannot edit or reset it. Tests added to `OfficeDeskTest`.

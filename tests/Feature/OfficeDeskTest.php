@@ -24,12 +24,19 @@ class OfficeDeskTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Illuminate\Support\Carbon::setTestNow(\Carbon\CarbonImmutable::now('Asia/Dhaka')->setTime(9, 0)); // on time, whatever the real clock says
         $this->seedWorld();
         Cache::flush();
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $this->co = $this->company('LSIT-IT')->uuid;
         $this->ram = $this->branch('RAMGANJ')->uuid;
         $this->chat = $this->branch('CHATKHIL')->uuid;
+    }
+
+    protected function tearDown(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow();
+        parent::tearDown();
     }
 
     private function manager(string $branch = 'RAMGANJ', string $email = 'bm@example.test'): User
@@ -192,5 +199,30 @@ class OfficeDeskTest extends TestCase
         $this->assertTrue($row['week'][6]['manager_present']);
         $this->getJson(self::API.'/tracking?company='.$this->co.'&date=2999-01-01')->assertStatus(422);
         unset($staff);
+    }
+
+    public function test_arriving_after_the_office_start_is_late_and_shows_in_the_monthly_tracking(): void
+    {
+        // Wednesday 16 Dec 2026, 10:31 in Dhaka: one minute after the 10:30 start.
+        \Illuminate\Support\Carbon::setTestNow(\Carbon\CarbonImmutable::create(2026, 12, 16, 10, 31, 0, 'Asia/Dhaka'));
+        $m = $this->manager();
+        [$staff] = $this->staff($m);
+        $this->actingAs($m);
+        $this->postJson(self::API.'/my-attendance/check-in')->assertOk()->assertJsonPath('data.today.status', 'late')->assertJsonPath('data.office_start', '10:30');
+        \Illuminate\Support\Carbon::setTestNow(\Carbon\CarbonImmutable::create(2026, 12, 16, 10, 30, 0, 'Asia/Dhaka'));
+        $this->actingAs($staff);
+        $this->postJson(self::API.'/my-attendance/check-in')->assertOk()->assertJsonPath('data.today.status', 'present');
+        $this->actingAs($this->makeUser('ceo@example.test', 'ceo'));
+        $row = collect($this->getJson(self::API.'/tracking?company='.$this->co.'&month=2026-12')->assertOk()->json('data.branches'))->firstWhere('branch.id', $this->ram);
+        $ms = $row['month_summary'];
+        $this->assertSame(14, $ms['working_days']); // 1-16 Dec without the two Fridays (4 and 11)
+        $this->assertSame(1, $ms['manager']['late']);
+        $this->assertSame(0, $ms['manager']['not_marked']);
+        $this->assertSame(1, $ms['staff']['present']);
+        $this->assertCount(1, $ms['late_list']);
+        $this->assertTrue($ms['late_list'][0]['is_manager']);
+        $this->assertSame('10:31', $ms['late_list'][0]['check_in']);
+        $this->getJson(self::API.'/tracking?company='.$this->co.'&month=2999-01')->assertStatus(422);
+        $this->getJson(self::API.'/tracking?company='.$this->co.'&month=bad')->assertStatus(422);
     }
 }

@@ -26,12 +26,19 @@ class StaffCashTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Illuminate\Support\Carbon::setTestNow(\Carbon\CarbonImmutable::now('Asia/Dhaka')->setTime(9, 0)); // on time, whatever the real clock says
         $this->seedWorld();
         Cache::flush();
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $this->co = $this->company('LSIT-IT')->uuid;
         $this->ram = $this->branch('RAMGANJ')->uuid;
         $this->chat = $this->branch('CHATKHIL')->uuid;
+    }
+
+    protected function tearDown(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow();
+        parent::tearDown();
     }
 
     private function manager(string $branch = 'RAMGANJ', string $email = 'bm@example.test'): User
