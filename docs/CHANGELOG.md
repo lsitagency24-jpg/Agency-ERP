@@ -207,3 +207,6 @@ Not done by design: accounting, expense workflow, payroll, attendance, 2FA, emai
 - Public `/verify/certificate/{token}` (no login, throttled, noindex): number, name, course, duration, issue date, status only.
 - Composer: `setasign/fpdi`, `tecnickcom/tcpdf` (^6). Fonts: Tinos, Roboto (Apache-2.0).
 - Education dashboard gets a certificates block and a Generate Certificate quick action; student profile gets a Certificates section. No financial change, no CEO wiring (provider contract `CertificateService::dashboardBlock` only).
+
+## Unreleased - admission form sections
+- `/education/admission` regrouped into Admission (date, student ID, course, batch, class start date from the batch, class days/time), Student, Contact, Fee and payment, Source, Extra. The unclear "ST batch" field is now "Old batch number (optional)" in an Extra section with an explanation. Batch list now sends start date, days and time. No database change.

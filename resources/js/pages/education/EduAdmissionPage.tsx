@@ -11,7 +11,7 @@ import { apiFail, CompanyPicker, nm, useEduScope, type Ref } from './kit';
 import { PhotoPicker } from './studentKit';
 
 type Opts = { data: { crm: boolean; sources: Ref[]; leads: { id: string; lead_no: string; name: string; phone: string; source_id: string | null; address: string | null }[];
-    accounts: { id: string; name: string; name_bn: string | null; type: string; branch_id: string | null }[]; batches: (Ref & { course_id: string; branch_id: string })[]; courses_fee: Record<string, string> } };
+    accounts: { id: string; name: string; name_bn: string | null; type: string; branch_id: string | null }[]; batches: (Ref & { course_id: string; branch_id: string; start_date: string | null; class_days: string[] | null; time_start: string | null; time_end: string | null })[]; courses_fee: Record<string, string> } };
 const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other'];
 const money = (s: string) => Math.round(parseFloat(s || '0') * 100) || 0;
 const fmt = (m: number) => (m / 100).toFixed(2);
@@ -33,6 +33,7 @@ export default function EduAdmissionPage() {
     const branch = v.branch || co?.branches[0]?.id || '';
     const courses = co?.courses ?? [];
     const batches = useMemo(() => (d?.batches ?? []).filter((b) => b.course_id === v.course && b.branch_id === branch), [d, v.course, branch]);
+    const picked = batches.find((b) => b.id === v.batch);
     const accounts = useMemo(() => (d?.accounts ?? []).filter((a) => !a.branch_id || a.branch_id === branch), [d, branch]);
     const fee = v.fee !== '' ? v.fee : (v.course && d?.courses_fee[v.course]) || '0';
     const due = Math.max(0, money(fee) - money(v.paid));
@@ -71,36 +72,42 @@ export default function EduAdmissionPage() {
                 <label className="ov-field ov-inline">{t('adm.branch')}<SelectInput value={branch} onChange={(e) => set('branch', e.target.value)} data-testid="adm-branch">{(co?.branches ?? []).map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></label></div></div>
             <Card>
                 <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(false); }} data-testid="adm-form">
-                    <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionPerson')}</h2>
+                    <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionAdmission')}</h2>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
-                        <Field label={t('adm.studentId')} id="a-id"><TextInput id="a-id" placeholder="Auto" title={t('adm.idHint')} value={v.student_code} onChange={(e) => set('student_code', e.target.value)} data-testid="adm-code" /></Field>
-                        <Field label={t('adm.stBatch')} id="a-sb"><TextInput id="a-sb" value={v.st_batch} onChange={(e) => set('st_batch', e.target.value)} /></Field>
                         <Field label={t('adm.date')} id="a-d"><TextInput id="a-d" type="date" required value={v.admission_date} max={today()} onChange={(e) => set('admission_date', e.target.value)} /></Field>
+                        <Field label={t('adm.studentId')} id="a-id" hint={t('adm.idHint')}><TextInput id="a-id" placeholder="Auto" value={v.student_code} onChange={(e) => set('student_code', e.target.value)} data-testid="adm-code" /></Field>
+                        <div />
+                        <Field label={t('adm.course')} id="a-c"><SelectInput id="a-c" required value={v.course} onChange={(e) => pickCourse(e.target.value)} data-testid="adm-course"><option value="">{t('adm.pickCourse')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
+                        <Field label={t('adm.batch')} id="a-cb" hint={!v.course ? t('adm.pickCourseFirst') : batches.length === 0 ? t('adm.noBatchForCourse') : undefined}><SelectInput id="a-cb" disabled={!v.course} value={v.batch} onChange={(e) => set('batch', e.target.value)} data-testid="adm-batch"><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
+                        <Field label={t('adm.classStart')} id="a-cs" hint={t('adm.classStartHint')}><TextInput id="a-cs" type="date" readOnly value={picked?.start_date ?? ''} data-testid="adm-class-start" /></Field>
+                        {picked && (picked.class_days?.length || picked.time_start) ? <p className="col-span-full text-xs text-muted" data-testid="adm-class-info">{t('adm.classDays')}: {(picked.class_days ?? []).map((x) => L(`edu.day.${x}`)).join(', ')}{picked.time_start ? ` · ${picked.time_start}–${picked.time_end ?? ''}` : ''}</p> : null}
+                    </div>
+
+                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionPerson')}</h2>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.name')} id="a-n"><TextInput id="a-n" required value={v.name} onChange={(e) => set('name', e.target.value)} data-testid="adm-name" /></Field>
-                        <Field label={t('adm.photo')} id="a-p"><PhotoPicker file={photo} onChange={setPhoto} /></Field>
                         <Field label={t('adm.father')} id="a-f"><TextInput id="a-f" value={v.father_name} onChange={(e) => set('father_name', e.target.value)} /></Field>
                         <Field label={t('adm.mother')} id="a-m"><TextInput id="a-m" value={v.mother_name} onChange={(e) => set('mother_name', e.target.value)} /></Field>
                         <Field label={t('adm.dob')} id="a-b"><TextInput id="a-b" type="date" max={today()} value={v.date_of_birth} onChange={(e) => set('date_of_birth', e.target.value)} /></Field>
+                        <Field label={t('adm.gender')} id="a-ge"><SelectInput id="a-ge" value={v.gender} onChange={(e) => set('gender', e.target.value)}><option value="" />{[['male', 'adm.male'], ['female', 'adm.female'], ['other', 'adm.otherG']].map(([x, k]) => <option key={x} value={x}>{L(k)}</option>)}</SelectInput></Field>
+                        <Field label={t('adm.religion')} id="a-r"><SelectInput id="a-r" value={v.religion} onChange={(e) => set('religion', e.target.value)}>{[['Islam', 'adm.islam'], ['Hinduism', 'adm.hindu'], ['Buddhism', 'adm.buddhist'], ['Christianity', 'adm.christian'], ['Other', 'adm.otherR']].map(([x, k]) => <option key={x} value={x}>{L(k)}</option>)}</SelectInput></Field>
+                        <Field label={t('adm.education')} id="a-e"><TextInput id="a-e" value={v.education} onChange={(e) => set('education', e.target.value)} /></Field>
+                        <Field label={t('adm.photo')} id="a-p"><PhotoPicker file={photo} onChange={setPhoto} /></Field>
                     </div>
-                    <Field label={t('adm.address')} id="a-a"><TextArea id="a-a" rows={1} value={v.address} onChange={(e) => set('address', e.target.value)} /></Field>
+
+                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionContact')}</h2>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
                         <Field label={t('adm.mobile')} id="a-mo"><TextInput id="a-mo" required inputMode="tel" value={v.mobile} onChange={(e) => set('mobile', e.target.value)} data-testid="adm-mobile" /></Field>
                         <Field label={t('adm.guardian')} id="a-g"><TextInput id="a-g" inputMode="tel" value={v.guardian_mobile} onChange={(e) => set('guardian_mobile', e.target.value)} /></Field>
-                        <Field label={t('adm.education')} id="a-e"><TextInput id="a-e" value={v.education} onChange={(e) => set('education', e.target.value)} /></Field>
-                        <>
-                            <Field label={t('adm.religion')} id="a-r"><SelectInput id="a-r" value={v.religion} onChange={(e) => set('religion', e.target.value)}>{[['Islam', 'adm.islam'], ['Hinduism', 'adm.hindu'], ['Buddhism', 'adm.buddhist'], ['Christianity', 'adm.christian'], ['Other', 'adm.otherR']].map(([x, k]) => <option key={x} value={x}>{L(k)}</option>)}</SelectInput></Field>
-                            <Field label={t('adm.gender')} id="a-ge"><SelectInput id="a-ge" value={v.gender} onChange={(e) => set('gender', e.target.value)}><option value="" />{[['male', 'adm.male'], ['female', 'adm.female'], ['other', 'adm.otherG']].map(([x, k]) => <option key={x} value={x}>{L(k)}</option>)}</SelectInput></Field>
-                        </>
                     </div>
+                    <Field label={t('adm.address')} id="a-a"><TextArea id="a-a" rows={2} value={v.address} onChange={(e) => set('address', e.target.value)} /></Field>
 
-                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionCourse')}</h2>
+                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionFee')}</h2>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
-                        <Field label={t('adm.course')} id="a-c"><SelectInput id="a-c" required value={v.course} onChange={(e) => pickCourse(e.target.value)} data-testid="adm-course"><option value="">{t('adm.pickCourse')}</option>{courses.map((c) => <option key={c.id} value={c.id}>{nm(c, locale)}</option>)}</SelectInput></Field>
-                        <Field label={t('adm.batch')} id="a-cb"><SelectInput id="a-cb" value={v.batch} onChange={(e) => set('batch', e.target.value)}><option value="">{t('adm.noBatch')}</option>{batches.map((b) => <option key={b.id} value={b.id}>{nm(b, locale)}</option>)}</SelectInput></Field>
                         <Field label={t('adm.fee')} id="a-fe"><TextInput id="a-fe" inputMode="decimal" value={fee} onChange={(e) => set('fee', e.target.value.replace(/[^\d.]/g, ''))} data-testid="adm-fee" /></Field>
                         <Field label={t('adm.paid')} id="a-pa"><TextInput id="a-pa" inputMode="decimal" value={v.paid} onChange={(e) => set('paid', e.target.value.replace(/[^\d.]/g, ''))} data-testid="adm-paid" /></Field>
-                        <Field label={t('adm.next')} id="a-nx"><TextInput id="a-nx" type="date" min={v.admission_date} value={v.next_payment_date} onChange={(e) => set('next_payment_date', e.target.value)} /></Field>
                         <Field label={t('adm.due')} id="a-du"><TextInput id="a-du" readOnly value={fmt(due)} data-testid="adm-due" /></Field>
+                        <Field label={t('adm.next')} id="a-nx"><TextInput id="a-nx" type="date" min={v.admission_date} value={v.next_payment_date} onChange={(e) => set('next_payment_date', e.target.value)} /></Field>
                         {money(v.paid) > 0 && (<>
                             <Field label={t('adm.account')} id="a-ac"><SelectInput id="a-ac" required value={v.account_id} onChange={(e) => set('account_id', e.target.value)} data-testid="adm-account"><option value="">{t('adm.pickAccount')}</option>{accounts.map((a) => <option key={a.id} value={a.id}>{nm(a, locale)}</option>)}</SelectInput></Field>
                             <Field label={t('adm.method')} id="a-me"><SelectInput id="a-me" value={v.payment_method} onChange={(e) => set('payment_method', e.target.value)}>{METHODS.map((m) => <option key={m} value={m}>{L(`fin.method.${m}`)}</option>)}</SelectInput></Field>
@@ -114,6 +121,11 @@ export default function EduAdmissionPage() {
                             <Field label={t('adm.source')} id="a-s"><SelectInput id="a-s" value={v.source} onChange={(e) => set('source', e.target.value)} data-testid="adm-source" title={t('adm.sourceHint')}><option value="">{t('adm.pickSource')}</option>{d.sources.map((s) => <option key={s.id} value={s.id}>{nm(s, locale)}</option>)}</SelectInput></Field>
                         </div>
                     </>)}
+
+                    <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t('adm.sectionExtra')}</h2>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 md:grid-cols-3">
+                        <Field label={t('adm.stBatch')} id="a-sb" hint={t('adm.stBatchHint')}><TextInput id="a-sb" value={v.st_batch} onChange={(e) => set('st_batch', e.target.value)} data-testid="adm-stbatch" /></Field>
+                    </div>
 
                     {err && <p role="alert" className="text-sm text-danger-fg" data-testid="adm-error">{err}</p>}
                     <div className="flex justify-end gap-2">
