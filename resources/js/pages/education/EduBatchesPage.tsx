@@ -86,8 +86,8 @@ export default function EduBatchesPage() {
                         </div>
                         {(sc.company?.instructors.length ?? 0) > 0 && <Field label={t('edu.f.instructor')} id="b-i"><SelectInput id="b-i" value={form.v.instructor_id} onChange={(e) => set('instructor_id', e.target.value)}><option value="">—</option>{(sc.company?.instructors ?? []).map((i) => <option key={i.id} value={i.id}>{nm(i, locale)}</option>)}</SelectInput></Field>}
                         <div className="grid gap-3 sm:grid-cols-2">
-                            <Field label={t('edu.f.start')} id="b-s"><TextInput id="b-s" type="date" required value={form.v.start_date} onChange={(e) => set('start_date', e.target.value)} /></Field>
-                            <Field label={t('edu.f.end')} id="b-e"><TextInput id="b-e" type="date" value={form.v.expected_end_date} onChange={(e) => set('expected_end_date', e.target.value)} /></Field>
+                            <Field label={t('edu.f.start')} id="b-s"><TextInput id="b-s" type="date" min="2000-01-01" max="2100-12-31" required value={form.v.start_date} onChange={(e) => set('start_date', e.target.value)} /></Field>
+                            <Field label={t('edu.f.end')} id="b-e"><TextInput id="b-e" type="date" min="2000-01-01" max="2100-12-31" value={form.v.expected_end_date} onChange={(e) => set('expected_end_date', e.target.value)} /></Field>
                         </div>
                         <fieldset className="flex flex-wrap gap-3 text-sm"><legend className="mb-1 font-medium">{t('edu.f.days')}</legend>
                             {days.map((d) => <label key={d} className="flex items-center gap-1"><input type="checkbox" checked={form.v.class_days.includes(d)} onChange={(e) => set('class_days', e.target.checked ? [...form.v.class_days, d] : form.v.class_days.filter((x) => x !== d))} /> {t(`edu.day.${d}` as MessageKey)}</label>)}

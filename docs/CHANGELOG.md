@@ -210,3 +210,6 @@ Not done by design: accounting, expense workflow, payroll, attendance, 2FA, emai
 
 ## Unreleased - admission form sections
 - `/education/admission` regrouped into Admission (date, student ID, course, batch, class start date from the batch, class days/time), Student, Contact, Fee and payment, Source, Extra. The unclear "ST batch" field is now "Old batch number (optional)" in an Extra section with an explanation. Batch list now sends start date, days and time. No database change.
+
+## Unreleased - impossible year guard
+- Batch dates (education) must be in 2000-2100 and student dates in 1940-2100; the batch form date pickers have the same limits. Fixes a typo such as year 0206 being saved. No database change.

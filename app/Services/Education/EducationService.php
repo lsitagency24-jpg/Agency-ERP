@@ -429,6 +429,9 @@ class EducationService
         if (! $d || $d->format('Y-m-d') !== $v) {
             throw new RuleViolation('invalid_date', "$label must be a valid date (YYYY-MM-DD).", 422);
         }
+        if ((int) $d->format('Y') < 2000 || (int) $d->format('Y') > 2100) {
+            throw new RuleViolation('invalid_date', "$label has an impossible year ({$d->format('Y')}). Check the year.", 422);
+        }
 
         return $v;
     }
