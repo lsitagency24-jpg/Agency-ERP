@@ -27,7 +27,7 @@ Draft: responsible manager or assigned staff edit. Submit: responsible manager o
 
 ## Tests (honest status)
 - `MonthlyReportTest`: 19 tests, 18 passed, 1 skipped (env-gated sample PDF generator), 231 assertions: PASS.
-- Full suite `php artisan test`: 339 tests, 336 passed, 3 skipped, run before the declaration checklist was added; PASS. After the checklist only `MonthlyReportTest` was re-run (PASS); the full suite has not been re-run since.
+- Full suite `php artisan test`: 340 tests, 337 passed, 3 skipped, 3436 assertions: PASS (run after the declaration checklist).
 - `npm run typecheck`, `npm run build`: PASS.
 - Playwright E2E on a throw-away SQLite DB (create, edit, save, add row, PDF, tick declarations, submit, lock, CEO inbox, correction with reason, original view, approve, template publish v2, mobile): PASS.
 - MariaDB migration: NOT EXECUTED. Production backup tool: not verified.
