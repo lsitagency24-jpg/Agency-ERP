@@ -49,14 +49,18 @@ class EducationController extends Controller
     {
         $out = [];
         foreach (Company::query()->where('status', '!=', 'archived')->orderBy('name')->get() as $c) {
-            if (! $this->edu->workspaceEnabled($c) || ! $this->access->can('education.dashboard.view', $c->id)) {
+            // A branch-scoped manager holds the permission on their branch only: list the company with just those branches.
+            $viewable = $this->access->branchIds('education.dashboard.view');
+            $mine = Branch::withoutGlobalScopes()->where('company_id', $c->id)->where('status', 'active')->when($viewable !== null, fn ($q) => $q->whereIn('id', $viewable ?: [0]))->get();
+            $companyWide = $this->access->can('education.dashboard.view', $c->id);
+            if (! $this->edu->workspaceEnabled($c) || (! $companyWide && $mine->isEmpty())) {
                 continue;
             }
             $out[] = ['id' => $c->uuid, 'name' => $c->name, 'name_bn' => $c->name_bn,
                 'can_manage_categories' => $this->access->can('education.category.manage', $c->id), 'can_manage_courses' => $this->access->can('education.course.manage', $c->id),
                 'can_manage_students' => $this->access->can('education.student.manage', $c->id) || $this->access->branchIds('education.student.manage') !== [],
                 'can_manage_batches' => $this->access->can('education.batch.manage', $c->id) || $this->access->branchIds('education.batch.manage') !== [],
-                'branches' => Branch::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('name')->get()->map(fn ($b) => ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn])->values(),
+                'branches' => ($companyWide ? Branch::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('name')->get() : $mine->sortBy('name'))->map(fn ($b) => ['id' => $b->uuid, 'name' => $b->name, 'name_bn' => $b->name_bn])->values(),
                 'categories' => CourseCategory::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('sort_order')->orderBy('name')->get()->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn])->values(),
                 'courses' => Course::query()->where('company_id', $c->id)->where('status', 'active')->orderBy('name')->get()->map(fn ($x) => ['id' => $x->uuid, 'name' => $x->name, 'name_bn' => $x->name_bn, 'code' => $x->code])->values(),
                 'instructors' => $this->access->can('workforce.employee.view', $c->id) ? Employee::query()->where(['company_id' => $c->id, 'employment_status' => 'active'])->orderBy('name')->get()->map(fn ($e) => ['id' => $e->uuid, 'name' => $e->name, 'name_bn' => $e->name_bn])->values() : []];

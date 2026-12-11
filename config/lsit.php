@@ -543,6 +543,9 @@ return [
             ['key' => 'ceo_monthly_reports', 'path' => '/ceo/monthly-reports', 'permission' => 'ceo.monthly_report.view', 'status' => 'implemented'],
             ['key' => 'ceo_report_template', 'path' => '/ceo/report-templates', 'permission' => 'ceo.monthly_report.template', 'status' => 'implemented'],
         ]],
+        ['group' => 'manager_reports', 'items' => [
+            ['key' => 'edu_monthly_report', 'path' => '/education/reports/monthly', 'permission' => 'education.monthly_report.view', 'status' => 'implemented', 'module' => 'education'],
+        ]],
         ['group' => 'education_workspace', 'items' => [
             ['key' => 'edu_workspace', 'path' => '/education', 'permission' => 'education.dashboard.view', 'status' => 'implemented', 'module' => 'education'],
         ]],
