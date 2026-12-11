@@ -787,6 +787,8 @@ export const educationEn = {
     'tpl.decl': 'Declaration checklist (last page)',
     'tpl.declHint': 'The manager must tick every line before submitting. It is printed on the last page of the PDF.',
     'tpl.addDecl': 'Add declaration',
+    'nav.group.manager_reports': 'Monthly report',
+    'dash.qa.monthlyReport': 'Monthly report',
 } as const;
 
 export const educationBn = {
@@ -1578,4 +1580,6 @@ export const educationBn = {
     'tpl.decl': 'ঘোষণার চেকলিস্ট (শেষ পাতা)',
     'tpl.declHint': 'জমা দেওয়ার আগে ম্যানেজারকে প্রতিটি লাইনে টিক দিতে হবে। এটি PDF-এর শেষ পাতায় ছাপা হয়।',
     'tpl.addDecl': 'ঘোষণা যোগ করুন',
+    'nav.group.manager_reports': 'মাসিক রিপোর্ট',
+    'dash.qa.monthlyReport': 'মাসিক রিপোর্ট',
 } as const;

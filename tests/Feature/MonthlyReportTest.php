@@ -469,6 +469,16 @@ class MonthlyReportTest extends TestCase
         $this->postJson('/api/v1'.'/ceo/monthly-reports/'.$d['id'].'/approve')->assertStatus(403);
     }
 
+    public function test_branch_manager_can_open_the_education_workspace_options(): void
+    {
+        $this->actingAs($this->manager('RAMGANJ', 'bm4@example.test'));
+        $r = $this->getJson(self::API.'/options')->assertOk();
+        $co = collect($r->json('data.companies'))->firstWhere('id', $this->co);
+        $this->assertNotNull($co, 'the branch manager must see their company in the education workspace');
+        $this->assertCount(1, $co['branches']);
+        $this->assertSame('Ramganj IT Center', $co['branches'][0]['name']);
+    }
+
     public function test_sample_pdf_for_visual_check(): void
     {
         $dir = getenv('MR_SAMPLE');
