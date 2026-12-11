@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\CrmInsightsController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\ExamController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
 use App\Http\Controllers\Api\V1\CompanyController;
@@ -123,6 +124,46 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/courses', [EducationController::class, 'courseStore'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::put('/courses/{uuid}', [EducationController::class, 'courseUpdate'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::post('/courses/{uuid}/{to}', [EducationController::class, 'courseStatus'])->where('to', 'archive|restore')->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            // LSIT-010F-01 exams and results
+            Route::prefix('exams')->group(function () {
+                $v = 'permission:education.exam.view';
+                Route::get('/options', [ExamController::class, 'options'])->middleware($v);
+                Route::get('/overview', [ExamController::class, 'overview'])->middleware($v);
+                Route::get('/notifications', [ExamController::class, 'notifications'])->middleware($v);
+                Route::post('/notifications/read', [ExamController::class, 'notificationsRead'])->middleware($v);
+                Route::get('/report/{type}', [ExamController::class, 'report'])->middleware([$v, 'throttle:60,1']);
+                Route::get('/categories', [ExamController::class, 'categories'])->middleware($v);
+                Route::post('/categories', [ExamController::class, 'categorySave'])->middleware(['permission:education.exam.settings', 'throttle:30,1']);
+                Route::put('/categories/{id}', [ExamController::class, 'categorySave'])->middleware(['permission:education.exam.settings', 'throttle:30,1']);
+                Route::post('/categories/{id}/{mode}', [ExamController::class, 'categoryArchive'])->where('mode', 'archive|restore')->middleware(['permission:education.exam.settings', 'throttle:30,1']);
+                Route::get('/grading-policies', [ExamController::class, 'policies'])->middleware($v);
+                Route::post('/grading-policies', [ExamController::class, 'policySave'])->middleware(['permission:education.exam.settings', 'throttle:30,1']);
+                Route::put('/grading-policies/{id}', [ExamController::class, 'policySave'])->middleware(['permission:education.exam.settings', 'throttle:30,1']);
+                Route::post('/grading-policies/{id}/{mode}', [ExamController::class, 'policyArchive'])->where('mode', 'archive|restore')->middleware(['permission:education.exam.settings', 'throttle:30,1']);
+                Route::get('/corrections', [ExamController::class, 'correctionList'])->middleware($v);
+                Route::post('/corrections/{id}/decide', [ExamController::class, 'correctionDecide'])->middleware(['permission:education.exam.correct_approve', 'throttle:30,1']);
+                Route::get('/', [ExamController::class, 'index'])->middleware($v);
+                Route::post('/', [ExamController::class, 'store'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::get('/{id}', [ExamController::class, 'show'])->middleware($v);
+                Route::patch('/{id}', [ExamController::class, 'update'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::get('/{id}/roster', [ExamController::class, 'roster'])->middleware($v);
+                Route::post('/{id}/roster', [ExamController::class, 'rosterChange'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::post('/{id}/schedule', [ExamController::class, 'schedule'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::post('/{id}/reschedule', [ExamController::class, 'reschedule'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::post('/{id}/cancel', [ExamController::class, 'cancel'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::post('/{id}/start', [ExamController::class, 'start'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::get('/{id}/marks', [ExamController::class, 'sheet'])->middleware($v);
+                Route::patch('/{id}/marks', [ExamController::class, 'saveMarks'])->middleware(['permission:education.exam.marks', 'throttle:120,1']);
+                Route::post('/{id}/submit', [ExamController::class, 'submit'])->middleware(['permission:education.exam.marks', 'throttle:30,1']);
+                Route::post('/{id}/{action}', [ExamController::class, 'workflow'])->where('action', 'review|return|approve|publish')->middleware([$v, 'throttle:30,1']);
+                Route::get('/{id}/results', [ExamController::class, 'results'])->middleware($v);
+                Route::get('/{id}/merit', [ExamController::class, 'merit'])->middleware($v);
+                Route::get('/{id}/marksheet/{student}', [ExamController::class, 'marksheet'])->middleware($v);
+                Route::post('/{id}/retake', [ExamController::class, 'retake'])->middleware(['permission:education.exam.manage', 'throttle:30,1']);
+                Route::post('/{id}/corrections', [ExamController::class, 'correctionStore'])->middleware(['permission:education.exam.correct', 'throttle:30,1']);
+            });
+            Route::get('/students/{uuid}/results', [ExamController::class, 'studentResults'])->middleware('permission:education.exam.view');
+            Route::get('/students/{uuid}/certificate-data', [ExamController::class, 'certificateContract'])->middleware('permission:education.exam.view');
             // LSIT-010E student attendance
             Route::prefix('attendance')->group(function () {
                 Route::get('/options', [AttendanceController::class, 'options'])->middleware('permission:education.attendance.view');
