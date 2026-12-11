@@ -98,7 +98,7 @@ export function liveRows(d: Detail, edits: Edits): Record<string, Row[]> {
 }
 
 /** Width of an input, sized to what goes in it (not stretched to the page). */
-const WIDTH: Record<string, string> = { integer: 'w-24', decimal: 'w-24', percentage: 'w-24', currency: 'w-32', date: 'w-40', dropdown: 'w-44', text: 'w-56', long_text: 'w-72', staff: 'w-48', course: 'w-48' };
+const WIDTH: Record<string, string> = { integer: '!w-24', decimal: '!w-24', percentage: '!w-24', currency: '!w-32', date: '!w-40', dropdown: '!w-44', text: '!w-56', long_text: '!w-72', staff: '!w-48', course: '!w-48' };
 const showNum = (col: Col, sec: Sec, v: Cell | undefined) => {
     if (v === null || v === undefined || v === '') return '—';
     const ty = shape(sec, col);
@@ -116,9 +116,9 @@ export function ReportGrid({ d, edits, onEdit, editable, canRows, onAdd, onRemov
                 const rows = live[s.key] ?? [];
                 const orig = d.data[s.key]?.rows ?? [];
                 return (
-                    <section key={s.key} className="w-fit max-w-full overflow-hidden rounded-lg border border-border" data-testid={`rep-sec-${s.key}`}>
+                    <section key={s.key} className="w-full max-w-4xl overflow-hidden rounded-lg border border-border" data-testid={`rep-sec-${s.key}`}>
                         <h3 className="px-3 py-2 text-sm font-semibold text-white" style={{ background: s.color }}>{i + 1}. {lbl(s, locale)}</h3>
-                        <div className="overflow-x-auto"><table className="w-auto text-sm">
+                        <div className="overflow-x-auto"><table className="w-full text-sm">
                             <thead><tr className="text-left text-muted">{s.columns.map((c) => <th key={c.key} className="whitespace-nowrap px-2 py-1 font-medium">{lbl(c, locale)}{c.required && <span className="text-danger"> *</span>}</th>)}{editable && canRows && s.allow_add_rows && <th />}</tr></thead>
                             <tbody>
                                 {rows.length === 0 && <tr><td colSpan={s.columns.length + 1} className="px-2 py-2 text-muted">{t('rep.noRows')}</td></tr>}
@@ -139,12 +139,14 @@ export function ReportGrid({ d, edits, onEdit, editable, canRows, onAdd, onRemov
                                             const num = ['integer', 'currency', 'decimal', 'percentage'].includes(c.type);
                                             const cls = `${w} !h-8 !px-2 ${num ? 'text-right tabular-nums' : ''}`;
                                             return (
-                                                <td key={c.key} className="px-2 py-1 align-top">
-                                                    {c.type === 'dropdown' ? <SelectInput className={cls} aria-label={lbl(c, locale)} value={cur} onChange={(e) => set(e.target.value)}><option value="" />{(c.options ?? []).map((o) => <option key={o}>{o}</option>)}</SelectInput>
-                                                        : c.type === 'long_text' ? <TextArea className={`${w} !min-h-12`} aria-label={lbl(c, locale)} rows={2} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />
-                                                            : <TextInput className={cls} aria-label={lbl(c, locale)} type={c.type === 'date' ? 'date' : 'text'} inputMode={num ? 'decimal' : undefined} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />}
-                                                    {src === 'system' && !(p in edits) && <span className="block text-xs text-muted">{t('rep.src.system')}</span>}
-                                                    {src === 'unavailable' && val == null && !(p in edits) && <span className="block text-xs text-warning">{t('rep.src.unavailable')}</span>}
+                                                <td key={c.key} className="px-2 py-1 align-middle">
+                                                    <div className={`flex items-center gap-2`}>
+                                                        {c.type === 'dropdown' ? <SelectInput className={cls} aria-label={lbl(c, locale)} value={cur} onChange={(e) => set(e.target.value)}><option value="" />{(c.options ?? []).map((o) => <option key={o}>{o}</option>)}</SelectInput>
+                                                            : c.type === 'long_text' ? <TextArea className={`${w} !min-h-12`} aria-label={lbl(c, locale)} rows={2} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />
+                                                                : <TextInput className={cls} aria-label={lbl(c, locale)} type={c.type === 'date' ? 'date' : 'text'} inputMode={num ? 'decimal' : undefined} value={cur} onChange={(e) => set(e.target.value)} data-testid={`in-${p}`} />}
+                                                        {src === 'system' && !(p in edits) && <span className="whitespace-nowrap text-xs text-muted">{t('rep.src.system')}</span>}
+                                                        {src === 'unavailable' && val == null && !(p in edits) && <span className="whitespace-nowrap text-xs text-warning">{t('rep.src.unavailable')}</span>}
+                                                    </div>
                                                 </td>
                                             );
                                         })}
