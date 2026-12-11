@@ -1,5 +1,5 @@
 export const staffEn = {
-    "nav.group.edu_staff_work": "Staff and daily cash",
+    "nav.group.edu_staff_work": "Staff section",
     "nav.edu_my_attendance": "My attendance",
     "nav.edu_staff_team": "My staff",
     "nav.edu_staff_attendance": "Staff attendance",
@@ -118,7 +118,7 @@ export const staffEn = {
 } as const;
 
 export const staffBn: Record<keyof typeof staffEn, string> = {
-    "nav.group.edu_staff_work": "স্টাফ ও দৈনিক ক্যাশ",
+    "nav.group.edu_staff_work": "স্টাফ সেকশন",
     "nav.edu_my_attendance": "আমার হাজিরা",
     "nav.edu_staff_team": "আমার স্টাফ",
     "nav.edu_staff_attendance": "স্টাফ হাজিরা",

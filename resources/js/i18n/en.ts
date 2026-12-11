@@ -5,6 +5,7 @@ import { financeEn } from './finance';
 import { billingEn } from './billing';
 import { educationEn } from './education';
 import { staffEn } from './staff';
+import { officeEn } from './office';
 import { crmEn } from './crm';
 import { peopleEn } from './people';
 
@@ -17,6 +18,7 @@ const en = {
     ...billingEn,
     ...educationEn,
     ...staffEn,
+    ...officeEn,
     ...crmEn,
     'app.name': 'LSIT Business OS',
     'app.subtitle': 'Centralized Business Management Platform',

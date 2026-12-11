@@ -137,7 +137,6 @@ return [
                 ['key' => 'edu_students', 'path' => '/education/students', 'permission' => 'education.student.view', 'status' => 'implemented', 'module' => 'students'],
                 ['key' => 'edu_courses', 'path' => '/education/courses', 'permission' => 'education.course.view', 'status' => 'implemented', 'module' => 'courses'],
                 ['key' => 'edu_batches', 'path' => '/education/batches', 'permission' => 'education.batch.view', 'status' => 'implemented', 'module' => 'batches'],
-                ['key' => 'edu_attendance', 'path' => '/education/attendance', 'permission' => 'education.attendance.view', 'status' => 'implemented', 'module' => 'student_attendance'],
                 ['key' => 'edu_exams', 'path' => '/education/exams', 'permission' => 'education.exam.view', 'status' => 'implemented', 'module' => 'examinations'],
                 ['key' => 'edu_certificates', 'path' => '/education/certificates', 'permission' => 'education.certificate.view', 'status' => 'implemented', 'module' => 'certificates'],
             ]],
@@ -146,26 +145,31 @@ return [
                 ['key' => 'edu_accounts', 'path' => '/finance/accounts', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
                 ['key' => 'edu_expense', 'path' => '/finance/expenses', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
             ]],
-            ['group' => 'edu_office', 'items' => [
-                ['key' => 'edu_staff', 'path' => '/employees', 'permission' => 'workforce.employee.view', 'status' => 'implemented'],
-                ['key' => 'edu_complaints', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => null],
-                ['key' => 'edu_tasks', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
-                ['key' => 'edu_assets', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 15],
-                ['key' => 'edu_routine', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
-            ]],
-            ['group' => 'edu_staff_work', 'items' => [
-                ['key' => 'edu_my_attendance', 'path' => '/education/my-attendance', 'permission' => 'education.staff_attendance.self', 'status' => 'implemented', 'module' => 'education'],
+            ['group' => 'edu_management', 'items' => [
+                ['key' => 'edu_assign', 'path' => '/education/assignments', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_mgmt_attendance', 'path' => '/education/attendance', 'permission' => 'education.attendance.manage', 'status' => 'implemented', 'module' => 'student_attendance'],
+                ['key' => 'edu_complaints', 'path' => '/education/complaints', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_assets', 'path' => '/education/assets', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_staff_team', 'path' => '/education/staff', 'permission' => 'education.staff.manage', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_staff_attendance', 'path' => '/education/staff/attendance', 'permission' => 'education.staff_attendance.manage', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_salary', 'path' => '/education/staff/salary', 'permission' => 'education.salary.manage', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_budget', 'path' => '/education/budget', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_monthly_report', 'path' => '/education/reports/monthly', 'permission' => 'education.monthly_report.view', 'status' => 'implemented', 'module' => 'education'],
+            ]],
+            ['group' => 'edu_staff_work', 'items' => [
+                ['key' => 'edu_attendance', 'path' => '/education/attendance', 'permission' => 'education.attendance.view', 'status' => 'implemented', 'module' => 'student_attendance'],
+                ['key' => 'edu_my_attendance', 'path' => '/education/my-attendance', 'permission' => 'education.staff_attendance.self', 'status' => 'implemented', 'module' => 'education'],
                 ['key' => 'edu_cash', 'path' => '/education/cash', 'permission' => 'education.cash.manage', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_my_work', 'path' => '/education/my-work', 'permission' => 'education.office.self', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_daily_reports', 'path' => '/education/daily-reports', 'permission' => 'education.office.manage', 'status' => 'implemented', 'module' => 'education'],
             ]],
             ['group' => 'edu_planning', 'items' => [
+                ['key' => 'edu_routine', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 10],
                 ['key' => 'edu_it_plans', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => null],
             ]],
             ['group' => 'edu_system', 'items' => [
                 ['key' => 'edu_reports', 'path' => '/finance/reports', 'permission' => 'simple.entry.view', 'status' => 'implemented'],
-                ['key' => 'edu_monthly_report', 'path' => '/education/reports/monthly', 'permission' => 'education.monthly_report.view', 'status' => 'implemented', 'module' => 'education'],
+                ['key' => 'edu_staff', 'path' => '/employees', 'permission' => 'workforce.employee.view', 'status' => 'implemented'],
                 ['key' => 'edu_activity', 'path' => '/audit-logs', 'permission' => 'system.audit.view', 'status' => 'implemented'],
                 ['key' => 'edu_users', 'path' => '/users', 'permission' => 'identity.user.view', 'status' => 'implemented'],
             ]],
@@ -339,6 +343,8 @@ return [
         'education.staff_attendance.manage' => ['education', 'See and correct the daily attendance of your staff', true],
         'education.staff_attendance.self' => ['education', 'Give your own daily attendance (arrived / leaving) from your own account', false],
         'education.cash.manage' => ['education', 'Close the daily cash and keep the list of cash given to people', true],
+        'education.office.manage' => ['education', 'Give work to staff, record complaints and assets, plan the monthly budget and read daily staff reports', true],
+        'education.office.self' => ['education', 'See the work given to you and write your own daily report', false],
         'education.attendance.manage' => ['education', 'Review attendance, approve corrections and take attendance for any batch in scope', true],
         'crm.dashboard.view' => ['crm', 'View the CRM overview and work queue', false],
         'crm.lead.view' => ['crm', 'View all leads in the granted company or branch', false],
@@ -380,7 +386,7 @@ return [
     // Default role bundles. These are data: administrators can change them later.
     'roles' => [
         'ceo' => ['CEO', 'সিইও', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
             'dashboard.ceo.view',
             'organization.company.view', 'organization.company.manage', 'organization.branch.view', 'organization.branch.manage',
             'organization.company.create', 'organization.company.update', 'organization.company.archive',
@@ -404,7 +410,7 @@ return [
             'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'super_admin' => ['Super Admin', 'সুপার অ্যাডমিন', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
             'dashboard.admin.view',
             'organization.company.view', 'organization.company.manage', 'organization.branch.view', 'organization.branch.manage',
             'organization.company.create', 'organization.company.update', 'organization.company.archive',
@@ -426,7 +432,7 @@ return [
             'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'company_manager' => ['Company Manager', 'কোম্পানি ম্যানেজার', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
             'dashboard.manager.view', 'organization.company.view', 'organization.branch.view', 'identity.user.view',
             'organization.company_module.view', 'organization.company_settings.view', 'organization.activity.view',
             'workforce.manager.view', 'workforce.employee.view',
@@ -436,7 +442,7 @@ return [
             'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'branch_manager' => ['Branch Manager', 'শাখা ম্যানেজার', [
-            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage',
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage', 'education.office.manage', 'education.office.self',
             'dashboard.manager.view', 'organization.company.view', 'organization.branch.view',
             'simple.entry.view', 'simple.entry.record',
             'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view', 'education.batch.manage', 'education.student.view', 'education.student.manage', 'education.attendance.view', 'education.attendance.take', 'education.attendance.manage', 'education.exam.view', 'education.exam.manage', 'education.exam.marks', 'education.exam.review', 'education.exam.correct', 'education.exam.export', 'education.certificate.view', 'education.certificate.draft', 'education.certificate.approve', 'education.certificate.issue', 'education.certificate.download', 'education.certificate.bulk', 'education.certificate.correct', 'education.certificate.reports', 'education.monthly_report.view', 'education.monthly_report.create', 'education.monthly_report.edit', 'education.monthly_report.rows', 'education.monthly_report.refresh', 'education.monthly_report.review', 'education.monthly_report.submit', 'education.monthly_report.download', 'education.monthly_report.assign',
@@ -478,7 +484,7 @@ return [
         'education_staff' => ['Centre Staff', 'কেন্দ্রের স্টাফ', [
             'dashboard.employee.view', 'organization.company.view', 'organization.branch.view',
             'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
-            'education.attendance.view', 'education.attendance.take', 'education.staff_attendance.self',
+            'education.attendance.view', 'education.attendance.take', 'education.staff_attendance.self', 'education.office.self',
         ]],
         'instructor' => ['Instructor', 'প্রশিক্ষক', [
             'dashboard.employee.view', 'organization.company.view', 'organization.branch.view', 'education.dashboard.view', 'education.category.view', 'education.course.view', 'education.batch.view',
@@ -508,6 +514,12 @@ return [
         '/education/staff/salary' => 'education.salary.manage',
         '/education/cash' => 'education.cash.manage',
         '/education/my-attendance' => 'education.staff_attendance.self',
+        '/education/assignments' => 'education.office.manage',
+        '/education/complaints' => 'education.office.manage',
+        '/education/assets' => 'education.office.manage',
+        '/education/budget' => 'education.office.manage',
+        '/education/daily-reports' => 'education.office.manage',
+        '/education/my-work' => 'education.office.self',
         '/ceo' => 'dashboard.ceo.view',
         '/admin' => 'dashboard.admin.view',
         '/manager' => 'dashboard.manager.view',

@@ -3,6 +3,12 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## LSIT-010I-2 Office desk and sidebar sections (sandbox, NOT deployed)
+- Education sidebar now has two clear sections: **Management** (assignments, management attendance, complaints, assets, my staff, staff attendance, salary, monthly budget, monthly report) and **Staff section** (attendance, my attendance, daily cash, daily report, staff daily reports). Class routine and IT plans stay "Planned".
+- New working pages: `/education/assignments` (give work to a staff member, status open/done/cancelled; staff mark their own work done on `/education/my-work`), `/education/complaints` (received / being looked at / solved, a solution note is required), `/education/assets` (name, quantity, place, status), `/education/budget` (monthly PLAN lines with a total; posts nothing), `/education/my-work` (staff: own work + one daily report per day), `/education/daily-reports` (manager: reports of a day and who did not send).
+- New migration `2026_12_30_000001_phase10i2_office_records` (additive, one table `edu_office_records`), permissions `education.office.manage` and `education.office.self`, `OfficeService`, `OfficeController`. Tests: `OfficeDeskTest` (6).
+- Fix: a branch manager can open the Education dashboard of the branch they manage (it answered "not allowed for this company" before); a company-wide view still needs the company-level permission.
+
 ## LSIT-010I Centre staff, staff attendance, salary and daily cash (sandbox, NOT deployed)
 - New: a manager hires staff from `/education/staff` (account + employee record + fixed role `education_staff`); staff take student attendance on the batches they teach and give their own attendance (`/education/my-attendance`, "I have arrived / I am leaving"). Staff see no money, no other staff.
 - Manager pages: staff attendance (day list, correction with a note, month grid), salary sheet (pay once per staff per month; the payment is ONE ordinary expense created through `FinanceService::record`, so the manager's expense limit and approval apply), daily cash (expected cash from the accounts, counted cash, difference with a reason, one closing per day) and a follow-up list of cash given to people (a memo, not an accounting entry).

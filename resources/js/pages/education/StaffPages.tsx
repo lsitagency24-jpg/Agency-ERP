@@ -12,7 +12,7 @@ import { apiFail, CompanyPicker, nm, useEduScope } from './kit';
 
 const k = (s: string) => s as MessageKey;
 const fmt = (v: string | number | null | undefined) => (v === null || v === undefined || v === '' ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+export const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
 const BRANCH_KEY = 'lsit.edu.branch';
 
 /** Company + branch the manager is working on. The server still checks both on every request. */
@@ -41,7 +41,7 @@ function ScopeBar({ s }: { s: ReturnType<typeof useBranchScope> }) {
 }
 
 /** Shared page frame: loading / no workspace / no branch / content. */
-function Frame({ title, sub, actions, test, children }: { title: string; sub: string; actions?: React.ReactNode; test: string; children: (c: { co: string; br: string }) => React.ReactNode }) {
+export function Frame({ title, sub, actions, test, children }: { title: string; sub: string; actions?: React.ReactNode; test: string; children: (c: { co: string; br: string }) => React.ReactNode }) {
     const { t } = useApp();
     const s = useBranchScope();
     if (s.sc.error) return <ErrorState onRetry={s.sc.reload} title={t('edu.loadError')} />;

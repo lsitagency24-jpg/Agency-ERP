@@ -30,6 +30,7 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - LSIT-010F-01 exams and results: implemented in the sandbox (`/education/exams`, `ExamService`, `ResultCalculator`), not deployed until the owner types "live push". 
 - LSIT-010F-02 certificates: implemented in the sandbox (`/education/certificates`, `CertificateService`, `CertificatePdf`), not deployed until the owner types "live push". STOP after 010F-02.
 - LSIT-010I centre staff, staff attendance, salary and daily cash: implemented in the sandbox (`/education/staff`, `/education/cash`), not deployed until the owner types "live push".
+- LSIT-010I-2 office desk (assignments, complaints, assets, budget plan, daily report) and Management / Staff section menu: implemented in the sandbox, not deployed until the owner types "live push".
 - LSIT-010H-01 monthly management report: implemented in the sandbox (`/education/reports/monthly`, `/ceo/monthly-reports`, `/ceo/report-templates`), not deployed until the owner types "live push".
 - Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
@@ -174,3 +175,4 @@ Do not treat Proposed or Planned items as built or as final.
 ## Centre staff conventions (LSIT-010I, implemented)
 - Lives in `App\Services\Education\Staff` (`StaffService` hire and scope, `StaffAttendanceService`, `SalaryService`, `CashService`). Every query is scoped by company and branch there; another branch answers 404/403. Staff accounts use the fixed `education_staff` role and never see money.
 - Salary is ONE expense through `FinanceService::record` (never a second ledger); one payment per staff per month. Daily cash expected figures come only from the accounts; closing changes no financial record. Unmarked staff days are never turned into absent automatically.
+- Office desk (LSIT-010I-2) lives in `App\Services\Education\Office\OfficeService` (table `edu_office_records`, one row kind per screen). Managers need `education.office.manage`, staff `education.office.self`; a staff member only sees work given to them and writes one daily report a day. The monthly budget is a plan: never post it to the accounts.

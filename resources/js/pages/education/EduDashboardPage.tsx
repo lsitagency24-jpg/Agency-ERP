@@ -2,7 +2,7 @@ import { ErrorState, Skeleton } from '@/components/States';
 import { Button, Card, LinkButton, PageHeader, SelectInput } from '@/components/ui';
 import { useFetch } from '@/lib/useFetch';
 import { useApp } from '@/state/AppContext';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Taka } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
@@ -68,6 +68,8 @@ export default function EduDashboardPage() {
     const sc = useEduScope();
     const [branch, setBranch] = useState('');
     const d = useFetch<Dash>(sc.company ? `/education/dashboard?company=${sc.company.id}${branch ? `&branch=${branch}` : ''}` : null, [sc.company?.id, branch]);
+    // A branch manager has no company-wide view: when "all branches" is refused, open their own branch instead of an error.
+    useEffect(() => { if (d.error && !branch && sc.company?.branches?.length) setBranch(sc.company.branches[0].id); }, [d.error, branch, sc.company]);
     if (sc.error) return <ErrorState onRetry={sc.reload} title={t('edu.loadError')} />;
     if (!sc.loading && !sc.company) return <Card><p className="text-sm text-muted">{t('edu.noWorkspace')}</p></Card>;
     const x = d.data?.data;

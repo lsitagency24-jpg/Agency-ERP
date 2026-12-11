@@ -72,10 +72,17 @@ class EducationController extends Controller
     public function dashboard(Request $request): JsonResponse
     {
         $request->validate(['company' => ['required', 'string', 'size:26'], 'branch' => ['nullable', 'string', 'size:26']]);
-        $c = $this->edu->company((string) $request->query('company'), 'education.dashboard.view');
+        $co = Company::query()->where('uuid', (string) $request->query('company'))->first() ?: throw new RuleViolation('invalid_company', 'Choose a company.', 422);
         $b = null;
         if ($request->query('branch')) {
-            $b = Branch::query()->where(['uuid' => (string) $request->query('branch'), 'company_id' => $c->id])->first() ?: throw new RuleViolation('not_found', 'Branch not found.', 404);
+            $b = Branch::query()->where(['uuid' => (string) $request->query('branch'), 'company_id' => $co->id])->first() ?: throw new RuleViolation('not_found', 'Branch not found.', 404);
+        }
+        // A company-wide view needs the company-level permission; a branch manager may open the dashboard of a branch they manage.
+        if ($b !== null && ! $this->access->can('education.dashboard.view', $co->id) && $this->access->can('education.dashboard.view', $co->id, $b->id)) {
+            $this->edu->requireWorkspace($co);
+            $c = $co;
+        } else {
+            $c = $this->edu->company((string) $request->query('company'), 'education.dashboard.view');
         }
 
         return response()->json(['data' => $this->dash->build($c, $b)]);
