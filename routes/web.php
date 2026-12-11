@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BusinessTypeController;
 use App\Http\Controllers\Api\V1\CeoOverviewController;
 use App\Http\Controllers\Api\V1\MonthlyReportController;
+use App\Http\Controllers\Api\V1\OfficeController;
 use App\Http\Controllers\Api\V1\StaffController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CampaignController;
@@ -165,6 +166,15 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/cash/close', [StaffController::class, 'cashClose'])->middleware(['permission:education.cash.manage', 'throttle:20,1']);
             Route::post('/cash/handouts', [StaffController::class, 'handoutGive'])->middleware(['permission:education.cash.manage', 'throttle:30,1']);
             Route::post('/cash/handouts/{id}/settle', [StaffController::class, 'handoutSettle'])->middleware(['permission:education.cash.manage', 'throttle:30,1']);
+            // LSIT-010I-2 office desk: assignments, complaints, assets, budget plan (managers) + my work and daily report (staff)
+            Route::get('/office-reports', [OfficeController::class, 'reports'])->middleware('permission:education.office.manage');
+            Route::get('/my-work', [OfficeController::class, 'myWork'])->middleware('permission:education.office.self');
+            Route::post('/my-work/report', [OfficeController::class, 'writeReport'])->middleware(['permission:education.office.self', 'throttle:30,1']);
+            Route::post('/my-work/assignments/{id}/done', [OfficeController::class, 'markMine'])->middleware(['permission:education.office.self', 'throttle:30,1']);
+            Route::get('/office/{kind}', [OfficeController::class, 'index'])->where('kind', 'assignment|complaint|asset|budget')->middleware('permission:education.office.manage');
+            Route::post('/office/{kind}', [OfficeController::class, 'store'])->where('kind', 'assignment|complaint|asset|budget')->middleware(['permission:education.office.manage', 'throttle:60,1']);
+            Route::put('/office/{kind}/{id}', [OfficeController::class, 'update'])->where('kind', 'assignment|complaint|asset|budget')->middleware(['permission:education.office.manage', 'throttle:60,1']);
+            Route::delete('/office/{kind}/{id}', [OfficeController::class, 'destroy'])->where('kind', 'assignment|complaint|asset|budget')->middleware(['permission:education.office.manage', 'throttle:30,1']);
             // LSIT-010H-01 monthly management report (managers and assigned staff)
             Route::prefix('monthly-reports')->group(function () {
                 $v = 'permission:education.monthly_report.view';
