@@ -153,6 +153,7 @@ Route::prefix('api/v1')->group(function () {
             Route::get('/staff', [StaffController::class, 'index'])->middleware('permission:education.staff.manage');
             Route::post('/staff', [StaffController::class, 'hire'])->middleware(['permission:education.staff.manage', 'throttle:20,1']);
             Route::put('/staff/{id}', [StaffController::class, 'update'])->middleware(['permission:education.staff.manage', 'throttle:30,1']);
+            Route::post('/staff/{id}/reset-password', [StaffController::class, 'resetPassword'])->middleware(['permission:education.staff.manage', 'throttle:10,1']);
             Route::post('/staff/{id}/{to}', [StaffController::class, 'status'])->where('to', 'stop|restart')->middleware(['permission:education.staff.manage', 'throttle:20,1']);
             Route::get('/my-attendance', [StaffController::class, 'mine'])->middleware('permission:education.staff_attendance.self');
             Route::post('/my-attendance/check-in', [StaffController::class, 'checkIn'])->middleware(['permission:education.staff_attendance.self', 'throttle:20,1']);

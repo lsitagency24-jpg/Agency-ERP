@@ -10,6 +10,7 @@ use App\Models\Employee;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\SessionService;
 use App\Services\Education\EducationService;
 use App\Services\UserService;
 use App\Support\Access\AccessService;
@@ -90,6 +91,24 @@ class StaffService
         }
     }
 
+    /** A sign-in name chosen by the manager: 3-30 lowercase letters, digits, dot, dash or underscore, not used by anyone else. */
+    private function cleanUsername(?string $raw, ?int $exceptUserId = null): ?string
+    {
+        $u = $raw === null ? '' : mb_strtolower(trim($raw));
+        if ($u === '') {
+            return null;
+        }
+        if (! preg_match('/^[a-z0-9._-]{3,30}$/', $u)) {
+            throw new RuleViolation('invalid_username', 'Username must be 3 to 30 letters, numbers, dot, dash or underscore (no spaces).', 422);
+        }
+        $taken = AccessService::runAsSystem(fn () => User::withTrashed()->withoutGlobalScopes()->where('username', $u)->when($exceptUserId, fn ($q) => $q->where('id', '!=', $exceptUserId))->exists());
+        if ($taken) {
+            throw new RuleViolation('username_taken', 'This username is already used. Choose another one.', 422);
+        }
+
+        return $u;
+    }
+
     /**
      * Hire: creates the account, the employee record and the staff row in one transaction.
      *
@@ -107,6 +126,7 @@ class StaffService
                 throw new RuleViolation('privilege_escalation', 'You cannot give access you do not hold yourself.', 403);
             }
         }
+        $in['username'] = $this->cleanUsername($in['username'] ?? null);
         $salary = $this->money($in['monthly_salary'] ?? null);
         if (! empty($in['monthly_salary']) && ! $this->access->can('education.salary.manage', $c->id, $b->id)) {
             throw new RuleViolation('forbidden', 'You cannot set salaries.', 403);
@@ -143,6 +163,11 @@ class StaffService
             }
             $set['monthly_salary_minor'] = $this->money($in['monthly_salary']);
         }
+        if (array_key_exists('username', $in) && ($new = $this->cleanUsername($in['username'], $s->user_id)) !== null) {
+            AccessService::runAsSystem(fn () => User::withoutGlobalScopes()->whereKey($s->user_id)->update(['username' => $new, 'updated_by' => $this->me()->id]));
+            $set['username'] = true; // the audit row lists the changed fields only
+        }
+        unset($set['username']);
         $s->forceFill($set)->save();
         $this->audit->record('education.staff.updated', ['company_id' => $s->company_id, 'branch_id' => $s->branch_id, 'subject_type' => 'edu_staff', 'subject_id' => $s->uuid, 'new' => ['fields' => array_keys($set)]]);
 
@@ -168,5 +193,26 @@ class StaffService
         $this->audit->record('education.staff.'.($to === 'stopped' ? 'stopped' : 'restarted'), ['company_id' => $s->company_id, 'branch_id' => $s->branch_id, 'subject_type' => 'edu_staff', 'subject_id' => $s->uuid]);
 
         return $s->refresh();
+    }
+
+    /** A new one-time password for a staff member who lost theirs. The old sessions end; the staff member must choose a new password at the next sign-in. */
+    public function resetPassword(string $uuid): array
+    {
+        $s = $this->find($uuid, 'education.staff.manage');
+        $actor = $this->me();
+        $user = AccessService::runAsSystem(fn () => User::withoutGlobalScopes()->find($s->user_id));
+        if (! $user || $user->id === $actor->id) {
+            throw new RuleViolation('forbidden', 'You cannot reset this password here.', 403);
+        }
+        $password = UserService::generatePassword();
+        DB::transaction(function () use ($user, $password, $actor, $s) {
+            AccessService::runAsSystem(function () use ($user, $password, $actor) {
+                $user->forceFill(['password' => $password, 'must_change_password' => true, 'password_changed_at' => null, 'remember_token' => null, 'updated_by' => $actor->id])->save();
+            });
+            app(SessionService::class)->revokeAll($user);
+            $this->audit->record('education.staff.password_reset', ['company_id' => $s->company_id, 'branch_id' => $s->branch_id, 'subject_type' => 'edu_staff', 'subject_id' => $s->uuid]);
+        });
+
+        return ['password' => $password, 'username' => $user->username];
     }
 }
