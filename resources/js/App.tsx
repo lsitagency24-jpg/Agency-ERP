@@ -41,6 +41,10 @@ import EduCoursesPage from '@/pages/education/EduCoursesPage';
 import EduAdmissionPage from '@/pages/education/EduAdmissionPage';
 import EduStudentsPage from '@/pages/education/EduStudentsPage';
 import EduAttendancePage from '@/pages/education/EduAttendancePage';
+import EduExamsPage from '@/pages/education/EduExamsPage';
+import EduExamDetailPage from '@/pages/education/EduExamDetailPage';
+import EduExamMarksPage from '@/pages/education/EduExamMarksPage';
+import EduMarksheetPage from '@/pages/education/EduMarksheetPage';
 import EduStudentProfilePage from '@/pages/education/EduStudentProfilePage';
 import EduBatchesPage from '@/pages/education/EduBatchesPage';
 import CrmPage from '@/pages/crm/CrmPage';
@@ -154,6 +158,10 @@ export default function App() {
                             <Route path="/education/courses" element={<Allowed path="/education/courses"><EduCoursesPage /></Allowed>} />
                             <Route path="/education/admission" element={<Allowed path="/education/admission"><EduAdmissionPage /></Allowed>} />
                             <Route path="/education/attendance" element={<Allowed path="/education/attendance"><EduAttendancePage /></Allowed>} />
+                            <Route path="/education/exams" element={<Allowed path="/education/exams"><EduExamsPage /></Allowed>} />
+                            <Route path="/education/exams/:id" element={<Allowed path="/education/exams"><EduExamDetailPage /></Allowed>} />
+                            <Route path="/education/exams/:id/marks" element={<Allowed path="/education/exams"><EduExamMarksPage /></Allowed>} />
+                            <Route path="/education/exams/:id/marksheet/:student" element={<Allowed path="/education/exams"><EduMarksheetPage /></Allowed>} />
                             <Route path="/education/students" element={<Allowed path="/education/students"><EduStudentsPage /></Allowed>} />
                             <Route path="/education/students/:id" element={<Allowed path="/education/students"><EduStudentProfilePage /></Allowed>} />
                             <Route path="/education/batches" element={<Allowed path="/education/batches"><EduBatchesPage /></Allowed>} />

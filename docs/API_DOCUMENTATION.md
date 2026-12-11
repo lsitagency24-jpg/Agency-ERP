@@ -136,3 +136,6 @@ All routes need the company module `education_crm` ON and the permission shown; 
 | GET `/options`, `/routine`, `/dashboard`, `/roster`, `/sessions`, `/sessions/{id}`, `/corrections`, `/report/{daily|monthly|students|batches|courses|instructors}` | `education.attendance.view`; reports of at most 93 days for instructor submission. |
 | POST `/sessions` (`submit` true/false), `/sessions/{id}/submit`, `/sessions/{id}/corrections` | `education.attendance.take`; 409 `already_submitted`, 422 `incomplete`. |
 | POST `/sessions/{id}/review`, `/corrections/{id}/decide` | `education.attendance.manage`. |
+
+## Exams and results (LSIT-010F-01), all under `/api/v1/education/exams`
+options, overview, notifications, report/{type} (`?format=csv`), categories, grading-policies, corrections (+ `/corrections/{id}/decide`), list/create, `{id}` show/patch, roster, schedule, reschedule, cancel, start, marks (GET sheet / PATCH save with `version`, `submit`), submit, review, return, approve, publish, results, merit, marksheet/{student}, retake, `{id}/corrections`. Also `GET /education/students/{uuid}/results` and `/certificate-data`. Every call needs the `examinations` module ON and the matching `education.exam.*` permission; errors use `{code, message}`.

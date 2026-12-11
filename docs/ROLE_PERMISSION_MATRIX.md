@@ -154,3 +154,6 @@ CEO, Super Admin, Company Manager: all `crm.*`. Branch Manager: all except `crm.
 
 ## Phase 10E attendance roles
 `education.attendance.view`, `.take` and `.manage` (sensitive) go to CEO, Super Admin, Company Manager and Branch Manager. New role Instructor: view + take only, limited to batches assigned to them; cannot review or approve corrections.
+
+## Phase 10F exam permissions (LSIT-010F-01)
+`education.exam.view|manage|settings|marks|review|approve|publish|correct|correct_approve|export`. CEO, Super Admin, Company Manager: all. Branch Manager: view, manage, marks, review, correct, export (branch only). Instructor: view, marks, correct (own batches or exams assigned to them). Approving a result needs a different user from the one who submitted it; approving a correction needs a different user from the requester. settings, approve, publish and correct_approve are sensitive.

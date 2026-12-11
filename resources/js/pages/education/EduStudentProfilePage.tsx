@@ -8,6 +8,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Dialog, Taka, today } from '../accounts/shared';
 import type { MessageKey } from '@/i18n';
 import { apiFail, nm } from './kit';
+import { StudentExams } from './StudentExams';
 import { PhotoPicker, photoUrl, type StudentDetail } from './studentKit';
 
 type Opts = { data: { accounts: { id: string; name: string; name_bn: string | null; branch_id: string | null }[]; batches: { id: string; name: string; name_bn: string | null; course_id: string; branch_id: string }[] } };
@@ -118,6 +119,7 @@ export default function EduStudentProfilePage() {
                     <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setEdit(null)}>{t('common.cancel')}</Button><Button type="submit" loading={busy} data-testid="edit-save">{t('common.save')}</Button></div>
                 </form>)}
             </Dialog>
+            <StudentExams id={s.id} />
         </div>
     );
 }

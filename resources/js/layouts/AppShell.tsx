@@ -13,7 +13,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 const navIcon: Record<string, string> = {
     dashboard: 'dashboard', companies: 'building', branches: 'branch', business_types: 'layers', modules: 'layers', audit_logs: 'log', settings: 'settings',
     managers: 'user', employees: 'user', departments: 'building', designations: 'layers', user_management: 'user', roles_permissions: 'shield', active_sessions: 'lock',
-    edu_workspace: 'briefcase', edu_dashboard: 'dashboard', edu_courses: 'layers', edu_batches: 'users', edu_admission: 'user', edu_students: 'users', edu_attendance: 'check', edu_visitors: 'users', edu_marketing: 'activity', edu_categories: 'layers', edu_payments: 'briefcase', edu_accounts: 'briefcase', edu_expense: 'briefcase', edu_staff: 'user', edu_reports: 'activity', edu_activity: 'log', edu_users: 'shield',
+    edu_workspace: 'briefcase', edu_dashboard: 'dashboard', edu_courses: 'layers', edu_batches: 'users', edu_admission: 'user', edu_students: 'users', edu_attendance: 'check', edu_exams: 'log', edu_visitors: 'users', edu_marketing: 'activity', edu_categories: 'layers', edu_payments: 'briefcase', edu_accounts: 'briefcase', edu_expense: 'briefcase', edu_staff: 'user', edu_reports: 'activity', edu_activity: 'log', edu_users: 'shield',
     accounting_overview: 'dashboard', chart_of_accounts: 'layers', cash_bank_accounts: 'briefcase', journal_entries: 'log', general_ledger: 'log', trial_balance: 'activity', opening_balances: 'upload', financial_periods: 'clock', accounting_reports: 'activity',
 };
 
