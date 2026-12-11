@@ -224,4 +224,39 @@ class StaffCashTest extends TestCase
         $this->actingAs($this->manager('CHATKHIL', 'o@example.test'));
         $this->postJson(self::API.'/cash/handouts/'.$h['id'].'/settle', ['returned' => '1'])->assertNotFound();
     }
+
+    public function test_manager_picks_and_changes_the_username_and_resets_a_lost_password(): void
+    {
+        $m = $this->manager();
+        $this->actingAs($m);
+        // No phone or email needed: the sign-in name is enough. A chosen name is kept exactly.
+        $a = $this->postJson(self::API.'/staff', ['company' => $this->co, 'branch' => $this->ram, 'name' => 'Rahim Uddin', 'username' => 'Rahim.U'])->assertCreated()->json();
+        $this->assertSame('rahim.u', $a['username']);
+        // A name already used, or one with spaces, is refused (never silently renamed).
+        $this->postJson(self::API.'/staff', ['company' => $this->co, 'branch' => $this->ram, 'name' => 'Another', 'username' => 'rahim.u'])->assertStatus(422)->assertJsonPath('code', 'username_taken');
+        $this->postJson(self::API.'/staff', ['company' => $this->co, 'branch' => $this->ram, 'name' => 'Another', 'username' => 'bad name'])->assertStatus(422)->assertJsonPath('code', 'invalid_username');
+        $b = $this->postJson(self::API.'/staff', ['company' => $this->co, 'branch' => $this->ram, 'name' => 'Karim Ali'])->assertCreated()->json();
+        $this->assertNotEmpty($b['username']);
+        // Change the username later; the old one stops working, taken names are refused.
+        $id = $a['data']['id'];
+        $this->putJson(self::API.'/staff/'.$id, ['username' => $b['username']])->assertStatus(422)->assertJsonPath('code', 'username_taken');
+        $this->putJson(self::API.'/staff/'.$id, ['username' => 'rahim.new'])->assertOk();
+        $this->assertSame(1, User::withoutGlobalScopes()->where('username', 'rahim.new')->count());
+        // Reset: a new one-time password that must be changed; the old password no longer matches.
+        $u = User::withoutGlobalScopes()->where('username', 'rahim.new')->firstOrFail();
+        $oldHash = $u->password;
+        $res = $this->postJson(self::API.'/staff/'.$id.'/reset-password')->assertOk()->json();
+        $this->assertSame('rahim.new', $res['username']);
+        $this->assertNotSame($a['initial_password'], $res['initial_password']);
+        $u->refresh();
+        $this->assertNotSame($oldHash, $u->password);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($res['initial_password'], $u->password));
+        $this->assertTrue((bool) $u->must_change_password);
+        // Another branch's manager cannot reset it; staff cannot either.
+        $this->actingAs($this->manager('CHATKHIL', 'other@example.test'));
+        $this->postJson(self::API.'/staff/'.$id.'/reset-password')->assertNotFound();
+        $u->forceFill(['must_change_password' => false])->save();
+        $this->actingAs($u);
+        $this->postJson(self::API.'/staff/'.$id.'/reset-password')->assertForbidden();
+    }
 }

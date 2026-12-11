@@ -3,6 +3,10 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## LSIT-010I-3 Staff sign-in name and password reset (sandbox, NOT deployed)
+- A manager can choose the staff sign-in name when hiring (3-30 small letters/numbers/dot/dash/underscore); a used or invalid name is refused with a message instead of being renamed silently. Phone or email is no longer required: leaving the name empty makes one from the person's name. The name can be changed later from "My staff" (Edit).
+- New "Reset password" on "My staff": makes a new one-time password (shown once), ends the old sessions and forces a new password at the next sign-in. Audited, never logs the password; other branches answer 404, staff cannot do it. Test added to `StaffCashTest`.
+
 ## LSIT-010I-2 Office desk and sidebar sections (sandbox, NOT deployed)
 - Education sidebar now has two clear sections: **Management** (assignments, management attendance, complaints, assets, my staff, staff attendance, salary, monthly budget, monthly report) and **Staff section** (attendance, my attendance, daily cash, daily report, staff daily reports). Class routine and IT plans stay "Planned".
 - New working pages: `/education/assignments` (give work to a staff member, status open/done/cancelled; staff mark their own work done on `/education/my-work`), `/education/complaints` (received / being looked at / solved, a solution note is required), `/education/assets` (name, quantity, place, status), `/education/budget` (monthly PLAN lines with a total; posts nothing), `/education/my-work` (staff: own work + one daily report per day), `/education/daily-reports` (manager: reports of a day and who did not send).

@@ -73,8 +73,10 @@ function StaffTable({ co, br }: { co: string; br: string }) {
     const { t, toast } = useApp();
     const q = `?company=${co}&branch=${br}`;
     const list = useFetch<{ data: StaffRow[] }>(`/education/staff${q}`, [co, br]);
-    const [edit, setEdit] = useState<{ id: string; title: string; salary: string } | null>(null);
+    const [edit, setEdit] = useState<{ id: string; title: string; salary: string; username: string } | null>(null);
     const [stop, setStop] = useState<StaffRow | null>(null);
+    const [reset, setReset] = useState<StaffRow | null>(null);
+    const [secret, setSecret] = useState<{ password: string; username: string } | null>(null);
     const [busy, setBusy] = useState(false);
     const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); list.reload(); } catch (e) { toast('error', apiFail(e, t('stf.err'))); } finally { setBusy(false); } };
     if (list.error && !list.data) return <ErrorState onRetry={list.reload} />;
@@ -87,7 +89,7 @@ function StaffTable({ co, br }: { co: string; br: string }) {
                 <thead><tr className="text-left text-muted"><th className="px-3 py-2">{t('stf.name')}</th><th className="px-3 py-2">{t('stf.role')}</th><th className="px-3 py-2">{t('stf.phone')}</th><th className="px-3 py-2 text-right">{t('stf.salary')}</th><th className="px-3 py-2">{t('stf.status')}</th><th /></tr></thead>
                 <tbody>{rows.map((r) => (
                     <tr key={r.id} className="border-t border-border" data-testid={`stf-row-${r.username}`}>
-                        <td className="px-3 py-2"><div className="font-medium">{r.name_bn || r.name}</div><div className="text-xs text-muted">{r.username}</div></td>
+                        <td className="px-3 py-2"><div className="font-medium">{r.name_bn || r.name}</div>{edit?.id === r.id ? <TextInput aria-label={t('stf.usernameLabel')} autoCapitalize="none" className="!h-8" value={edit.username} onChange={(e) => setEdit({ ...edit, username: e.target.value })} data-testid="stf-edit-user" /> : <div className="text-xs text-muted">{t('stf.usernameLabel')}: {r.username}</div>}</td>
                         <td className="px-3 py-2">{edit?.id === r.id ? <TextInput aria-label={t('stf.role')} value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /> : (r.title ?? '—')}</td>
                         <td className="px-3 py-2">{r.phone ?? '—'}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{edit?.id === r.id && r.monthly_salary !== null ? <TextInput aria-label={t('stf.salary')} inputMode="decimal" className="text-right" value={edit.salary} onChange={(e) => setEdit({ ...edit, salary: e.target.value })} /> : fmt(r.monthly_salary)}</td>
@@ -95,12 +97,13 @@ function StaffTable({ co, br }: { co: string; br: string }) {
                         <td className="whitespace-nowrap px-3 py-2 text-right">
                             {edit?.id === r.id ? (
                                 <>
-                                    <Button loading={busy} onClick={() => run(async () => { await api('PUT', `/education/staff/${r.id}`, { title: edit.title, ...(r.monthly_salary !== null ? { monthly_salary: edit.salary } : {}) }); setEdit(null); })}>{t('stf.save')}</Button>{' '}
+                                    <Button loading={busy} onClick={() => run(async () => { await api('PUT', `/education/staff/${r.id}`, { title: edit.title, username: edit.username, ...(r.monthly_salary !== null ? { monthly_salary: edit.salary } : {}) }); setEdit(null); })}>{t('stf.save')}</Button>{' '}
                                     <Button variant="secondary" onClick={() => setEdit(null)}>{t('stf.cancel')}</Button>
                                 </>
                             ) : (
                                 <>
-                                    <Button variant="secondary" onClick={() => setEdit({ id: r.id, title: r.title ?? '', salary: r.monthly_salary ?? '' })}>{t('stf.edit')}</Button>{' '}
+                                    <Button variant="secondary" onClick={() => setEdit({ id: r.id, title: r.title ?? '', salary: r.monthly_salary ?? '', username: r.username })}>{t('stf.edit')}</Button>{' '}
+                                    <Button variant="secondary" onClick={() => setReset(r)} data-testid={`stf-reset-${r.username}`}>{t('stf.reset')}</Button>{' '}
                                     {r.status === 'active'
                                         ? <Button variant="secondary" onClick={() => setStop(r)} data-testid={`stf-stop-${r.username}`}>{t('stf.stop')}</Button>
                                         : <Button variant="secondary" onClick={() => run(() => api('POST', `/education/staff/${r.id}/restart`))}>{t('stf.restart')}</Button>}
@@ -112,6 +115,9 @@ function StaffTable({ co, br }: { co: string; br: string }) {
             </table></div>
             <ConfirmDialog open={!!stop} title={t('stf.stop')} body={t('stf.stopHint')} confirmLabel={t('stf.stop')} danger busy={busy} onCancel={() => setStop(null)}
                 onConfirm={() => run(async () => { await api('POST', `/education/staff/${stop!.id}/stop`); setStop(null); })} />
+            <ConfirmDialog open={!!reset} title={t('stf.reset')} body={t('stf.resetHint')} confirmLabel={t('stf.reset')} busy={busy} onCancel={() => setReset(null)}
+                onConfirm={() => run(async () => { const res = await api<{ initial_password: string; username: string }>('POST', `/education/staff/${reset!.id}/reset-password`); setReset(null); setSecret({ password: res.initial_password, username: res.username }); })} />
+            <PasswordRevealDialog password={secret?.password ?? null} username={secret?.username} onClose={() => setSecret(null)} />
         </Card>
     );
 }
@@ -138,7 +144,6 @@ function HireForm({ co, br, done, toast }: { co: string; br: string; done: () =>
     const submit = async () => {
         const next: Record<string, string> = {};
         if (!f.name.trim()) next.name = t('err.fieldRequired');
-        if (!f.phone.trim() && !f.email.trim() && !f.username.trim()) next.phone = t('stf.loginNeeded');
         setErr(next);
         if (Object.keys(next).length) return;
         setBusy(true);
@@ -158,7 +163,7 @@ function HireForm({ co, br, done, toast }: { co: string; br: string; done: () =>
                 <Field label={t('stf.salary')} id="stf-salary" hint={t('stf.salaryHint')}><TextInput id="stf-salary" inputMode="decimal" value={f.monthly_salary} onChange={(e) => set('monthly_salary', e.target.value)} data-testid="stf-f-salary" /></Field>
                 <Field label={t('stf.phone')} id="stf-phone" error={err.phone}><TextInput id="stf-phone" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} invalid={!!err.phone} data-testid="stf-f-phone" /></Field>
                 <Field label={t('stf.email')} id="stf-email"><TextInput id="stf-email" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
-                <Field label={t('stf.username')} id="stf-user"><TextInput id="stf-user" value={f.username} onChange={(e) => set('username', e.target.value)} /></Field>
+                <Field label={t('stf.username')} id="stf-user" hint={t('stf.usernameHint')}><TextInput id="stf-user" autoCapitalize="none" value={f.username} onChange={(e) => set('username', e.target.value)} data-testid="stf-f-user" /></Field>
             </div>
             <div className="mt-5"><Button loading={busy} onClick={submit} data-testid="stf-hire">{t('stf.hire')}</Button></div>
             <PasswordRevealDialog password={secret?.password ?? null} username={secret?.username} onClose={() => { setSecret(null); done(); }} />

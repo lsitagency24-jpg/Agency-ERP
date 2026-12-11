@@ -42,9 +42,6 @@ class StaffController extends Controller
         $in = $r->validate(['company' => ['required', 'string', 'size:26'], 'branch' => ['required', 'string', 'size:26'], 'name' => ['required', 'string', 'max:120'], 'name_bn' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:30'], 'email' => ['nullable', 'email', 'max:190'], 'username' => ['nullable', 'string', 'max:60'], 'title' => ['nullable', 'string', 'max:80'],
             'monthly_salary' => ['nullable', 'string', 'max:20'], 'joined_on' => ['nullable', 'date_format:Y-m-d']]);
-        if (empty($in['phone']) && empty($in['email']) && empty($in['username'])) {
-            return response()->json(['code' => 'login_needed', 'message' => 'Give a phone number, an email or a username so the staff member can sign in.'], 422);
-        }
         $res = $this->staff->hire($in);
 
         return response()->json(['data' => $this->staff->present($res['staff'], $res['user'], true), 'initial_password' => $res['password'], 'username' => $res['user']->username], 201);
@@ -52,10 +49,17 @@ class StaffController extends Controller
 
     public function update(Request $r, string $id): JsonResponse
     {
-        $in = $r->validate(['title' => ['nullable', 'string', 'max:80'], 'monthly_salary' => ['nullable', 'string', 'max:20']]);
+        $in = $r->validate(['title' => ['nullable', 'string', 'max:80'], 'monthly_salary' => ['nullable', 'string', 'max:20'], 'username' => ['nullable', 'string', 'max:60']]);
         $s = $this->staff->update($id, array_intersect_key($in, $r->all()));
 
         return $this->ok(['id' => $s->uuid]);
+    }
+
+    public function resetPassword(string $id): JsonResponse
+    {
+        $res = $this->staff->resetPassword($id);
+
+        return response()->json(['initial_password' => $res['password'], 'username' => $res['username']]);
     }
 
     public function status(string $id, string $to): JsonResponse
