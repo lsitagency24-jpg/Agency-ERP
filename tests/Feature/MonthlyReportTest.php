@@ -457,6 +457,18 @@ class MonthlyReportTest extends TestCase
         $this->assertStringContainsString('<b>X</b>', $html);
     }
 
+    public function test_managers_cannot_open_any_ceo_page_or_api(): void
+    {
+        $d = $this->make();
+        $this->actingAs($this->manager('RAMGANJ', 'bm2@example.test'));
+        foreach (['/ceo/monthly-reports', '/ceo/monthly-reports/overview', '/ceo/monthly-reports/'.$d['id'], '/ceo/monthly-reports/notifications', '/ceo/report-templates', '/ceo/report-templates/default'] as $u) {
+            $this->getJson('/api/v1'.$u)->assertStatus(403);
+        }
+        $this->postJson('/api/v1'.'/ceo/report-templates', ['company' => $this->co, 'structure' => ['sections' => []]])->assertStatus(403);
+        $this->putJson('/api/v1'.'/ceo/report-templates/deadline', ['company' => $this->co, 'deadline_day' => 5])->assertStatus(403);
+        $this->postJson('/api/v1'.'/ceo/monthly-reports/'.$d['id'].'/approve')->assertStatus(403);
+    }
+
     public function test_sample_pdf_for_visual_check(): void
     {
         $dir = getenv('MR_SAMPLE');
