@@ -3,6 +3,9 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## Certificates: Bangla names no longer block generation
+- Students whose name or parents' names are in Bangla are now eligible. The Generate step asks for the English spelling (stored only in the certificate, the student profile is unchanged). Eligibility returns `needs_english`; draft accepts `english.{name,father,mother}`. Test added in `CertificateTest`.
+
 ## [Unreleased]
 
 ### Education — admission and student profile (sandbox, NOT deployed)

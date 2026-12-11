@@ -69,6 +69,19 @@ class CertificateTest extends TestCase
         $this->assertSame(hash('sha256', $bytes), $row->pdf_sha256);
     }
 
+    public function test_bangla_name_needs_english_spelling_then_issues(): void
+    {
+        AccessService::runAsSystem(fn () => Student::query()->where('uuid', $this->stu[0])->update(['name' => 'ইসমাইল হোসেন সজিব', 'father_name' => 'আব্দুল করিম']));
+        $row = collect($this->getJson(self::API.'/certificates/students?company='.$this->co())->assertOk()->json('data'))->firstWhere('id', $this->stu[0]);
+        $this->assertTrue($row['eligibility']['eligible']);
+        $this->assertSame(['name', 'father'], $row['eligibility']['needs_english']);
+        $this->postJson(self::API.'/certificates', ['student' => $this->stu[0]])->assertStatus(422);
+        $d = $this->postJson(self::API.'/certificates', ['student' => $this->stu[0], 'english' => ['name' => 'Ismail Hossain Sajib', 'father' => 'Abdul Karim']])->assertCreated()->json('data');
+        $this->post(self::API.'/certificates/'.$d['id'].'/issue')->assertOk();
+        $this->assertSame('Ismail Hossain Sajib', Certificate::query()->where('uuid', $d['id'])->first()->snapshot['name']);
+        $this->assertSame('ইসমাইল হোসেন সজিব', Student::query()->where('uuid', $this->stu[0])->value('name'));
+    }
+
     public function test_numbers_are_sequential_and_unique(): void
     {
         $a = $this->issue($this->stu[0]);

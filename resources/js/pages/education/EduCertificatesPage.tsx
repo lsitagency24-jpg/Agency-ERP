@@ -1,5 +1,5 @@
 import { ErrorState, Skeleton } from '@/components/States';
-import { Button, Card, PageHeader, SelectInput, StatusBadge, TextInput } from '@/components/ui';
+import { Button, Card, Field, PageHeader, SelectInput, StatusBadge, TextInput } from '@/components/ui';
 import { api, basePath } from '@/lib/api';
 import type { MessageKey } from '@/i18n';
 import { useFetch } from '@/lib/useFetch';
@@ -11,7 +11,7 @@ import { apiFail, CompanyPicker, useEduScope } from './kit';
 type Opts = { data: { permissions: Record<string, boolean>; branches: { id: string; name: string }[]; courses: { id: string; name: string }[]; reports: string[] } };
 type Cert = { id: string; code: string | null; status: string; pdf_status: string; version: number; issue_date: string | null; name: string | null; course: string | null; duration: string | null; branch: string | null; downloadable: boolean; verify_url: string | null;
     student: { id: string; name: string; code: string } | null; history?: { action: string; by: string | null; note: string | null; created_at: string }[]; corrections?: { id: string; reason: string; status: string; changes: Record<string, string> }[] };
-type Elig = { eligible: boolean; reason: string | null; evidence: string[]; missing: string[]; can_confirm_manually: boolean; existing: string | null };
+type Elig = { eligible: boolean; reason: string | null; evidence: string[]; missing: string[]; can_confirm_manually: boolean; existing: string | null; needs_english?: string[] };
 type Stu = { id: string; code: string; name: string; status: string; course: string | null; eligibility: Elig };
 type Paged<T> = { data: T[]; meta: { total: number; page: number; last_page: number } };
 
@@ -74,13 +74,13 @@ function Generate({ co, opts, can, initial }: { co: string; opts: Opts; can: Rec
     const [q, setQ] = useState(''); const [branch, setBranch] = useState(''); const [course, setCourse] = useState('');
     const qs = `company=${co}&q=${encodeURIComponent(q)}&branch=${branch}&course=${course}`;
     const list = useFetch<Paged<Stu>>(`/education/certificates/students?${qs}`, [qs]);
-    const [sel, setSel] = useState<Stu | null>(null);
+    const [sel, setSel] = useState<Stu | null>(null); const [en, setEn] = useState<Record<string, string>>({});
     const [cert, setCert] = useState<Cert | null>(null);
     const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
     const [confirm, setConfirm] = useState(false); const [note, setNote] = useState('');
     useEffect(() => { if (initial) setQ(initial); }, [initial]);
     const run = async (fn: () => Promise<Cert | void>) => { setBusy(true); setErr(''); try { const r = await fn(); if (r) setCert(r); } catch (e) { setErr(apiFail(e, t('cert.err.generic'))); } finally { setBusy(false); } };
-    const draft = () => run(async () => (await api<{ data: Cert }>('POST', '/education/certificates', { student: sel!.id, confirm_completion: confirm, note })).data);
+    const draft = () => run(async () => (await api<{ data: Cert }>('POST', '/education/certificates', { student: sel!.id, confirm_completion: confirm, note, english: en })).data);
     const act = (a: string) => run(async () => { const r = await api<{ data: Cert }>('POST', `/education/certificates/${cert!.id}/${a}`, {}); if (a === 'issue') toast('success', t('cert.issued')); return r.data; });
     if (cert) {
         return (
@@ -114,14 +114,16 @@ function Generate({ co, opts, can, initial }: { co: string; opts: Opts; can: Rec
                 {list.data.data.map((s) => <tr key={s.id} className={`border-t border-border ${sel?.id === s.id ? 'bg-surface-2' : ''}`}><td className="py-1">{s.name} <span className="text-muted">{s.code}</span></td><td>{s.course}</td>
                     <td>{s.eligibility.eligible ? <StatusBadge tone="success">{t('cert.eligible')}</StatusBadge> : <StatusBadge tone="warning">{t(k(`cert.r.${s.eligibility.reason}`))}</StatusBadge>}
                         {s.eligibility.missing.length > 0 && <Link className="ml-2 text-link hover:underline" to={`/education/students/${s.id}`}>{t('cert.fixProfile')}: {s.eligibility.missing.join(', ')}</Link>}</td>
-                    <td className="text-right"><Button variant="secondary" disabled={!!s.eligibility.existing || (!s.eligibility.eligible && !s.eligibility.can_confirm_manually)} onClick={() => { setSel(s); setConfirm(false); setNote(''); }} data-testid={`cert-pick-${s.code}`}>{t('cert.a.select')}</Button></td></tr>)}
+                    <td className="text-right"><Button variant="secondary" disabled={!!s.eligibility.existing || (!s.eligibility.eligible && !s.eligibility.can_confirm_manually)} onClick={() => { setSel(s); setConfirm(false); setNote(''); setEn({}); }} data-testid={`cert-pick-${s.code}`}>{t('cert.a.select')}</Button></td></tr>)}
             </tbody></table></div>}
             {sel && <div className="mt-4 space-y-2 rounded border border-border p-3">
                 <p className="text-sm font-medium">{sel.name} — {sel.course}</p>
                 {!sel.eligibility.eligible && <><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} data-testid="cert-confirm" />{t('cert.confirmCompletion')}</label>
                     <TextInput placeholder={t('cert.confirmNote')} value={note} onChange={(e) => setNote(e.target.value)} /></>}
+                {(sel.eligibility.needs_english ?? []).length > 0 && <div className="space-y-2" data-testid="cert-english"><p className="text-sm text-muted">{t('cert.needEnglish')}</p>
+                    {(sel.eligibility.needs_english ?? []).map((f) => <Field key={f} id={`cert-en-${f}`} label={t(k(`cert.en.${f}`))}><TextInput value={en[f] ?? ''} onChange={(e) => setEn({ ...en, [f]: e.target.value })} id={`cert-en-${f}`} data-testid={`cert-en-${f}`} /></Field>)}</div>}
                 {err && <p className="text-sm text-danger" role="alert">{err}</p>}
-                <Button loading={busy} disabled={!sel.eligibility.eligible && !(confirm && note.trim())} onClick={draft} data-testid="cert-generate">{t('cert.a.generate')}</Button>
+                <Button loading={busy} disabled={(!sel.eligibility.eligible && !(confirm && note.trim())) || (sel.eligibility.needs_english ?? []).some((f) => !(en[f] ?? '').trim())} onClick={draft} data-testid="cert-generate">{t('cert.a.generate')}</Button>
             </div>}
         </Card>
     );
