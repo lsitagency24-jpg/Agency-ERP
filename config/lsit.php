@@ -380,6 +380,7 @@ return [
     // Default role bundles. These are data: administrators can change them later.
     'roles' => [
         'ceo' => ['CEO', 'সিইও', [
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage',
             'dashboard.ceo.view',
             'organization.company.view', 'organization.company.manage', 'organization.branch.view', 'organization.branch.manage',
             'organization.company.create', 'organization.company.update', 'organization.company.archive',
@@ -403,6 +404,7 @@ return [
             'crm.dashboard.view', 'crm.lead.view', 'crm.lead.view_assigned', 'crm.lead.create', 'crm.lead.edit', 'crm.lead.archive', 'crm.lead.assign', 'crm.followup.manage', 'crm.source.manage', 'crm.campaign.view', 'crm.campaign.manage', 'crm.report.view', 'crm.report.export', 'crm.review.manage',
         ]],
         'super_admin' => ['Super Admin', 'সুপার অ্যাডমিন', [
+            'education.staff.manage', 'education.salary.manage', 'education.staff_attendance.manage', 'education.staff_attendance.self', 'education.cash.manage',
             'dashboard.admin.view',
             'organization.company.view', 'organization.company.manage', 'organization.branch.view', 'organization.branch.manage',
             'organization.company.create', 'organization.company.update', 'organization.company.archive',

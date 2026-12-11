@@ -3,6 +3,12 @@
 Format: newest first. Each entry lists what changed, why, and which docs were updated.
 Versioning begins when the first application release exists (semantic versioning proposed).
 
+## LSIT-010I Centre staff, staff attendance, salary and daily cash (sandbox, NOT deployed)
+- New: a manager hires staff from `/education/staff` (account + employee record + fixed role `education_staff`); staff take student attendance on the batches they teach and give their own attendance (`/education/my-attendance`, "I have arrived / I am leaving"). Staff see no money, no other staff.
+- Manager pages: staff attendance (day list, correction with a note, month grid), salary sheet (pay once per staff per month; the payment is ONE ordinary expense created through `FinanceService::record`, so the manager's expense limit and approval apply), daily cash (expected cash from the accounts, counted cash, difference with a reason, one closing per day) and a follow-up list of cash given to people (a memo, not an accounting entry).
+- New migration `2026_12_29_000001_phase10i_staff_attendance_salary_cash` (additive): `edu_staff`, `edu_staff_attendance`, `edu_salary_payments`, `edu_cash_closings`, `edu_cash_handouts`. New permissions `education.staff.manage`, `education.salary.manage`, `education.staff_attendance.manage|self`, `education.cash.manage`; new role `education_staff`. CEO, Super Admin, Company Manager and Branch Manager hold the new permissions (anti-escalation needs the granter to hold them).
+- Tests: `StaffCashTest` (8). Phase03 role count 13 -> 14.
+
 ## LSIT-010H-01 Monthly management report, CEO submission and locking (sandbox, NOT deployed)
 - New: database-driven, versioned report template (the 9 sections of the owner's paper report), manager page `/education/reports/monthly`, CEO inbox `/ceo/monthly-reports`, CEO template builder `/ceo/report-templates`.
 - Figures are collected from the system (admissions, visits, leads, invoices, payments, cash, expenses) with a source label per cell; unavailable values stay empty (never zero); equipment, attendance, skills and departed customers are manual.

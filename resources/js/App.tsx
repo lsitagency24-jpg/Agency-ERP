@@ -45,6 +45,7 @@ import EduExamsPage from '@/pages/education/EduExamsPage';
 import EduCertificatesPage from '@/pages/education/EduCertificatesPage';
 import ManagerFormPage from '@/pages/people/ManagerFormPage';
 import EduMonthlyReportPage from '@/pages/education/EduMonthlyReportPage';
+import { CashPage, MyAttendancePage, StaffAttendancePage, StaffFormPage, StaffListPage, StaffSalaryPage } from '@/pages/education/StaffPages';
 import CeoMonthlyReportsPage from '@/pages/ceo/CeoMonthlyReportsPage';
 import CeoReportTemplatePage from '@/pages/ceo/CeoReportTemplatePage';
 import EduExamDetailPage from '@/pages/education/EduExamDetailPage';
@@ -165,6 +166,12 @@ export default function App() {
                             <Route path="/education/admission" element={<Allowed path="/education/admission"><EduAdmissionPage /></Allowed>} />
                             <Route path="/education/attendance" element={<Allowed path="/education/attendance"><EduAttendancePage /></Allowed>} />
                             <Route path="/education/reports/monthly" element={<Allowed path="/education/reports/monthly"><EduMonthlyReportPage /></Allowed>} />
+                            <Route path="/education/staff" element={<Allowed path="/education/staff"><StaffListPage /></Allowed>} />
+                            <Route path="/education/staff/new" element={<StaffFormPage />} />
+                            <Route path="/education/staff/attendance" element={<Allowed path="/education/staff/attendance"><StaffAttendancePage /></Allowed>} />
+                            <Route path="/education/staff/salary" element={<Allowed path="/education/staff/salary"><StaffSalaryPage /></Allowed>} />
+                            <Route path="/education/cash" element={<Allowed path="/education/cash"><CashPage /></Allowed>} />
+                            <Route path="/education/my-attendance" element={<Allowed path="/education/my-attendance"><MyAttendancePage /></Allowed>} />
                             <Route path="/ceo/monthly-reports" element={<Allowed path="/ceo/monthly-reports"><CeoMonthlyReportsPage /></Allowed>} />
                             <Route path="/ceo/report-templates" element={<Allowed path="/ceo/report-templates"><CeoReportTemplatePage /></Allowed>} />
                             <Route path="/education/certificates" element={<Allowed path="/education/certificates"><EduCertificatesPage /></Allowed>} />

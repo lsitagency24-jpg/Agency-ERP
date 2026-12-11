@@ -204,7 +204,7 @@ class Phase03PeopleTest extends TestCase
         $this->newUser(['role_id' => (int) $used, 'phone' => '01744444444'])->assertCreated();
         $this->postJson("/api/v1/roles/$used/archive")->assertStatus(422)->assertJsonPath('code', 'role_in_use');
         // all seven system roles still exist
-        $this->assertSame(13, Role::query()->where('is_system', true)->count());
+        $this->assertSame(14, Role::query()->where('is_system', true)->count()); // +1: education_staff (LSIT-010I)
     }
 
     public function test_employee_profile_branches_and_company_isolation(): void

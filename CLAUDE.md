@@ -29,6 +29,7 @@ It is NOT a CRM demo, a WordPress dashboard, or a throwaway prototype.
 - LSIT-010E student attendance: implemented in the sandbox (`/education/attendance`, `AttendanceService`), not deployed until the owner types "live push".
 - LSIT-010F-01 exams and results: implemented in the sandbox (`/education/exams`, `ExamService`, `ResultCalculator`), not deployed until the owner types "live push". 
 - LSIT-010F-02 certificates: implemented in the sandbox (`/education/certificates`, `CertificateService`, `CertificatePdf`), not deployed until the owner types "live push". STOP after 010F-02.
+- LSIT-010I centre staff, staff attendance, salary and daily cash: implemented in the sandbox (`/education/staff`, `/education/cash`), not deployed until the owner types "live push".
 - LSIT-010H-01 monthly management report: implemented in the sandbox (`/education/reports/monthly`, `/ceo/monthly-reports`, `/ceo/report-templates`), not deployed until the owner types "live push".
 - Phase 07 to 09 and later: NOT started. Do not start a phase without explicit written authorization from the owner.
 - See `docs/IMPLEMENTATION_STATUS.md` for the truth. Run `php artisan test`, `npm test`, `npm run typecheck`, `npm run build` before claiming anything works.
@@ -169,3 +170,7 @@ Do not treat Proposed or Planned items as built or as final.
 ## Monthly report conventions (LSIT-010H-01, implemented)
 - Lives in `App\Services\Education\MonthlyReport` (`MonthlyReportService` workflow and scope, `ReportCollector` system figures, `ReportTemplates` versioned structure, `ReportPresenter`, `ReportDocument` PDF/print). Template versions are immutable; reports keep their version. Unavailable values stay empty, never zero.
 - Submit is transactional and idempotent, needs every declaration ticked, and locks on the server. Only the CEO corrects (numbered revision plus reason); never touch ledger, students, invoices or attendance from the report.
+
+## Centre staff conventions (LSIT-010I, implemented)
+- Lives in `App\Services\Education\Staff` (`StaffService` hire and scope, `StaffAttendanceService`, `SalaryService`, `CashService`). Every query is scoped by company and branch there; another branch answers 404/403. Staff accounts use the fixed `education_staff` role and never see money.
+- Salary is ONE expense through `FinanceService::record` (never a second ledger); one payment per staff per month. Daily cash expected figures come only from the accounts; closing changes no financial record. Unmarked staff days are never turned into absent automatically.

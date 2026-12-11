@@ -30,6 +30,11 @@ export default function DashboardPage({ variant }: { variant: 'ceo' | 'admin' | 
     // Quick actions are navigation shortcuts only; each is shown only if the user may open that page.
     const quick = [
         { to: '/education/reports/monthly', perm: 'education.monthly_report.view', icon: 'log', label: t('dash.qa.monthlyReport'), primary: variant === 'manager' },
+        { to: '/education/my-attendance', perm: 'education.staff_attendance.self', icon: 'check', label: t('dash.qa.myAtt'), primary: true },
+        { to: '/education/staff', perm: 'education.staff.manage', icon: 'users', label: t('dash.qa.staff'), primary: variant === 'manager' },
+        { to: '/education/staff/attendance', perm: 'education.staff_attendance.manage', icon: 'check', label: t('dash.qa.staffAtt') },
+        { to: '/education/staff/salary', perm: 'education.salary.manage', icon: 'log', label: t('dash.qa.salary') },
+        { to: '/education/cash', perm: 'education.cash.manage', icon: 'briefcase', label: t('dash.qa.cash') },
         { to: '/companies/new', perm: 'organization.company.create', icon: 'building', label: t('dash.qa.addCompany'), primary: true },
         { to: '/users/new', perm: 'identity.user.create', icon: 'userPlus', label: t('dash.qa.addUser'), primary: true },
         { to: '/users', perm: 'identity.user.view', icon: 'users', label: t('dash.qa.users') },
