@@ -21,6 +21,8 @@ type Dash = { data: {
     upcoming_classes: { batch: string; code: string; course: string | null; course_bn: string | null; branch: string | null; days: string[]; time_start: string | null; time_end: string | null; today: boolean }[];
     branches: (Ref & { batches_running: number; batches_planned: number; collected: string; dues: string })[];
     lead_pipeline: Planned | Pipe; todays_work: Planned | Work; crm: { can: { lead: boolean; followup: boolean; campaign: boolean } } | null;
+    attendance: Planned | ({ state: 'ok'; date: string; classes_today: number; pending: number; rate: number | null; can_take: boolean; records: { present: number; absent: number; late: number; leave: number }; students: { present: number; absent: number; late: number; leave: number };
+        batch_wise: { id: string; name: string; present: number; absent: number; late: number; leave: number; rate: number | null }[]; branch_wise: { id: string | null; name: string; name_bn: string | null; present: number; absent: number; late: number; leave: number; rate: number | null }[] });
     money_scope: string;
 } };
 
@@ -96,6 +98,7 @@ export default function EduDashboardPage() {
                         <div className="lg:col-span-2"><Card title={t('edu.sec.months')}><Months rows={x.twelve_months} /></Card></div>
                         <Card title={t('edu.sec.quick')}>
                             <div className="grid gap-2" data-testid="edu-quick">
+                                {x.attendance.state === 'ok' && x.attendance.can_take && <LinkButton to="/education/attendance?tab=take" data-testid="qa-attendance">{t('att.take')}</LinkButton>}
                                 {x.crm?.can.lead && <LinkButton to="/education/crm?tab=leads&new=lead" variant="secondary" data-testid="qa-lead">{t('edu.qa.newLead')}</LinkButton>}
                                 {x.crm?.can.lead && <LinkButton to="/education/crm?tab=visitors&new=visitor" variant="secondary" data-testid="qa-visitor">{t('crm.add.visitor')}</LinkButton>}
                                 {x.crm?.can.followup && <LinkButton to="/education/crm?tab=followups" variant="secondary" data-testid="qa-followup">{t('crm.add.followup')}</LinkButton>}
@@ -125,6 +128,18 @@ export default function EduDashboardPage() {
                             )}
                         </Card>
                     </div>
+                    {x.attendance.state === 'ok' && (() => { const a = x.attendance; return (
+                        <Card title={t('att.dash.title')} actions={<Link className="text-sm text-link hover:underline" to="/education/attendance">{t('att.dash.open')}</Link>}>
+                            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-7" data-testid="edu-attendance">
+                                {([['att.todayClasses', a.classes_today], ['att.s.present', a.records.present], ['att.s.absent', a.records.absent], ['att.s.late', a.records.late], ['att.s.leave', a.records.leave], ['att.rate', a.rate == null ? '—' : `${a.rate}%`], ['att.pending', a.pending]] as [MessageKey, string | number][]).map(([k, v]) => (
+                                    <div key={k}><p className="text-xs text-muted">{t(k)}</p><p className="text-lg font-semibold tnum" data-testid={`dash-${k}`}>{v}</p></div>))}
+                            </div>
+                            <p className="mt-2 text-xs text-muted">{t('att.unitNote')}</p>
+                            {(a.batch_wise.length > 0 || a.branch_wise.length > 0) && <div className="mt-3 grid gap-4 lg:grid-cols-2 text-sm">
+                                <table><thead><tr className="text-left text-muted"><th>{t('att.batch')}</th><th className="text-right">{t('att.rate')}</th></tr></thead><tbody>{a.batch_wise.map((b) => <tr key={b.id}><td>{b.name}</td><td className="text-right">{b.rate == null ? '—' : `${b.rate}%`}</td></tr>)}</tbody></table>
+                                <table><thead><tr className="text-left text-muted"><th>{t('edu.col.branch')}</th><th className="text-right">{t('att.rate')}</th></tr></thead><tbody>{a.branch_wise.map((b) => <tr key={b.id ?? b.name}><td>{nm(b, locale)}</td><td className="text-right">{b.rate == null ? '—' : `${b.rate}%`}</td></tr>)}</tbody></table>
+                            </div>}
+                        </Card>); })()}
                     <Card title={t('edu.sec.upcomingClasses')}>
                         {x.upcoming_classes.length === 0 ? <p className="text-sm text-muted">{t('edu.noClasses')}</p> : (
                             <ul className="divide-y divide-border text-sm" data-testid="edu-classes">{x.upcoming_classes.map((c) => (

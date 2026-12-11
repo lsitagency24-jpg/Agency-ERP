@@ -163,3 +163,8 @@ Retention: nothing is physically deleted; archive is the removal mechanism. Audi
 - `crm_campaigns` (budget in minor units, status draft/active/paused/completed/cancelled), `crm_campaign_expenses` (unique `simple_entry_id`: one expense, one campaign).
 - `crm_notifications` (unique `user_id + dedupe_key`), `crm_reviews` (review history).
 - The foreign key `crm_leads.campaign_id -> crm_campaigns` is added on MariaDB only (SQLite cannot add it); the tests ran on SQLite.
+
+## Phase 10E - student attendance (additive)
+- `edu_attendance_sessions` (uuid, company, branch, course, batch, session_date, slot main|s2|s3, status draft|submitted|reviewed|returned, instructor_employee_id, taken_by, submitted_at, reviewed_by/at, review_note; UNIQUE batch + date + slot).
+- `edu_attendance_records` (session, student, status present|absent|late|leave, note; UNIQUE session + student).
+- `edu_attendance_corrections` (session, requested_by, reason, changes json, status pending|approved|rejected, decided_by/at). No global access scope: `AttendanceService` applies company, branch and own-batch rules to every query.

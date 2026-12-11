@@ -129,3 +129,10 @@ All routes need the company module `education_crm` ON and the permission shown; 
 | POST `/campaigns/{id}/expenses`, POST `.../expenses/link`, DELETE `.../expenses/{entry}` | Spend is a Phase 05 expense (`FinanceService::record`, idempotency key, approval limit applies). One expense belongs to one campaign. |
 | GET `/reports`, GET `/reports/{key}` (+`format=csv`) | 11 reports; filters `company, branch, source, course, priority, status, from, to`. CSV needs `crm.report.export`, is audited and formula-safe (a leading `=`, `+`, `-`, `@`, tab or CR gets an apostrophe). |
 | GET `/notifications`, POST `/notifications/read` | Computed when opened; each event once per user. |
+
+## Phase 10E - attendance (`/api/v1/education/attendance`, module `student_attendance`)
+| Route | Notes |
+|---|---|
+| GET `/options`, `/routine`, `/dashboard`, `/roster`, `/sessions`, `/sessions/{id}`, `/corrections`, `/report/{daily|monthly|students|batches|courses|instructors}` | `education.attendance.view`; reports of at most 93 days for instructor submission. |
+| POST `/sessions` (`submit` true/false), `/sessions/{id}/submit`, `/sessions/{id}/corrections` | `education.attendance.take`; 409 `already_submitted`, 422 `incomplete`. |
+| POST `/sessions/{id}/review`, `/corrections/{id}/decide` | `education.attendance.manage`. |

@@ -151,3 +151,6 @@ The company module `education` must be switched on. Batches are filtered by bran
 
 ## Phase 10B CRM roles
 CEO, Super Admin, Company Manager: all `crm.*`. Branch Manager: all except `crm.source.manage` and `crm.campaign.manage`. New roles: Receptionist (view assigned, create, followups), Admission Officer, Customer Support Officer, Marketing Officer (campaigns), Follow-up Officer (own follow-ups). Own-record rule: `crm.lead.view_assigned` = records assigned to or created by the user; `crm.lead.view` = every lead in the granted branch scope. Review: staff submit with `crm.lead.edit`, managers decide with `crm.review.manage`. Reports need `crm.report.view`, CSV needs `crm.report.export`. Marketing officers cannot record the expense itself unless they also hold `simple.entry.record`.
+
+## Phase 10E attendance roles
+`education.attendance.view`, `.take` and `.manage` (sensitive) go to CEO, Super Admin, Company Manager and Branch Manager. New role Instructor: view + take only, limited to batches assigned to them; cannot review or approve corrections.

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\CrmController;
 use App\Http\Controllers\Api\V1\CrmInsightsController;
 use App\Http\Controllers\Api\V1\EducationController;
 use App\Http\Controllers\Api\V1\StudentController;
+use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\FinanceController;
 use App\Http\Controllers\Api\V1\SimpleAccountsController;
 use App\Http\Controllers\Api\V1\CompanyController;
@@ -122,6 +123,22 @@ Route::prefix('api/v1')->group(function () {
             Route::post('/courses', [EducationController::class, 'courseStore'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::put('/courses/{uuid}', [EducationController::class, 'courseUpdate'])->middleware(['permission:education.course.manage', 'throttle:30,1']);
             Route::post('/courses/{uuid}/{to}', [EducationController::class, 'courseStatus'])->where('to', 'archive|restore')->middleware(['permission:education.course.manage', 'throttle:30,1']);
+            // LSIT-010E student attendance
+            Route::prefix('attendance')->group(function () {
+                Route::get('/options', [AttendanceController::class, 'options'])->middleware('permission:education.attendance.view');
+                Route::get('/routine', [AttendanceController::class, 'routine'])->middleware('permission:education.attendance.view');
+                Route::get('/dashboard', [AttendanceController::class, 'dashboard'])->middleware('permission:education.attendance.view');
+                Route::get('/roster', [AttendanceController::class, 'roster'])->middleware('permission:education.attendance.view');
+                Route::get('/sessions', [AttendanceController::class, 'history'])->middleware('permission:education.attendance.view');
+                Route::get('/sessions/{uuid}', [AttendanceController::class, 'show'])->middleware('permission:education.attendance.view');
+                Route::post('/sessions', [AttendanceController::class, 'save'])->middleware(['permission:education.attendance.take', 'throttle:120,1']);
+                Route::post('/sessions/{uuid}/submit', [AttendanceController::class, 'submit'])->middleware(['permission:education.attendance.take', 'throttle:60,1']);
+                Route::post('/sessions/{uuid}/review', [AttendanceController::class, 'review'])->middleware(['permission:education.attendance.manage', 'throttle:60,1']);
+                Route::post('/sessions/{uuid}/corrections', [AttendanceController::class, 'correctionStore'])->middleware(['permission:education.attendance.take', 'throttle:30,1']);
+                Route::get('/corrections', [AttendanceController::class, 'corrections'])->middleware('permission:education.attendance.view');
+                Route::post('/corrections/{uuid}/decide', [AttendanceController::class, 'correctionDecide'])->middleware(['permission:education.attendance.manage', 'throttle:60,1']);
+                Route::get('/report/{type}', [AttendanceController::class, 'report'])->where('type', 'daily|monthly|students|batches|courses|instructors')->middleware(['permission:education.attendance.view', 'throttle:60,1']);
+            });
             Route::get('/students/options', [StudentController::class, 'options'])->middleware('permission:education.student.view');
             Route::get('/students', [StudentController::class, 'index'])->middleware('permission:education.student.view');
             Route::post('/students', [StudentController::class, 'store'])->middleware(['permission:education.student.manage', 'throttle:30,1']);

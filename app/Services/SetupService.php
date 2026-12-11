@@ -178,7 +178,7 @@ class SetupService
             // Education workspace modules: switched on once for the owner-authorised companies (later toggles are respected).
             foreach ((array) $cfg['education_authorised_companies'] as $code) {
                 $co = Company::query()->where('code', $code)->first();
-                foreach (['education', 'courses', 'batches', 'students', 'admissions'] as $mk) {
+                foreach (['education', 'courses', 'batches', 'students', 'admissions', 'student_attendance'] as $mk) {
                     $mod = $moduleModels[$mk] ?? null;
                     if ($co && $mod && $mod->status === 'implemented') {
                         $created['company_modules'] += (int) CompanyModule::withoutGlobalScopes()->firstOrCreate(['company_id' => $co->id, 'module_id' => $mod->id], ['is_enabled' => true, 'enabled_at' => now()])->wasRecentlyCreated;

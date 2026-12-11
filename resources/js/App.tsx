@@ -40,6 +40,7 @@ import EduCategoriesPage from '@/pages/education/EduCategoriesPage';
 import EduCoursesPage from '@/pages/education/EduCoursesPage';
 import EduAdmissionPage from '@/pages/education/EduAdmissionPage';
 import EduStudentsPage from '@/pages/education/EduStudentsPage';
+import EduAttendancePage from '@/pages/education/EduAttendancePage';
 import EduStudentProfilePage from '@/pages/education/EduStudentProfilePage';
 import EduBatchesPage from '@/pages/education/EduBatchesPage';
 import CrmPage from '@/pages/crm/CrmPage';
@@ -152,6 +153,7 @@ export default function App() {
                             <Route path="/education/categories" element={<Allowed path="/education/categories"><EduCategoriesPage /></Allowed>} />
                             <Route path="/education/courses" element={<Allowed path="/education/courses"><EduCoursesPage /></Allowed>} />
                             <Route path="/education/admission" element={<Allowed path="/education/admission"><EduAdmissionPage /></Allowed>} />
+                            <Route path="/education/attendance" element={<Allowed path="/education/attendance"><EduAttendancePage /></Allowed>} />
                             <Route path="/education/students" element={<Allowed path="/education/students"><EduStudentsPage /></Allowed>} />
                             <Route path="/education/students/:id" element={<Allowed path="/education/students"><EduStudentProfilePage /></Allowed>} />
                             <Route path="/education/batches" element={<Allowed path="/education/batches"><EduBatchesPage /></Allowed>} />

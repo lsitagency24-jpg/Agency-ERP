@@ -95,7 +95,7 @@ Implemented and tested: delete for business types, companies, branches, users, d
 
 
 ## Phase 10B - CRM engine for Life Support IT (steps 1-3: backend, screens, marketing campaigns; sandbox, not deployed)
-- Phase 10A admission + students (form, camera photo, profile, fee invoice and payments, CRM source link) implemented in the sandbox; attendance, exams, certificates still planned. Not deployed.
+- Phase 10A admission + students (form, camera photo, profile, fee invoice and payments, CRM source link) implemented in the sandbox; exams and certificates still planned. Not deployed.
 - Marketing dashboard (today/month/total cards, charts, SMS count records) implemented in the sandbox; not deployed.
 - Step 4b: notifications (in-app), reports + CSV, manager review implemented. Phase 10B complete in the sandbox; see the completion report. Not deployed.
 - Step 4a: CEO overview provider, Education dashboard cards and quick actions implemented. Notifications, CRM reports/CSV, review workflow, completion report still Planned.
@@ -124,3 +124,5 @@ Implemented and tested: delete for business types, companies, branches, users, d
 ## Phase 04A - CEO overview (sandbox, not deployed)
 - Implemented: aggregation API, filters, preferences, ledger-based financial overview, company/branch/manager panels, alerts, EN+BN UI, auto refresh. 
 - Not implemented (shown as such, never zero): leads, lead sources, categories, cash collection, daily closing, attendance, expense approvals, inter-company elimination, export formats.
+
+- LSIT-010E student attendance implemented in the Education workspace (`/education/attendance`) and the Education dashboard (sandbox, not deployed): take / draft / submit, history, daily, monthly, student, batch, course and instructor reports, corrections, manager review. CEO integration deferred (decision A-P10E-4). Current active sector: Life Support IT Institute `/education`.
