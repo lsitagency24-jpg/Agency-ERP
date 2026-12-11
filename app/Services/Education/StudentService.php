@@ -69,6 +69,9 @@ class StudentService
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) || ! checkdate((int) substr($v, 5, 2), (int) substr($v, 8, 2), (int) substr($v, 0, 4))) {
             throw new RuleViolation('invalid_date', "$label is not a valid date.", 422);
         }
+        if ((int) substr($v, 0, 4) < 1940 || (int) substr($v, 0, 4) > 2100) {
+            throw new RuleViolation('invalid_date', "$label has an impossible year (".substr($v, 0, 4)."). Check the year.", 422);
+        }
         if ($notFuture && $v > CarbonImmutable::now('Asia/Dhaka')->toDateString()) {
             throw new RuleViolation('invalid_date', "$label cannot be in the future.", 422);
         }
