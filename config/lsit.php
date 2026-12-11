@@ -539,13 +539,6 @@ return [
             ['key' => 'branches', 'path' => '/branches', 'permission' => 'organization.branch.view', 'status' => 'implemented'],
             ['key' => 'business_types', 'path' => '/business-types', 'permission' => 'organization.business_type.view', 'status' => 'implemented'],
         ]],
-        ['group' => 'ceo_reports', 'items' => [
-            ['key' => 'ceo_monthly_reports', 'path' => '/ceo/monthly-reports', 'permission' => 'ceo.monthly_report.view', 'status' => 'implemented'],
-            ['key' => 'ceo_report_template', 'path' => '/ceo/report-templates', 'permission' => 'ceo.monthly_report.template', 'status' => 'implemented'],
-        ]],
-        ['group' => 'manager_reports', 'items' => [
-            ['key' => 'edu_monthly_report', 'path' => '/education/reports/monthly', 'permission' => 'education.monthly_report.view', 'status' => 'implemented', 'module' => 'education'],
-        ]],
         ['group' => 'education_workspace', 'items' => [
             ['key' => 'edu_workspace', 'path' => '/education', 'permission' => 'education.dashboard.view', 'status' => 'implemented', 'module' => 'education'],
         ]],
@@ -568,6 +561,9 @@ return [
             ['key' => 'daily_closing', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 7],
         ]],
         ['group' => 'management', 'items' => [
+            ['key' => 'edu_monthly_report', 'path' => '/education/reports/monthly', 'permission' => 'education.monthly_report.view', 'status' => 'implemented', 'module' => 'education'],
+            ['key' => 'ceo_monthly_reports', 'path' => '/ceo/monthly-reports', 'permission' => 'ceo.monthly_report.view', 'status' => 'implemented'],
+            ['key' => 'ceo_report_template', 'path' => '/ceo/report-templates', 'permission' => 'ceo.monthly_report.template', 'status' => 'implemented'],
             ['key' => 'managers', 'path' => '/managers', 'permission' => 'workforce.manager.view', 'status' => 'implemented'],
             ['key' => 'manager_control', 'path' => null, 'permission' => null, 'status' => 'planned', 'phase' => 9],
         ]],
